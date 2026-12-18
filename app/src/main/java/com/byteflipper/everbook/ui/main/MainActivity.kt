@@ -27,10 +27,13 @@ import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import okhttp3.internal.immutableListOf
 import com.byteflipper.everbook.R
+import com.byteflipper.everbook.data.tts.TtsAudioCache
+import com.byteflipper.everbook.data.tts.TtsPlaybackService
 import com.byteflipper.everbook.domain.distribution.ReaderEntryActionController
 import com.byteflipper.everbook.domain.distribution.StoreUpdateController
 import com.byteflipper.everbook.domain.navigator.NavigatorItem
@@ -54,6 +57,7 @@ import com.byteflipper.everbook.ui.library.LibraryModel
 import com.byteflipper.everbook.ui.library.LibraryScreen
 import com.byteflipper.everbook.ui.reader.ReaderScreen
 import com.byteflipper.everbook.ui.settings.SettingsModel
+import com.byteflipper.everbook.ui.settings.TtsVoiceSelectionScreen
 import com.byteflipper.everbook.ui.start.StartScreen
 import com.byteflipper.everbook.ui.theme.BookStoryTheme
 import com.byteflipper.everbook.ui.theme.Transitions
@@ -78,6 +82,7 @@ class MainActivity : AppCompatActivity() {
     private val settingsModel: SettingsModel by viewModels()
     private val categoriesModel: CategoriesModel by viewModels()
     private val externalImportModel: ExternalImportModel by viewModels()
+    private val openTtsBookChannel = Channel<Int>(Channel.CONFLATED)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Splash screen
@@ -159,15 +164,29 @@ class MainActivity : AppCompatActivity() {
                         initialScreen = if (state.value.showStartScreen) StartScreen
                         else LibraryScreen,
                         transitionSpec = { lastEvent ->
-                            when (lastEvent) {
-                                StackEvent.Default -> {
-                                    Transitions.SlidingTransitionIn
-                                        .togetherWith(Transitions.SlidingTransitionOut)
+                            when {
+                                lastEvent == StackEvent.Default &&
+                                    targetState == TtsVoiceSelectionScreen -> {
+                                    Transitions.VoiceSelectionEnter
+                                        .togetherWith(Transitions.VoiceSelectionUnderlayExit)
+                                        .apply { targetContentZIndex = 1f }
                                 }
+                                lastEvent == StackEvent.Pop &&
+                                    initialState == TtsVoiceSelectionScreen -> {
+                                    Transitions.VoiceSelectionUnderlayEnter
+                                        .togetherWith(Transitions.VoiceSelectionExit)
+                                        .apply { targetContentZIndex = -1f }
+                                }
+                                else -> when (lastEvent) {
+                                    StackEvent.Default -> {
+                                        Transitions.SlidingTransitionIn
+                                            .togetherWith(Transitions.SlidingTransitionOut)
+                                    }
 
-                                StackEvent.Pop -> {
-                                    Transitions.BackSlidingTransitionIn
-                                        .togetherWith(Transitions.BackSlidingTransitionOut)
+                                    StackEvent.Pop -> {
+                                        Transitions.BackSlidingTransitionIn
+                                            .togetherWith(Transitions.BackSlidingTransitionOut)
+                                    }
                                 }
                             }
                         },
@@ -187,6 +206,15 @@ class MainActivity : AppCompatActivity() {
                             externalImportModel.openBookChannel.receiveAsFlow().collectLatest { bookId ->
                                 libraryModel.refresh()
                                 navigator.push(ReaderScreen(bookId))
+                            }
+                        }
+
+                        LaunchedEffect(navigator) {
+                            openTtsBookChannel.receiveAsFlow().collectLatest { bookId ->
+                                val currentReaderBookId = (navigator.lastItem.value as? ReaderScreen)?.bookId
+                                if (currentReaderBookId != bookId) {
+                                    navigator.push(ReaderScreen(bookId))
+                                }
                             }
                         }
 
@@ -338,11 +366,24 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        cacheDir.deleteRecursively()
+        // Background playback and pending downloads outlive the reader activity.
+        cacheDir.listFiles()?.forEach { entry ->
+            if (entry.name != TtsAudioCache.DIRECTORY_NAME) entry.deleteRecursively()
+        }
         super.onDestroy()
     }
 
     private fun handleIncomingIntent(intent: Intent?) {
+        val ttsBookId = intent?.getIntExtra(
+            TtsPlaybackService.EXTRA_OPEN_TTS_BOOK_ID,
+            -1
+        ) ?: -1
+        if (ttsBookId >= 0) {
+            intent?.removeExtra(TtsPlaybackService.EXTRA_OPEN_TTS_BOOK_ID)
+            openTtsBookChannel.trySend(ttsBookId)
+            return
+        }
+
         val uris = intent.extractBookUris()
         if (uris.isEmpty()) return
 

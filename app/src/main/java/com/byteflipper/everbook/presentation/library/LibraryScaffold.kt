@@ -8,6 +8,7 @@
 package com.byteflipper.everbook.presentation.library
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.PagerState
@@ -27,6 +28,7 @@ import com.byteflipper.everbook.ui.library.LibraryEvent
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun LibraryScaffold(
+    playbackBar: @Composable () -> Unit,
     selectedItemsCount: Int,
     hasSelectedItems: Boolean,
     titlePosition: LibraryTitlePosition,
@@ -65,6 +67,8 @@ fun LibraryScaffold(
             .fillMaxSize()
             .pullRefresh(refreshState),
         containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = playbackBar,
         topBar = {
             LibraryTopBar(
                 selectedItemsCount = selectedItemsCount,
@@ -94,7 +98,7 @@ fun LibraryScaffold(
         Box(
             Modifier
                 .fillMaxSize()
-                .padding(top = paddingValues.calculateTopPadding())
+                .padding(paddingValues)
         ) {
             LibraryPager(
                 pagerState = pagerState,

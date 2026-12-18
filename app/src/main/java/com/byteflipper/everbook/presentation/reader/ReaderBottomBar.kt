@@ -8,7 +8,6 @@
 package com.byteflipper.everbook.presentation.reader
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,36 +16,38 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
-import com.byteflipper.everbook.presentation.core.util.LocalActivity
 import com.byteflipper.everbook.domain.library.book.Book
 import com.byteflipper.everbook.domain.reader.Checkpoint
 import com.byteflipper.everbook.domain.reader.ReaderText
 import com.byteflipper.everbook.domain.util.Direction
 import com.byteflipper.everbook.presentation.core.components.common.IconButton
-import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.util.LocalActivity
 import com.byteflipper.everbook.presentation.core.util.noRippleClickable
 import com.byteflipper.everbook.ui.reader.ReaderEvent
-import com.byteflipper.everbook.ui.theme.readerBarsColor
 import com.byteflipper.everbook.ui.theme.HorizontalExpandingTransition
+import com.byteflipper.everbook.ui.theme.readerBarsColor
 
 @Composable
 fun ReaderBottomBar(
@@ -64,7 +65,13 @@ fun ReaderBottomBar(
     bottomBarPadding: Dp,
     restoreCheckpoint: (ReaderEvent.OnRestoreCheckpoint) -> Unit,
     scroll: (ReaderEvent.OnScroll) -> Unit,
-    changeProgress: (ReaderEvent.OnChangeProgress) -> Unit
+    changeProgress: (ReaderEvent.OnChangeProgress) -> Unit,
+    ttsEnabled: Boolean = true,
+    ttsPlaying: Boolean = false,
+    ttsLoading: Boolean = false,
+    ttsSessionActive: Boolean = false,
+    onTtsPlay: () -> Unit = {},
+    onTtsStop: () -> Unit = {}
 ) {
     val activity = LocalActivity.current
     val firstVisibleItemIndex = remember(displayContent) {
@@ -104,7 +111,9 @@ fun ReaderBottomBar(
         Spacer(Modifier.height(12.dp))
 
         Row(
-            modifier = Modifier.fillMaxWidth().height(48.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             HorizontalExpandingTransition(
@@ -164,7 +173,7 @@ fun ReaderBottomBar(
                         Text(
                             text = progress,
                             style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                         )
@@ -190,35 +199,102 @@ fun ReaderBottomBar(
 
         Spacer(Modifier.height(8.dp))
 
-        TextButton(
-            onClick = {
-                onSetAutoScrolling(ReaderEvent.OnSetAutoScrolling(true))
-                menuVisibility(
-                    ReaderEvent.OnMenuVisibility(
-                        show = false,
-                        fullscreenMode = fullscreenMode,
-                        saveCheckpoint = false,
-                        activity = activity
-                    )
-                )
-            },
-            modifier = Modifier
-                .padding(bottom = 4.dp)
-                .height(32.dp),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_block),
-                contentDescription = null,
-                modifier = Modifier.size(12.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(Modifier.width(4.dp))
-            Text(
-                text = stringResource(id = R.string.auto_scroll_button),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (ttsEnabled || ttsSessionActive) {
+                TextButton(
+                    onClick = {
+                        if (ttsSessionActive) {
+                            onTtsStop()
+                        } else {
+                            onTtsPlay()
+                            menuVisibility(
+                                ReaderEvent.OnMenuVisibility(
+                                    show = false,
+                                    fullscreenMode = fullscreenMode,
+                                    saveCheckpoint = false,
+                                    activity = activity
+                                )
+                            )
+                        }
+                    },
+                    modifier = Modifier
+                        .padding(bottom = 4.dp)
+                        .height(32.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+                ) {
+                    val ttsTint = if (ttsSessionActive || ttsPlaying || ttsLoading) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                    if (ttsLoading && !ttsSessionActive) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(14.dp),
+                            strokeWidth = 1.8.dp,
+                            color = ttsTint
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(
+                                id = if (ttsSessionActive) R.drawable.ic_stop_rounded_24px
+                                else R.drawable.ic_play_arrow_rounded_24px
+                            ),
+                            contentDescription = stringResource(
+                                id = if (ttsSessionActive) R.string.tts_stop_content_desc
+                                else R.string.tts_play_content_desc
+                            ),
+                            modifier = Modifier.size(14.dp),
+                            tint = ttsTint
+                        )
+                    }
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(
+                            id = if (ttsSessionActive) R.string.tts_stop_button
+                            else R.string.tts_play_button
+                        ),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = ttsTint
+                    )
+                }
+
+                Spacer(Modifier.width(8.dp))
+            }
+
+            TextButton(
+                onClick = {
+                    onSetAutoScrolling(ReaderEvent.OnSetAutoScrolling(true))
+                    menuVisibility(
+                        ReaderEvent.OnMenuVisibility(
+                            show = false,
+                            fullscreenMode = fullscreenMode,
+                            saveCheckpoint = false,
+                            activity = activity
+                        )
+                    )
+                },
+                modifier = Modifier
+                    .padding(bottom = 4.dp)
+                    .height(32.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp)
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_block),
+                    contentDescription = null,
+                    modifier = Modifier.size(12.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    text = stringResource(id = R.string.auto_scroll_button),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
 
         Spacer(Modifier.height(6.dp + bottomBarPadding))

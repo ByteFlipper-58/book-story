@@ -11,6 +11,9 @@ import android.content.pm.ActivityInfo
 import android.os.Parcelable
 import android.view.WindowManager
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -25,9 +28,13 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.ColorFilter
@@ -68,6 +75,9 @@ import com.byteflipper.everbook.ui.main.MainModel
 import com.byteflipper.everbook.ui.pdf_reader.PdfReaderEvent
 import com.byteflipper.everbook.ui.pdf_reader.PdfReaderModel
 import com.byteflipper.everbook.ui.settings.SettingsModel
+import com.byteflipper.everbook.ui.settings.TtsVoiceSelectionContent
+import com.byteflipper.everbook.ui.theme.Transitions
+import com.byteflipper.everbook.presentation.reader.TtsPlayerActions
 import kotlin.math.roundToInt
 
 @Parcelize
@@ -98,11 +108,21 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
         val inlineContentState = readerInlineContentModel.state.collectAsStateWithLifecycle()
         val mainState = mainModel.state.collectAsStateWithLifecycle()
         val settingsState = settingsModel.state.collectAsStateWithLifecycle()
+        var showVoiceSelection by rememberSaveable(bookId) { mutableStateOf(false) }
 
         LaunchedEffect(mainState.value.translationWifiOnly) {
             screenModel.onEvent(
                 ReaderEvent.OnChangeBookTranslationWifiOnly(
                     mainState.value.translationWifiOnly
+                )
+            )
+        }
+
+        LaunchedEffect(mainState.value.ttsProvider, mainState.value.ttsVoiceId) {
+            screenModel.onEvent(
+                ReaderEvent.OnTtsSyncVoice(
+                    provider = mainState.value.ttsProvider,
+                    voiceId = mainState.value.ttsVoiceId
                 )
             )
         }
@@ -142,6 +162,7 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
         }
         val readerAvailableForInlineContent = remember(
             activePdfMode,
+            showVoiceSelection,
             state.value.showMenu,
             state.value.bottomSheet,
             state.value.drawer,
@@ -158,7 +179,8 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
                         !pdfState.value.isLoading &&
                         pdfState.value.errorMessage == null
             } else {
-                !state.value.showMenu &&
+                !showVoiceSelection &&
+                        !state.value.showMenu &&
                         state.value.bottomSheet == null &&
                         state.value.drawer == null &&
                         !state.value.isLoading &&
@@ -627,6 +649,7 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
             }
         }
 
+        Box(Modifier.fillMaxSize()) {
         if (activePdfMode) {
             PdfReaderContent(
                 book = pdfState.value.book.takeIf { it.id == bookId } ?: state.value.book,
@@ -784,6 +807,38 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
                 onChangeAutoScrollSpeed = {
                     mainModel.onEvent(MainEvent.OnChangeAutoScrollSpeed(it))
                 },
+                ttsPlayer = state.value.toPlayerUiState(mainState.value),
+                ttsActions = TtsPlayerActions(
+                onTtsPlay = {
+                    when (screenModel.state.value.ttsStatus) {
+                        com.byteflipper.everbook.domain.tts.TtsPlaybackStatus.Paused ->
+                            screenModel.onEvent(ReaderEvent.OnTtsResume)
+
+                        else -> screenModel.onEvent(ReaderEvent.OnTtsPlayFromCurrent)
+                    }
+                },
+                onTtsPause = { screenModel.onEvent(ReaderEvent.OnTtsPause) },
+                onTtsStop = { screenModel.onEvent(ReaderEvent.OnTtsStop) },
+                onTtsSkip = { delta -> screenModel.onEvent(ReaderEvent.OnTtsSkip(delta)) },
+                onTtsSkipChapter = { delta -> screenModel.onEvent(ReaderEvent.OnTtsSkipChapter(delta)) },
+                onTtsChangeRate = { rate ->
+                    mainModel.onEvent(MainEvent.OnChangeTtsRate(rate))
+                },
+                onTtsScrollHandled = { screenModel.onEvent(ReaderEvent.OnTtsScrollHandled) },
+                onTtsSeekToReaderIndex = { idx ->
+                    screenModel.onEvent(ReaderEvent.OnTtsSeekToReaderIndex(idx))
+                },
+                onTtsSeekToPositionMs = { posMs ->
+                    screenModel.onEvent(ReaderEvent.OnTtsSeekToPositionMs(posMs))
+                },
+                onTtsSetSleepTimerMinutes = { minutes ->
+                    screenModel.onEvent(ReaderEvent.OnTtsSetSleepTimerMinutes(minutes))
+                },
+                onTtsToggleSleepTimerChapter = {
+                    screenModel.onEvent(ReaderEvent.OnTtsToggleSleepTimerChapter)
+                },
+                onTtsOpenVoiceSelection = { showVoiceSelection = true }
+                ),
                 selectPreviousPreset = settingsModel::onEvent,
                 selectNextPreset = settingsModel::onEvent,
                 leave = screenModel::onEvent,
@@ -860,6 +915,15 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
                     )
                 }
             )
+        }
+            AnimatedVisibility(
+                visible = showVoiceSelection && !activePdfMode,
+                modifier = Modifier.fillMaxSize(),
+                enter = Transitions.VoiceSelectionEnter,
+                exit = Transitions.VoiceSelectionExit
+            ) {
+                TtsVoiceSelectionContent(onClose = { showVoiceSelection = false })
+            }
         }
     }
 }

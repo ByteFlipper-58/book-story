@@ -215,4 +215,18 @@ sealed class ReaderEvent {
     data class OnEditAnnotation(val bookmark: Bookmark) : ReaderEvent()
     data class OnSetAutoScrolling(val active: Boolean) : ReaderEvent()
     data class OnSetAutoScrollPaused(val paused: Boolean) : ReaderEvent()
+
+    data object OnTtsPlayFromCurrent : ReaderEvent()
+    data object OnTtsPause : ReaderEvent()
+    data object OnTtsResume : ReaderEvent()
+    data object OnTtsStop : ReaderEvent()
+    data class OnTtsSkip(val delta: Int) : ReaderEvent()
+    data class OnTtsSkipChapter(val delta: Int) : ReaderEvent()
+    data class OnTtsChangeRate(val rate: Float) : ReaderEvent()
+    data class OnTtsSyncVoice(val provider: String, val voiceId: String) : ReaderEvent()
+    data class OnTtsSeekToReaderIndex(val readerTextIndex: Int) : ReaderEvent()
+    data class OnTtsSeekToPositionMs(val positionMs: Long) : ReaderEvent()
+    data class OnTtsSetSleepTimerMinutes(val minutes: Int) : ReaderEvent()
+    data object OnTtsToggleSleepTimerChapter : ReaderEvent()
+    data object OnTtsScrollHandled : ReaderEvent()
 }

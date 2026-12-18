@@ -10,6 +10,7 @@ package com.byteflipper.everbook.data.local.data_store
 import android.app.Application
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStore
@@ -23,6 +24,13 @@ private val Context.dataStore by preferencesDataStore("data_store")
 
 class DataStoreImpl @Inject constructor(context: Application) : DataStore {
     private val dataStore = context.dataStore
+    override val preferences = dataStore.data.catch { error ->
+        if (error is IOException) emit(emptyPreferences()) else throw error
+    }
+
+    override suspend fun editData(change: MutablePreferences.() -> Unit) {
+        dataStore.edit { it.change() }
+    }
 
     /**
      * Gets data from DataStore by given [key]. If no such [key] exists, returns null.

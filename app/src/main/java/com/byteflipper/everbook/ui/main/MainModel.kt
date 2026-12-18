@@ -17,6 +17,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import com.byteflipper.everbook.domain.tts.TtsPreferences
+import com.byteflipper.everbook.domain.tts.TtsPreferencesRepository
+import com.byteflipper.everbook.domain.tts.TtsProviderId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -61,6 +66,7 @@ class MainModel @Inject constructor(
     private val stateHandle: SavedStateHandle,
 
     private val setDatastore: SetDatastore,
+    private val ttsPreferences: TtsPreferencesRepository,
     private val changeLanguage: ChangeLanguage,
     private val getAllSettings: GetAllSettings,
     private val cancelReaderCacheWarmUps: CancelReaderCacheWarmUps,
@@ -70,7 +76,17 @@ class MainModel @Inject constructor(
     private val initialState: MainState = stateHandle[provideMainState()] ?: MainState()
 
     private val _state: MutableStateFlow<MainState> = MutableStateFlow(initialState)
-    val state = _state.asStateFlow()
+    val state = combine(_state, ttsPreferences.changes) { current, settings ->
+        current.copy(
+            ttsEnabled = settings.enabled, ttsProvider = settings.provider.name,
+            ttsLocale = settings.locale, ttsVoiceId = settings.voiceId,
+            ttsRate = settings.rate, ttsPitch = settings.pitch,
+            ttsPreferOriginal = settings.preferOriginal, ttsAutoScroll = settings.autoScroll,
+            ttsStopOnTaskRemoval = settings.stopOnTaskRemoval,
+            ttsHighlight = settings.highlight, ttsSkipChapterTitles = settings.skipChapterTitles,
+            ttsFishApiKey = settings.fishApiKey, ttsFishModel = settings.fishModel
+        )
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, initialState)
 
     private val mutex = Mutex()
 
@@ -763,6 +779,24 @@ class MainModel @Inject constructor(
                     it.copy(autoScrollChipPlayPause = this)
                 }
             )
+
+            is MainEvent.OnChangeTtsEnabled -> updateTts { copy(enabled = event.value) }
+            is MainEvent.OnChangeTtsProvider -> updateTts {
+                withProvider(TtsProviderId.entries.firstOrNull {
+                    it.name.equals(event.value, ignoreCase = true)
+                } ?: TtsProviderId.SYSTEM)
+            }
+            is MainEvent.OnChangeTtsLocale -> updateTts { copy(locale = event.value) }
+            is MainEvent.OnChangeTtsVoiceId -> updateTts { copy(voiceId = event.value) }
+            is MainEvent.OnChangeTtsRate -> updateTts { copy(rate = event.value) }
+            is MainEvent.OnChangeTtsPitch -> updateTts { copy(pitch = event.value) }
+            is MainEvent.OnChangeTtsPreferOriginal -> updateTts { copy(preferOriginal = event.value) }
+            is MainEvent.OnChangeTtsAutoScroll -> updateTts { copy(autoScroll = event.value) }
+            is MainEvent.OnChangeTtsStopOnTaskRemoval -> updateTts { copy(stopOnTaskRemoval = event.value) }
+            is MainEvent.OnChangeTtsHighlight -> updateTts { copy(highlight = event.value) }
+            is MainEvent.OnChangeTtsSkipChapterTitles -> updateTts { copy(skipChapterTitles = event.value) }
+            is MainEvent.OnChangeTtsFishApiKey -> updateTts { copy(fishApiKey = event.value) }
+            is MainEvent.OnChangeTtsFishModel -> updateTts { copy(fishModel = event.value) }
         }
     }
 
@@ -903,6 +937,10 @@ class MainModel @Inject constructor(
                 )
             }
         }
+    }
+
+    private fun updateTts(change: TtsPreferences.() -> TtsPreferences) {
+        viewModelScope.launch { ttsPreferences.update(change) }
     }
 
     /**

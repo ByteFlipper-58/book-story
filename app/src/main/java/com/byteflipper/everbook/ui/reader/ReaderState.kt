@@ -15,6 +15,8 @@ import com.byteflipper.everbook.domain.reader.Checkpoint
 import com.byteflipper.everbook.domain.reader.HighlightPalette
 import com.byteflipper.everbook.domain.reader.ReaderText
 import com.byteflipper.everbook.domain.reader.ReaderText.Chapter
+import com.byteflipper.everbook.domain.tts.TtsPlaybackStatus
+import com.byteflipper.everbook.domain.tts.TtsSleepTimerMode
 import com.byteflipper.everbook.domain.ui.UIText
 import com.byteflipper.everbook.domain.util.BottomSheet
 import com.byteflipper.everbook.domain.util.Drawer
@@ -64,7 +66,27 @@ data class ReaderState(
     val translation: ReaderTranslationState = ReaderTranslationState(),
     val bookTranslation: ReaderBookTranslationState = ReaderBookTranslationState(),
     val isAutoScrolling: Boolean = false,
-    val isAutoScrollPaused: Boolean = false
+    val isAutoScrollPaused: Boolean = false,
+
+    val ttsStatus: TtsPlaybackStatus = TtsPlaybackStatus.Idle,
+    val ttsSourceText: List<ReaderText> = emptyList(),
+    val ttsSourceMatchesDisplay: Boolean = true,
+    val ttsTimingQuality: com.byteflipper.everbook.domain.tts.TtsTimingQuality =
+        com.byteflipper.everbook.domain.tts.TtsTimingQuality.UNAVAILABLE,
+    val ttsReaderTextIndex: Int? = null,
+    val ttsCharStart: Int? = null,
+    val ttsCharEnd: Int? = null,
+    val ttsErrorMessage: String? = null,
+    val ttsVoiceName: String = "",
+    val ttsRate: Float? = null,
+    val ttsCurrentPositionMs: Long = 0L,
+    val ttsTotalDurationMs: Long = 0L,
+    val ttsChapterStartPositionMs: Long = 0L,
+    val ttsChapterDurationMs: Long = 0L,
+    val ttsSleepTimerMode: TtsSleepTimerMode = TtsSleepTimerMode.OFF,
+    val ttsSleepTimerMinutes: Int = 0,
+    val ttsSleepTimerRemainingSeconds: Int = 0,
+    val pendingTtsScrollIndex: Int? = null
 )
 
 data class HighlightPaletteTarget(

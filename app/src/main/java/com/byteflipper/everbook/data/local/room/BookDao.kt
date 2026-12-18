@@ -59,6 +59,12 @@ interface BookDao {
 
     @Update
     suspend fun updateBooks(books: List<BookEntity>)
+
+    @Query("UPDATE bookentity SET scrollIndex = :readerIndex, scrollOffset = 0, progress = :progress WHERE id = :bookId")
+    suspend fun updateReadingPosition(bookId: Int, readerIndex: Int, progress: Float)
+
+    @Query("UPDATE bookentity SET categoryId = :next WHERE id = :bookId AND categoryId = :expected")
+    suspend fun updateCategoryIfUnchanged(bookId: Int, expected: Int, next: Int)
     /* - - - - - - - - - - - - - - - - - - - - - - */
 
 

@@ -9,6 +9,7 @@ package com.byteflipper.everbook.ui.theme
 
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.EaseInOut
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
@@ -52,6 +53,15 @@ object Transitions {
             slideOutHorizontally(tween(350)) { -it / 16 }
     val BackSlidingTransitionOut = fadeOut(tween(350)) +
             slideOutHorizontally(tween(350)) { it / 16 }
+
+    val VoiceSelectionEnter = slideInVertically(
+        tween(400, easing = FastOutSlowInEasing)
+    ) { it } + fadeIn(tween(180))
+    val VoiceSelectionExit = slideOutVertically(
+        tween(320, easing = FastOutSlowInEasing)
+    ) { it } + fadeOut(tween(220))
+    val VoiceSelectionUnderlayEnter = fadeIn(tween(320), initialAlpha = 0.9f)
+    val VoiceSelectionUnderlayExit = fadeOut(tween(400), targetAlpha = 0.9f)
 
     val NoEnterAnimation = fadeIn(tween(0))
     val NoExitAnimation = fadeOut(tween(0))

@@ -7,6 +7,7 @@
 
 package com.byteflipper.everbook.presentation.core.components.settings
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -33,6 +35,7 @@ fun ChipsWithTitle(
     chips: List<ButtonItem>,
     horizontalPadding: Dp = 18.dp,
     verticalPadding: Dp = 8.dp,
+    scrollHorizontally: Boolean = false,
     onClick: (ButtonItem) -> Unit
 ) {
     Column(
@@ -44,6 +47,9 @@ fun ChipsWithTitle(
         Spacer(modifier = Modifier.height(8.dp))
 
         FlowRow(
+            modifier = if (scrollHorizontally) {
+                Modifier.horizontalScroll(rememberScrollState())
+            } else Modifier,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             content = {

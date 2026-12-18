@@ -54,6 +54,23 @@ object DataStoreConstants {
     val AUTO_SCROLL_CHIP_OPACITY = intPreferencesKey("auto_scroll_chip_opacity")
     val AUTO_SCROLL_CHIP_OPACITY_ENABLED = booleanPreferencesKey("auto_scroll_chip_opacity_enabled")
     val AUTO_SCROLL_CHIP_PLAY_PAUSE = booleanPreferencesKey("auto_scroll_chip_play_pause")
+
+    // TTS / read aloud
+    // Compatibility aliases for the generic legacy settings loader.
+    val TTS_ENABLED = com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_ENABLED
+    val TTS_PROVIDER = com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_PROVIDER
+    val TTS_LOCALE = com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_LOCALE
+    val TTS_VOICE_ID = com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_VOICE_ID
+    val TTS_RATE = com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_RATE
+    val TTS_PITCH = com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_PITCH
+    val TTS_PREFER_ORIGINAL = com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_PREFER_ORIGINAL
+    val TTS_AUTO_SCROLL = com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_AUTO_SCROLL
+    val TTS_STOP_ON_TASK_REMOVAL = com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_STOP_ON_TASK_REMOVAL
+    val TTS_HIGHLIGHT = com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_HIGHLIGHT
+    val TTS_SKIP_CHAPTER_TITLES = com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_SKIP_CHAPTER_TITLES
+    val TTS_FISH_API_KEY = com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_FISH_API_KEY
+    val TTS_FISH_MODEL = com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_FISH_MODEL
+
     val SIDE_PADDING = intPreferencesKey("side_padding")
     val VERTICAL_PADDING = intPreferencesKey("vertical_padding")
     val FONT = stringPreferencesKey("font")

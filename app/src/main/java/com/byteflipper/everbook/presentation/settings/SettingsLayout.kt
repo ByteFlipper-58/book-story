@@ -27,6 +27,7 @@ fun SettingsLayout(
     navigateToGeneralSettings: () -> Unit,
     navigateToAppearanceSettings: () -> Unit,
     navigateToReaderSettings: () -> Unit,
+    navigateToTtsSettings: () -> Unit,
     navigateToBrowseSettings: () -> Unit,
     navigateToTranslatorSettings: () -> Unit,
     navigateToLibrarySettings: () -> Unit,
@@ -86,6 +87,17 @@ fun SettingsLayout(
         item {
             SettingsLayoutItem(
                 index = 4,
+                icon = R.drawable.ic_record_voice_over_rounded_24px,
+                title = stringResource(id = R.string.tts_settings),
+                description = stringResource(id = R.string.tts_settings_desc)
+            ) {
+                navigateToTtsSettings()
+            }
+        }
+
+        item {
+            SettingsLayoutItem(
+                index = 5,
                 icon = R.drawable.ic_explore_rounded_24px,
                 title = stringResource(id = R.string.browse_settings),
                 description = stringResource(id = R.string.browse_settings_desc)
@@ -97,7 +109,7 @@ fun SettingsLayout(
         if (TranslationFeature.INLINE_TRANSLATION_ENABLED) {
             item {
                 SettingsLayoutItem(
-                    index = 5,
+                    index = 6,
                     icon = R.drawable.ic_language_rounded_24px,
                     title = stringResource(id = R.string.translator_settings),
                     description = stringResource(id = R.string.translator_settings_desc)
@@ -109,7 +121,7 @@ fun SettingsLayout(
 
         item {
             PrivacySettingsEntry(
-                index = if (TranslationFeature.INLINE_TRANSLATION_ENABLED) 6 else 5,
+                index = if (TranslationFeature.INLINE_TRANSLATION_ENABLED) 7 else 6,
                 navigateToPrivacySettings = navigateToPrivacySettings
             )
         }

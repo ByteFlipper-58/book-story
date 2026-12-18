@@ -23,6 +23,7 @@ import com.byteflipper.everbook.ui.library.LibraryEvent
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun LibraryContent(
+    playbackBar: @Composable ((Int) -> Unit) -> Unit,
     books: List<SelectableBook>,
     selectedItemsCount: Int,
     hasSelectedItems: Boolean,
@@ -80,6 +81,7 @@ fun LibraryContent(
     )
 
     LibraryScaffold(
+        playbackBar = { playbackBar(navigateToReader) },
         selectedItemsCount = selectedItemsCount,
         hasSelectedItems = hasSelectedItems,
         titlePosition = titlePosition,

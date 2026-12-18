@@ -1,0 +1,4 @@
+<resources>
+    <string name="tts_timing_approximate">Приблизительная синхронизация слов</string>
+    <string name="tts_timing_provider">Синхронизация слов по данным провайдера</string>
+</resources>

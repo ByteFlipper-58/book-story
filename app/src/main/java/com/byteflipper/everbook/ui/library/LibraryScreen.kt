@@ -19,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -37,6 +39,8 @@ import com.byteflipper.everbook.domain.library.display.LibraryTitlePosition
 import com.byteflipper.everbook.domain.navigator.Screen
 import com.byteflipper.everbook.domain.ui.UIText
 import com.byteflipper.everbook.presentation.library.LibraryContent
+import com.byteflipper.everbook.presentation.reader.ReaderTtsMiniPlayer
+import com.byteflipper.everbook.domain.tts.TtsPlaybackStatus
 import com.byteflipper.everbook.presentation.navigator.LocalNavigator
 import com.byteflipper.everbook.ui.book_info.BookInfoScreen
 import com.byteflipper.everbook.ui.browse.BrowseScreen
@@ -270,6 +274,7 @@ object LibraryScreen : Screen, Parcelable {
         }
 
         LibraryContent(
+            playbackBar = { openBook -> LibraryPlaybackBar(screenModel, openBook) },
             books = state.value.books,
             selectedItemsCount = state.value.selectedItemsCount,
             hasSelectedItems = state.value.hasSelectedItems,
@@ -319,6 +324,31 @@ object LibraryScreen : Screen, Parcelable {
             }
         )
     }
+}
+
+@Composable
+private fun LibraryPlaybackBar(model: LibraryModel, openBook: (Int) -> Unit) {
+    val session = model.playback.collectAsStateWithLifecycle().value
+    val label = when (session.status) {
+        TtsPlaybackStatus.Playing -> R.string.tts_fullscreen_now_playing
+        TtsPlaybackStatus.Paused -> R.string.tts_library_paused
+        TtsPlaybackStatus.Preparing, TtsPlaybackStatus.Buffering -> R.string.tts_library_loading
+        TtsPlaybackStatus.Idle, TtsPlaybackStatus.Error -> return
+    }
+    val context = LocalContext.current
+    ReaderTtsMiniPlayer(
+        bookTitle = session.bookTitle,
+        author = stringResource(label),
+        playing = session.status != TtsPlaybackStatus.Paused,
+        loading = session.status == TtsPlaybackStatus.Preparing ||
+            session.status == TtsPlaybackStatus.Buffering,
+        currentPositionMs = session.currentPositionMs,
+        totalDurationMs = session.totalDurationMs,
+        onExpand = { openBook(session.bookId) },
+        onPlay = { model.resumePlayback(context) },
+        onPause = model::pausePlayback,
+        onStop = { model.stopPlayback(context) }
+    )
 }
 
 private fun sortBooks(

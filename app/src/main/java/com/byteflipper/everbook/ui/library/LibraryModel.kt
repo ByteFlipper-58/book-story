@@ -7,6 +7,7 @@
 
 package com.byteflipper.everbook.ui.library
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -23,6 +24,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import com.byteflipper.everbook.R
+import com.byteflipper.everbook.data.tts.TtsPlaybackStarter
+import com.byteflipper.everbook.domain.tts.TtsController
+import com.byteflipper.everbook.domain.tts.TtsPlaybackStatus
 import com.byteflipper.everbook.domain.library.book.Book
 import com.byteflipper.everbook.domain.library.book.SelectableBook
 import com.byteflipper.everbook.domain.use_case.book.DeleteBooks
@@ -35,6 +39,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LibraryModel @Inject constructor(
+    private val ttsController: TtsController,
+    private val playbackStarter: TtsPlaybackStarter,
     private val getBooks: GetBooks,
     private val deleteBooks: DeleteBooks,
     private val setBookCategories: SetBookCategories
@@ -44,6 +50,20 @@ class LibraryModel @Inject constructor(
 
     private val _state = MutableStateFlow(LibraryState())
     val state = _state.asStateFlow()
+    val playback = ttsController.state
+
+    fun resumePlayback(context: Context) {
+        if (playback.value.status != TtsPlaybackStatus.Paused) return
+        playbackStarter.start(context)
+        ttsController.resume()
+    }
+
+    fun pausePlayback() = ttsController.pause()
+
+    fun stopPlayback(context: Context) {
+        ttsController.stop()
+        playbackStarter.stop(context)
+    }
 
     init {
         viewModelScope.launch(Dispatchers.IO) {

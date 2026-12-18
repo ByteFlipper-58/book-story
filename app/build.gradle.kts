@@ -36,7 +36,6 @@ android {
         versionCode = 17
         versionName = "1.7.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -186,8 +185,6 @@ dependencies {
     // Compose BOM — alpha
     val composeBom = platform("androidx.compose:compose-bom-alpha:2025.12.01")
     implementation(composeBom)
-    androidTestImplementation(composeBom)
-    testImplementation(composeBom)
 
     // Compose libraries
     implementation("androidx.compose.foundation:foundation")
@@ -292,4 +289,13 @@ dependencies {
 
     // Markdown
     implementation("org.commonmark:commonmark:0.24.0")
+
+    // Media3 — TTS MediaSession / background playback / cloud audio
+    implementation("androidx.media3:media3-session:1.5.1")
+    implementation("androidx.media3:media3-common:1.5.1")
+    implementation("androidx.media3:media3-exoplayer:1.5.1")
+
+    // Focused local regression tests for TTS orchestration and persistence.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.1")
 }

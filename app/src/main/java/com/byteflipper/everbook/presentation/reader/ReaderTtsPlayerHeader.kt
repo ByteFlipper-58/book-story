@@ -104,28 +104,106 @@ internal fun FullscreenPlayerHeader(
                     )
                 )
             }
-            Surface(
-                shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.align(Alignment.CenterEnd).onSizeChanged { rightWidth = it.width }
-            ) {
-                val selectionOffset by animateDpAsState(
-                    if (centerMode == FullscreenTtsCenterMode.COVER) 0.dp else 32.dp,
-                    spring(dampingRatio = 0.8f, stiffness = 450f), label = "tts_center_mode_thumb"
+            FullscreenModeSwitcher(
+                centerMode = centerMode,
+                onSelectCenterMode = onSelectCenterMode,
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .onSizeChanged { rightWidth = it.width }
+            )
+        }
+    }
+}
+
+@Composable
+internal fun FullscreenLandscapeHeader(
+    bookTitle: String,
+    authorText: String,
+    compact: Boolean,
+    onOpenChapters: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onOpenChapters)
+            .padding(vertical = 2.dp),
+        horizontalAlignment = Alignment.Start
+    ) {
+        Text(
+            text = bookTitle,
+            style = if (compact) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Start,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier
+                .fillMaxWidth()
+                .basicMarquee(
+                    iterations = Int.MAX_VALUE,
+                    initialDelayMillis = 1200,
+                    repeatDelayMillis = 1800
                 )
-                Box(Modifier.padding(3.dp)) {
-                    Box(Modifier.offset(x = selectionOffset).size(30.dp).clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer))
-                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-                        FullscreenHeaderModeChip(
-                            centerMode == FullscreenTtsCenterMode.COVER,
-                            R.drawable.ic_image_rounded_24px, stringResource(R.string.tts_fullscreen_mode_cover)
-                        ) { onSelectCenterMode(FullscreenTtsCenterMode.COVER) }
-                        FullscreenHeaderModeChip(
-                            centerMode == FullscreenTtsCenterMode.LYRICS,
-                            R.drawable.ic_subject_rounded_24px, stringResource(R.string.tts_fullscreen_mode_lyrics)
-                        ) { onSelectCenterMode(FullscreenTtsCenterMode.LYRICS) }
-                    }
-                }
+        )
+        if (authorText.isNotBlank()) {
+            Text(
+                text = authorText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Start,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .basicMarquee(
+                        iterations = Int.MAX_VALUE,
+                        initialDelayMillis = 1200,
+                        repeatDelayMillis = 1800
+                    )
+            )
+        }
+    }
+}
+
+@Composable
+internal fun FullscreenModeSwitcher(
+    centerMode: FullscreenTtsCenterMode,
+    onSelectCenterMode: (FullscreenTtsCenterMode) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.82f),
+        modifier = modifier
+    ) {
+        val selectionOffset by animateDpAsState(
+            if (centerMode == FullscreenTtsCenterMode.COVER) 0.dp else 32.dp,
+            spring(dampingRatio = 0.8f, stiffness = 450f),
+            label = "tts_center_mode_thumb"
+        )
+        Box(Modifier.padding(3.dp)) {
+            Box(
+                Modifier
+                    .offset(x = selectionOffset)
+                    .size(30.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                FullscreenHeaderModeChip(
+                    centerMode == FullscreenTtsCenterMode.COVER,
+                    R.drawable.ic_image_rounded_24px,
+                    stringResource(R.string.tts_fullscreen_mode_cover)
+                ) { onSelectCenterMode(FullscreenTtsCenterMode.COVER) }
+                FullscreenHeaderModeChip(
+                    centerMode == FullscreenTtsCenterMode.LYRICS,
+                    R.drawable.ic_subject_rounded_24px,
+                    stringResource(R.string.tts_fullscreen_mode_lyrics)
+                ) { onSelectCenterMode(FullscreenTtsCenterMode.LYRICS) }
             }
         }
     }

@@ -31,6 +31,7 @@ import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.browse.SelectableFile
 import com.byteflipper.everbook.presentation.core.components.common.CircularCheckbox
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.constants.isAudioFileName
 import com.byteflipper.everbook.ui.theme.DefaultTransition
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -69,13 +70,16 @@ fun BrowseGridFileItem(file: SelectableFile, hasSelectedItems: Boolean) {
                 .aspectRatio(1f),
             contentAlignment = Alignment.Center
         ) {
+            val isAudio = file.data.isDirectory || file.data.name.isAudioFileName()
             Icon(
-                painter = painterResource(R.drawable.ic_description_rounded_24px),
+                painter = painterResource(
+                    if (isAudio) R.drawable.ic_headphones else R.drawable.ic_description_rounded_24px
+                ),
                 contentDescription = stringResource(id = R.string.file_icon_content_desc),
                 modifier = Modifier
                     .fillMaxWidth(0.3f)
                     .aspectRatio(1f),
-                tint = MaterialTheme.colorScheme.tertiary
+                tint = if (isAudio) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
             )
 
             DefaultTransition(
@@ -94,7 +98,7 @@ fun BrowseGridFileItem(file: SelectableFile, hasSelectedItems: Boolean) {
         Spacer(modifier = Modifier.height(8.dp))
 
         StyledText(
-            text = file.data.name,
+            text = file.audio?.title ?: file.data.name,
             style = MaterialTheme.typography.bodyLarge.copy(
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
@@ -104,7 +108,7 @@ fun BrowseGridFileItem(file: SelectableFile, hasSelectedItems: Boolean) {
         )
         Spacer(modifier = Modifier.height(2.dp))
         StyledText(
-            text = "$fileSize, $lastModified",
+            text = audioSubtitle(file) ?: "$fileSize, $lastModified",
             style = MaterialTheme.typography.bodySmall.copy(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             ),

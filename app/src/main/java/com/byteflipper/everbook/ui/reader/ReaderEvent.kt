@@ -223,10 +223,22 @@ sealed class ReaderEvent {
     data class OnTtsSkip(val delta: Int) : ReaderEvent()
     data class OnTtsSkipChapter(val delta: Int) : ReaderEvent()
     data class OnTtsChangeRate(val rate: Float) : ReaderEvent()
+    data class OnTtsChangePitchSemitones(val semitones: Int) : ReaderEvent()
+    data class OnTtsToggleLinkPitchToSpeed(val linked: Boolean) : ReaderEvent()
+    data object OnTtsResetSpeedAndPitch : ReaderEvent()
     data class OnTtsSyncVoice(val provider: String, val voiceId: String) : ReaderEvent()
     data class OnTtsSeekToReaderIndex(val readerTextIndex: Int) : ReaderEvent()
     data class OnTtsSeekToPositionMs(val positionMs: Long) : ReaderEvent()
+    data class OnTtsSeekByDeltaMs(val deltaMs: Long) : ReaderEvent()
+    data class OnTtsChangeSeekSteps(val backSeconds: Int, val forwardSeconds: Int) : ReaderEvent()
     data class OnTtsSetSleepTimerMinutes(val minutes: Int) : ReaderEvent()
     data object OnTtsToggleSleepTimerChapter : ReaderEvent()
+    data class OnTtsStartSleepTimer(
+        val minutes: Int,
+        val finishCurrentChapter: Boolean,
+        val fadeOut: Boolean,
+        val shakeToExtend: Boolean
+    ) : ReaderEvent()
+    data object OnTtsClearSleepTimer : ReaderEvent()
     data object OnTtsScrollHandled : ReaderEvent()
 }

@@ -10,10 +10,11 @@ package com.byteflipper.everbook.data.repository
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.net.Uri
 import android.provider.MediaStore
 import android.util.Log
 import androidx.core.net.toUri
+import androidx.room.withTransaction
+import com.byteflipper.everbook.data.local.room.BookDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.byteflipper.everbook.data.cache.ReaderTextCache
@@ -29,16 +30,14 @@ import com.byteflipper.everbook.domain.library.book.Book
 import com.byteflipper.everbook.domain.library.book.BookWithCover
 import com.byteflipper.everbook.domain.reader.ReaderText
 import com.byteflipper.everbook.domain.reader.hasReadableReaderText
+import com.byteflipper.everbook.domain.repository.AudiobookRepository
 import com.byteflipper.everbook.domain.repository.BookRepository
 import com.byteflipper.everbook.domain.repository.BookTranslationRepository
 import com.byteflipper.everbook.domain.repository.BookTranslationWorkScheduler
 import com.byteflipper.everbook.domain.repository.DataStoreRepository
 import com.byteflipper.everbook.domain.util.CoverImage
-import java.io.BufferedOutputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.FileOutputStream
-import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -57,6 +56,9 @@ private const val RESET_COVER = "RESET COVER, REPO"
 @Singleton
 class BookRepositoryImpl @Inject constructor(
     private val application: Application,
+    private val room: BookDatabase,
+    private val audioPrefs: com.byteflipper.everbook.data.audiobook.AudiobookPlaybackStore,
+    private val audioParser: com.byteflipper.everbook.data.parser.audiobook.AudiobookFileParser,
     private val database: BookDao,
     private val bookCategoryDao: BookCategoryDao,
 
@@ -67,6 +69,7 @@ class BookRepositoryImpl @Inject constructor(
     private val readerTextCache: ReaderTextCache,
     private val bookTranslationRepository: BookTranslationRepository,
     private val bookTranslationWorkScheduler: BookTranslationWorkScheduler,
+    private val audiobookRepository: AudiobookRepository,
     private val dataStoreRepository: DataStoreRepository,
     @ApplicationScope
     private val applicationScope: CoroutineScope
@@ -174,61 +177,24 @@ class BookRepositoryImpl @Inject constructor(
     ): Int {
         Log.i(INSERT_BOOK, "Inserting ${bookWithCover.book.title}.")
 
-        val filesDir = application.filesDir
-        val coversDir = File(filesDir, "covers")
-
-        if (!coversDir.exists()) {
-            Log.i(INSERT_BOOK, "Created covers folder.")
-            coversDir.mkdirs()
+        val covers = BookCoverFiles(application)
+        val cover = withContext(Dispatchers.IO) { bookWithCover.coverImage?.let(covers::write) }
+        val updatedBook = bookWithCover.book.copy(coverImage = cover)
+        val generatedId = try {
+            room.insertWithContents(bookMapper.toBookEntity(updatedBook), bookWithCover, audiobookRepository)
+        } catch (e: Exception) {
+            if (e !is kotlinx.coroutines.CancellationException) covers.discard(cover?.toString())
+            throw e
         }
-
-        var coverUri = ""
-
-        if (bookWithCover.coverImage != null) {
-            try {
-                coverUri = "${UUID.randomUUID()}.webp"
-                val cover = File(coversDir, coverUri)
-
-                withContext(Dispatchers.IO) {
-                    BufferedOutputStream(FileOutputStream(cover)).use { output ->
-                        bookWithCover.coverImage
-                            .copy(Bitmap.Config.RGB_565, false)
-                            .compress(Bitmap.CompressFormat.WEBP, 20, output)
-                            .let { success ->
-                                if (success) return@let
-                                throw Exception("Couldn't save cover image")
-                            }
-                    }
-                }
-            } catch (e: Exception) {
-                Log.e(INSERT_BOOK, "Could not save cover.")
-                coverUri = ""
-                e.printStackTrace()
-            }
-        }
-
-        val updatedBook = bookWithCover.book.copy(
-            coverImage = if (coverUri.isNotBlank()) {
-                Uri.fromFile(File("$coversDir/$coverUri"))
-            } else null
-        )
-
-        val bookToInsert = bookMapper.toBookEntity(updatedBook)
-        val generatedId = database.insertBook(bookToInsert).toInt()
-
-        val refs = mutableListOf<com.byteflipper.everbook.data.local.dto.BookCategoryCrossRef>()
-        refs.add(com.byteflipper.everbook.data.local.dto.BookCategoryCrossRef(generatedId, 0))
-        if (updatedBook.categoryId != 0) {
-            refs.add(com.byteflipper.everbook.data.local.dto.BookCategoryCrossRef(generatedId, updatedBook.categoryId))
-        }
-        bookCategoryDao.insertAll(refs)
         Log.i(INSERT_BOOK, "Successfully inserted book.")
 
-        applicationScope.launch {
-            if (!dataStoreRepository.getAllSettings().readerCacheWarmUp) return@launch
-            val cachedFile = getCachedFile(updatedBook.filePath) ?: return@launch
-            readerTextCache.warmUp(generatedId, cachedFile) {
-                textParser.parse(cachedFile)
+        if (!updatedBook.isAudiobook) {
+            applicationScope.launch {
+                if (!dataStoreRepository.getAllSettings().readerCacheWarmUp) return@launch
+                val cachedFile = getCachedFile(updatedBook.filePath) ?: return@launch
+                readerTextCache.warmUp(generatedId, cachedFile) {
+                    textParser.parse(cachedFile)
+                }
             }
         }
 
@@ -239,6 +205,14 @@ class BookRepositoryImpl @Inject constructor(
      * Update book without cover image.
      */
     override suspend fun updateBook(book: Book) {
+        // A form can stay open while the player writes progress, settings and category changes.
+        if (book.isAudiobook) {
+            val details = bookMapper.toBookEntity(book)
+            database.updateBookDetails(
+                details.id, details.title, details.author, details.description, details.filePath
+            )
+            return
+        }
         val entity = database.findBookById(book.id)
         database.updateBooks(
             listOf(
@@ -275,71 +249,10 @@ class BookRepositoryImpl @Inject constructor(
         Log.i(UPDATE_BOOK, "Updating cover image: ${bookWithOldCover.title}.")
 
         val book = database.findBookById(bookWithOldCover.id)
-        var uri: String? = null
-
-        val filesDir = application.filesDir
-        val coversDir = File(filesDir, "covers")
-
-        if (!coversDir.exists()) {
-            Log.i(UPDATE_BOOK, "Created covers folder.")
-            coversDir.mkdirs()
-        }
-
-        if (newCoverImage != null) {
-            try {
-                uri = "${UUID.randomUUID()}.webp"
-                val cover = File(coversDir, uri)
-
-                withContext(Dispatchers.IO) {
-                    BufferedOutputStream(FileOutputStream(cover)).use { output ->
-                        newCoverImage
-                            .copy(Bitmap.Config.RGB_565, false)
-                            .compress(Bitmap.CompressFormat.WEBP, 20, output)
-                            .let { success ->
-                                if (success) return@let
-                                throw Exception("Couldn't save cover image")
-                            }
-                    }
-                }
-            } catch (e: Exception) {
-                Log.e(UPDATE_BOOK, "Could not save new cover.")
-                e.printStackTrace()
-                return
-            }
-        }
-
-        if (book.image != null) {
-            try {
-                val fileToDelete = File(
-                    "$coversDir${File.separator}${book.image.substringAfterLast(File.separator)}"
-                )
-
-                if (fileToDelete.exists()) {
-                    fileToDelete.delete()
-                }
-            } catch (e: Exception) {
-                Log.e(UPDATE_BOOK, "Could not delete old cover.")
-                e.printStackTrace()
-            }
-        }
-
-        val newCoverImageUri = if (uri != null) {
-            Uri.fromFile(File("$coversDir/$uri"))
-        } else {
-            null
-        }
-
-        val bookWithNewCover = bookWithOldCover.copy(
-            coverImage = newCoverImageUri
-        )
-
-        database.updateBooks(
-            listOf(
-                bookMapper.toBookEntity(
-                    bookWithNewCover
-                )
-            )
-        )
+        val covers = BookCoverFiles(application)
+        val uri = withContext(Dispatchers.IO) { newCoverImage?.let(covers::write) }
+        database.updateCover(bookWithOldCover.id, uri?.toString())
+        covers.discard(book.image)
         Log.i(UPDATE_BOOK, "Successfully updated cover image.")
     }
 
@@ -366,6 +279,9 @@ class BookRepositoryImpl @Inject constructor(
             }
             bookTranslationRepository.deleteTranslationsForBook(b.id)
             database.deleteBookmarksForBook(b.id)
+            if (b.isAudiobook) {
+                audiobookRepository.deleteAllForBook(b.id)
+            }
 
             if (b.coverImage != null) {
                 try {
@@ -390,6 +306,7 @@ class BookRepositoryImpl @Inject constructor(
             }
         )
 
+        audioPrefs.forget(books.mapTo(hashSetOf()) { it.id })
         Log.i(DELETE_BOOKS, "Successfully deleted books.")
     }
 
@@ -400,6 +317,12 @@ class BookRepositoryImpl @Inject constructor(
     /**
      * @return Whether can reset cover image (restore default).
      */
+    private suspend fun originalCover(book: com.byteflipper.everbook.data.local.dto.BookEntity,
+                                      source: CachedFile): Bitmap? {
+        if (book.mediaType != "AUDIOBOOK") return fileParser.parse(source)?.coverImage
+        return audioParser.coverOnly(source, audiobookRepository.getTracks(book.id))
+    }
+
     override suspend fun canResetCover(bookId: Int): Boolean {
         val book = database.findBookById(bookId)
 
@@ -409,7 +332,7 @@ class BookRepositoryImpl @Inject constructor(
             return false
         }
 
-        val defaultCoverUncompressed = fileParser.parse(cachedFile)?.coverImage
+        val defaultCoverUncompressed = originalCover(book, cachedFile)
             ?: return false
 
         if (book.image == null) {
@@ -445,11 +368,6 @@ class BookRepositoryImpl @Inject constructor(
      * If there is no default cover, returns false.
      */
     override suspend fun resetCoverImage(bookId: Int): Boolean {
-        if (!canResetCover(bookId)) {
-            Log.w(RESET_COVER, "Cannot reset cover image.")
-            return false
-        }
-
         val book = database.findBookById(bookId)
         val cachedFile = getCachedFile(book.filePath)
 
@@ -457,7 +375,7 @@ class BookRepositoryImpl @Inject constructor(
             return false
         }
 
-        val defaultCover = fileParser.parse(cachedFile)?.coverImage
+        val defaultCover = originalCover(book, cachedFile)
             ?: return false
         updateCoverImageOfBook(bookMapper.toBook(book), defaultCover)
 
@@ -473,9 +391,8 @@ class BookRepositoryImpl @Inject constructor(
         val refs = finalIds.map { cid -> com.byteflipper.everbook.data.local.dto.BookCategoryCrossRef(bookId, cid) }
         bookCategoryDao.insertAll(refs)
 
-       val primaryCategoryId = finalIds.firstOrNull { it != 0 } ?: 0
-        val entity = database.findBookById(bookId).copy(categoryId = primaryCategoryId)
-        database.updateBooks(listOf(entity))
+        val primaryCategoryId = finalIds.firstOrNull { it != 0 } ?: 0
+        database.updateCategoryForBooks(listOf(bookId), primaryCategoryId)
     }
 
     override suspend fun addBookToCategory(bookId: Int, categoryId: Int) {
@@ -486,20 +403,14 @@ class BookRepositoryImpl @Inject constructor(
             )
         )
 
-        val entity = database.findBookById(bookId)
-        if (entity.categoryId == 0) {
-            database.updateBooks(listOf(entity.copy(categoryId = categoryId)))
-        }
+        database.updateCategoryIfUnchanged(bookId, expected = 0, next = categoryId)
     }
 
     override suspend fun removeBookFromCategory(bookId: Int, categoryId: Int) {
         if (categoryId == 0) return
         bookCategoryDao.delete(bookId, categoryId)
 
-        val entity = database.findBookById(bookId)
-        if (entity.categoryId == categoryId) {
-            database.updateBooks(listOf(entity.copy(categoryId = 0)))
-        }
+        database.updateCategoryIfUnchanged(bookId, expected = categoryId, next = 0)
     }
 
     override suspend fun getLastOpenedByBookInCategory(categoryId: Int): Map<Int, Long> =
@@ -549,4 +460,28 @@ class BookRepositoryImpl @Inject constructor(
         )
     }
 
+}
+
+internal suspend fun BookDatabase.insertWithContents(
+    bookToInsert: com.byteflipper.everbook.data.local.dto.BookEntity,
+    bookWithCover: BookWithCover,
+    audiobookRepository: AudiobookRepository
+): Int = withTransaction {
+    val generatedId = dao.insertBook(bookToInsert).toInt()
+
+    val refs = mutableListOf<com.byteflipper.everbook.data.local.dto.BookCategoryCrossRef>()
+    refs.add(com.byteflipper.everbook.data.local.dto.BookCategoryCrossRef(generatedId, 0))
+    if (bookToInsert.categoryId != 0) {
+        refs.add(com.byteflipper.everbook.data.local.dto.BookCategoryCrossRef(generatedId, bookToInsert.categoryId))
+    }
+    bookCategoryDao.insertAll(refs)
+    if (bookToInsert.mediaType == "AUDIOBOOK") {
+        require(bookWithCover.audiobookTracks.isNotEmpty())
+        audiobookRepository.saveTracksAndChapters(
+            bookId = generatedId,
+            tracks = bookWithCover.audiobookTracks,
+            chapters = bookWithCover.audiobookChapters
+        )
+    }
+    generatedId
 }

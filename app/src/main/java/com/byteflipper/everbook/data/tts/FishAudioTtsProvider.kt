@@ -15,6 +15,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.byteflipper.everbook.domain.tts.TtsAudioChunk
@@ -80,7 +81,7 @@ class FishAudioTtsProvider @Inject constructor(
         supportsWordTimings = true,
         requiresNetwork = true,
         supportsOffline = false,
-        supportsPitch = false,
+        supportsPitch = true,
         maxCharsPerRequest = MAX_CHARS
     )
 
@@ -315,12 +316,12 @@ class FishAudioTtsProvider @Inject constructor(
 
     override fun applyConfig(config: TtsEngineConfig) {
         playbackPlayer?.let { player ->
-            val speed = config.rate.coerceIn(0.5f, 2.0f)
+            val pitch = config.pitch.coerceIn(0.5f, 2.0f)
             if (Looper.myLooper() == Looper.getMainLooper()) {
-                runCatching { player.setPlaybackSpeed(speed) }
+                runCatching { player.playbackParameters = PlaybackParameters(player.playbackParameters.speed, pitch) }
             } else {
                 Handler(Looper.getMainLooper()).post {
-                    runCatching { player.setPlaybackSpeed(speed) }
+                    runCatching { player.playbackParameters = PlaybackParameters(player.playbackParameters.speed, pitch) }
                 }
             }
         }
@@ -792,8 +793,9 @@ class FishAudioTtsProvider @Inject constructor(
                 }
             }
 
-            if (player.playbackParameters.speed != 1f) {
-                player.setPlaybackSpeed(1f)
+            val targetPitch = config.pitch.coerceIn(0.5f, 2.0f)
+            if (player.playbackParameters.speed != 1f || abs(player.playbackParameters.pitch - targetPitch) > 0.005f) {
+                player.playbackParameters = PlaybackParameters(1f, targetPitch)
             }
             if (player.volume != currentVolume) {
                 player.volume = currentVolume

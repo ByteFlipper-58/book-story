@@ -34,7 +34,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -64,25 +63,26 @@ internal fun ReaderTtsPlayerTransition(
     miniPlayer: @Composable (onExpand: () -> Unit) -> Unit,
     fullscreenPlayer: @Composable (onCollapse: () -> Unit) -> Unit
 ) {
-    val progress = remember(bookId) { Animatable(if (expanded) 1f else 0f) }
+    val progress = remember { Animatable(if (expanded) 1f else 0f) }
+    val miniVisibility = remember { Animatable(if (sessionActive) 1f else 0f) }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val changeExpanded by rememberUpdatedState(onExpandedChange)
-    var dragging by remember(bookId) { mutableStateOf(false) }
-    var settling by remember(bookId) { mutableStateOf(false) }
-    var targetExpanded by remember(bookId) { mutableStateOf(expanded) }
-    var dragProgress by remember(bookId) { mutableFloatStateOf(progress.value) }
-    var dragTravelPx by remember(bookId) { mutableFloatStateOf(1f) }
-    var miniHeightPx by remember(bookId) {
-        mutableIntStateOf(with(density) { 76.dp.roundToPx() })
+    var dragging by remember { mutableStateOf(false) }
+    var settling by remember { mutableStateOf(false) }
+    var targetExpanded by remember { mutableStateOf(expanded) }
+    var dragProgress by remember { mutableFloatStateOf(progress.value) }
+    var dragTravelPx by remember { mutableFloatStateOf(1f) }
+    var miniHeightPx by remember {
+        mutableIntStateOf(with(density) { 68.dp.roundToPx() })
     }
-    var capturedMiniHeightPx by remember(bookId) { mutableIntStateOf(miniHeightPx) }
-    var capturedBottom by remember(bookId) { mutableStateOf(collapsedBottom) }
-    var generation by remember(bookId) { mutableIntStateOf(0) }
-    var animationJob by remember(bookId) { mutableStateOf<Job?>(null) }
-    var seekJob by remember(bookId) { mutableStateOf<Job?>(null) }
+    var capturedMiniHeightPx by remember { mutableIntStateOf(miniHeightPx) }
+    var capturedBottom by remember { mutableStateOf(collapsedBottom) }
+    var generation by remember { mutableIntStateOf(0) }
+    var animationJob by remember { mutableStateOf<Job?>(null) }
+    var seekJob by remember { mutableStateOf<Job?>(null) }
 
-    DisposableEffect(bookId) {
+    DisposableEffect(Unit) {
         onDispose {
             animationJob?.cancel()
             seekJob?.cancel()
@@ -126,7 +126,12 @@ internal fun ReaderTtsPlayerTransition(
         }
     }
     LaunchedEffect(bookId, sessionActive) {
-        if (!sessionActive) {
+        if (sessionActive) {
+            miniVisibility.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing)
+            )
+        } else {
             generation++
             animationJob?.cancel()
             seekJob?.cancel()
@@ -136,26 +141,34 @@ internal fun ReaderTtsPlayerTransition(
             settling = false
             targetExpanded = false
             changeExpanded(false)
+            miniVisibility.animateTo(
+                targetValue = 0f,
+                animationSpec = tween(durationMillis = 210, easing = FastOutSlowInEasing)
+            )
         }
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val fraction = progress.value
-        if (!sessionActive && !expanded && fraction == 0f) return@BoxWithConstraints
+        val visibleAlpha = miniVisibility.value
+        if (!sessionActive && !expanded && fraction == 0f && visibleAlpha <= 0.001f) {
+            return@BoxWithConstraints
+        }
 
         val fullHeightPx = with(density) { maxHeight.roundToPx() }
         val bottom = if (dragging || settling) capturedBottom else collapsedBottom
         val miniHeight = if (dragging || settling) capturedMiniHeightPx else miniHeightPx
         val bottomPx = with(density) { bottom.toPx() }
         val travelPx = (fullHeightPx - bottomPx - miniHeight).coerceAtLeast(1f)
-        val topPx = travelPx * (1f - fraction)
+        val hideOffsetPx = if (fraction == 0f) (1f - visibleAlpha) * (miniHeight + bottomPx) else 0f
+        val topPx = travelPx * (1f - fraction) + hideOffsetPx
         val sheetHeightPx = miniHeight + (fullHeightPx - miniHeight) * fraction
         val shape = RoundedCornerShape(
             topStart = 16.dp * (1f - fraction),
             topEnd = 16.dp * (1f - fraction)
         )
         val fullAlpha = (fraction / 0.16f).coerceIn(0f, 1f)
-        val miniAlpha = 1f - fullAlpha
+        val miniAlpha = (1f - fullAlpha) * (if (fraction == 0f) visibleAlpha else 1f)
         val flingThreshold = with(density) { 600.dp.toPx() }
         val draggableState = rememberDraggableState { delta ->
             if (!sessionActive) return@rememberDraggableState
@@ -166,22 +179,21 @@ internal fun ReaderTtsPlayerTransition(
             }
         }
 
+        val sheetBaseColor = if (fraction > 0.02f) {
+            MaterialTheme.colorScheme.surface
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        }
         BoxWithConstraints(
             modifier = Modifier
                 .offset { IntOffset(0, topPx.roundToInt()) }
                 .fillMaxWidth()
                 .height(with(density) { sheetHeightPx.toDp() })
+                .graphicsLayer {
+                    alpha = if (fraction == 0f) visibleAlpha else 1f
+                }
                 .clip(shape)
-                .background(MaterialTheme.colorScheme.surface)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.34f),
-                            MaterialTheme.colorScheme.surface,
-                            MaterialTheme.colorScheme.surfaceContainerLow
-                        )
-                    )
-                )
+                .background(sheetBaseColor)
                 .draggable(
                     state = draggableState,
                     orientation = Orientation.Vertical,
@@ -247,17 +259,18 @@ private fun PlayerSheetLayer(
     content: @Composable () -> Unit
 ) {
     Layout(modifier = modifier, content = content) { measurables, constraints ->
-        val child = measurables.single().measure(
-            Constraints(
-                minWidth = constraints.maxWidth,
-                maxWidth = constraints.maxWidth,
-                minHeight = fixedHeightPx ?: 0,
-                maxHeight = fixedHeightPx ?: Constraints.Infinity
-            )
+        val childConstraints = Constraints(
+            minWidth = constraints.maxWidth,
+            maxWidth = constraints.maxWidth,
+            minHeight = fixedHeightPx ?: 0,
+            maxHeight = fixedHeightPx ?: Constraints.Infinity
         )
-        onMeasured(child.height)
+        val placeables = measurables.map { it.measure(childConstraints) }
+        onMeasured(placeables.maxOfOrNull { it.height } ?: 0)
         layout(constraints.maxWidth, constraints.maxHeight) {
-            if (placeContent) child.place(0, 0)
+            if (placeContent) {
+                placeables.forEach { it.place(0, 0) }
+            }
         }
     }
 }

@@ -25,6 +25,7 @@ import com.byteflipper.everbook.ui.history.HistoryScreen
 import com.byteflipper.everbook.ui.library.LibraryScreen
 import com.byteflipper.everbook.presentation.book_info.BookInfoContent
 import com.byteflipper.everbook.presentation.navigator.LocalNavigator
+import com.byteflipper.everbook.ui.audiobook.AudiobookPlayerScreen
 import com.byteflipper.everbook.ui.reader.ReaderScreen
 
 @Parcelize
@@ -45,6 +46,7 @@ data class BookInfoScreen(val bookId: Int) : Screen, Parcelable {
         val changePathChannel: Channel<Boolean> = Channel(Channel.CONFLATED)
     }
 
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.current
@@ -104,7 +106,11 @@ data class BookInfoScreen(val bookId: Int) : Screen, Parcelable {
                 navigateToReader = {
                     if (state.value.book.id != -1) {
                         HistoryScreen.insertHistoryChannel.trySend(state.value.book.id)
-                        navigator.push(ReaderScreen(state.value.book.id))
+                        if (state.value.book.isAudiobook) {
+                            navigator.push(AudiobookPlayerScreen(bookId = state.value.book.id, autoPlay = true))
+                        } else {
+                            navigator.push(ReaderScreen(state.value.book.id))
+                        }
                     }
                 },
                 navigateToLibrary = {

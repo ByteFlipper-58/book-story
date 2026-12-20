@@ -83,6 +83,11 @@ class CachedFile(
     fun listFiles(forEach: ((CachedFile) -> Unit)? = null): List<CachedFile> {
         if (!isDirectory || !canAccess()) return emptyList()
 
+        if (uri.scheme == "file") {
+            return File(uri.path.orEmpty()).listFiles().orEmpty().mapNotNull {
+                CachedFileCompat.fromFullPath(context, it.absolutePath)?.also { child -> forEach?.invoke(child) }
+            }
+        }
         val cachedFiles = mutableListOf<CachedFile>()
 
         val nameColumn = DocumentsContract.Document.COLUMN_DISPLAY_NAME
@@ -157,6 +162,11 @@ class CachedFile(
         includeDirectories: Boolean = false,
         forEach: ((CachedFile) -> Unit)? = null
     ): List<CachedFile> {
+        if (uri.scheme == "file") {
+            return File(uri.path.orEmpty()).listFiles().orEmpty().mapNotNull {
+                CachedFileCompat.fromFullPath(context, it.absolutePath)?.also { child -> forEach?.invoke(child) }
+            }
+        }
         val cachedFiles = mutableListOf<CachedFile>()
 
         listFiles {

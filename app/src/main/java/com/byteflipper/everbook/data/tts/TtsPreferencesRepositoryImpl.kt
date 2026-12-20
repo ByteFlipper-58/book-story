@@ -10,6 +10,9 @@ import com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_LOCALE
 import com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_VOICE_ID
 import com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_RATE
 import com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_PITCH
+import com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_LINK_PITCH_TO_SPEED
+import com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_SEEK_BACK_SECONDS
+import com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_SEEK_FORWARD_SECONDS
 import com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_PREFER_ORIGINAL
 import com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_AUTO_SCROLL
 import com.byteflipper.everbook.data.tts.TtsPreferenceKeys.TTS_STOP_ON_TASK_REMOVAL
@@ -39,6 +42,9 @@ class TtsPreferencesRepositoryImpl @Inject constructor(
             this[TTS_VOICE_ID] = next.voiceId
             this[TTS_RATE] = next.rate.takeIf { it.isFinite() }?.coerceIn(0.5f, 2.5f)?.toDouble() ?: 1.0
             this[TTS_PITCH] = next.pitch.takeIf { it.isFinite() }?.coerceIn(0.5f, 2f)?.toDouble() ?: 1.0
+            this[TTS_LINK_PITCH_TO_SPEED] = next.linkPitchToSpeed
+            this[TTS_SEEK_BACK_SECONDS] = next.seekBackSeconds.coerceIn(3, 60)
+            this[TTS_SEEK_FORWARD_SECONDS] = next.seekForwardSeconds.coerceIn(3, 60)
             this[TTS_PREFER_ORIGINAL] = next.preferOriginal
             this[TTS_AUTO_SCROLL] = next.autoScroll
             this[TTS_STOP_ON_TASK_REMOVAL] = next.stopOnTaskRemoval
@@ -58,6 +64,9 @@ class TtsPreferencesRepositoryImpl @Inject constructor(
         voiceId = value[TTS_VOICE_ID].orEmpty(),
         rate = value[TTS_RATE]?.toFloat()?.takeIf { it.isFinite() }?.coerceIn(0.5f, 2.5f) ?: 1f,
         pitch = value[TTS_PITCH]?.toFloat()?.takeIf { it.isFinite() }?.coerceIn(0.5f, 2f) ?: 1f,
+        linkPitchToSpeed = value[TTS_LINK_PITCH_TO_SPEED] ?: false,
+        seekBackSeconds = (value[TTS_SEEK_BACK_SECONDS] ?: 10).coerceIn(3, 60),
+        seekForwardSeconds = (value[TTS_SEEK_FORWARD_SECONDS] ?: 30).coerceIn(3, 60),
         preferOriginal = value[TTS_PREFER_ORIGINAL] ?: false,
         autoScroll = value[TTS_AUTO_SCROLL] ?: true,
         stopOnTaskRemoval = value[TTS_STOP_ON_TASK_REMOVAL] ?: false,

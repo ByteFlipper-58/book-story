@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
 
 /**
  * Bottom Sheet.
@@ -34,6 +35,7 @@ import androidx.compose.ui.graphics.Shape
  * @param onDismissRequest OnDismiss callback.
  * @param sheetGesturesEnabled Whether bottom sheet gestures are enabled.
  * @param skipPartiallyExpanded Whether the sheet should skip its compact state.
+ * @param sheetMaxWidth Maximum width of the bottom sheet container.
  * @param dragHandle Drag Handle, pass null to disable.
  * @param content Content inside [ModalBottomSheet].
  */
@@ -48,6 +50,7 @@ fun ModalBottomSheet(
     onDismissRequest: () -> Unit,
     sheetGesturesEnabled: Boolean,
     skipPartiallyExpanded: Boolean = true,
+    sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
     dragHandle: @Composable (() -> Unit)? = { BottomSheetDefaults.DragHandle() },
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -62,6 +65,7 @@ fun ModalBottomSheet(
                 )
                 .fillMaxWidth()
                 .then(modifier),
+            sheetMaxWidth = sheetMaxWidth,
             sheetGesturesEnabled = sheetGesturesEnabled,
             onDismissRequest = {
                 onDismissRequest()

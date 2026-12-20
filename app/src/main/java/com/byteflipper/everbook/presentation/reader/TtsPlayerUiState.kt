@@ -13,6 +13,15 @@ data class TtsPlayerUiState(
         com.byteflipper.everbook.domain.tts.TtsTimingQuality.UNAVAILABLE,
     val ttsEnabled: Boolean = true,
     val ttsRate: Float = 1f,
+    val ttsPitchSemitones: Int = 0,
+    val ttsLinkPitchToSpeed: Boolean = false,
+    val ttsSeekBackSeconds: Int = 10,
+    val ttsSeekForwardSeconds: Int = 30,
+    val ttsMaxRate: Float = 2.5f,
+    val ttsChapterTitle: String = "",
+    val ttsChapterIndex: Int = 0,
+    val ttsChapterCount: Int = 0,
+    val ttsErrorMessage: String? = null,
     val ttsSpokenIndex: Int? = null,
     val ttsCharStart: Int? = null,
     val ttsCharEnd: Int? = null,
@@ -26,7 +35,10 @@ data class TtsPlayerUiState(
     val ttsVoiceName: String = "",
     val ttsSleepTimerMode: TtsSleepTimerMode = TtsSleepTimerMode.OFF,
     val ttsSleepTimerMinutes: Int = 0,
-    val ttsSleepTimerRemainingSeconds: Int = 0
+    val ttsSleepTimerRemainingSeconds: Int = 0,
+    val ttsSleepTimerFinishChapter: Boolean = false,
+    val ttsSleepTimerFadeOut: Boolean = true,
+    val ttsSleepTimerShakeToExtend: Boolean = true
 ) {
     val ttsPlaying: Boolean get() = status == TtsPlaybackStatus.Playing ||
         status == TtsPlaybackStatus.Preparing || status == TtsPlaybackStatus.Buffering
@@ -43,10 +55,17 @@ data class TtsPlayerActions(
     val onTtsSkip: (Int) -> Unit = {},
     val onTtsSkipChapter: (Int) -> Unit = {},
     val onTtsChangeRate: (Float) -> Unit = {},
+    val onTtsChangePitchSemitones: (Int) -> Unit = {},
+    val onTtsToggleLinkPitchToSpeed: (Boolean) -> Unit = {},
+    val onTtsResetSpeedAndPitch: () -> Unit = {},
     val onTtsScrollHandled: () -> Unit = {},
     val onTtsSeekToReaderIndex: (Int) -> Unit = {},
     val onTtsSeekToPositionMs: (Long) -> Unit = {},
+    val onTtsSeekByDeltaMs: (Long) -> Unit = {},
+    val onTtsChangeSeekSteps: (backSeconds: Int, forwardSeconds: Int) -> Unit = { _, _ -> },
     val onTtsSetSleepTimerMinutes: (Int) -> Unit = {},
     val onTtsToggleSleepTimerChapter: () -> Unit = {},
+    val onTtsStartSleepTimer: (minutes: Int, finishChapter: Boolean, fadeOut: Boolean, shakeToExtend: Boolean) -> Unit = { _, _, _, _ -> },
+    val onTtsClearSleepTimer: () -> Unit = {},
     val onTtsOpenVoiceSelection: () -> Unit = {}
 )

@@ -79,6 +79,14 @@ data class ReaderState(
     val ttsErrorMessage: String? = null,
     val ttsVoiceName: String = "",
     val ttsRate: Float? = null,
+    val ttsPitch: Float? = null,
+    val ttsLinkPitchToSpeed: Boolean = false,
+    val ttsSeekBackSeconds: Int = 10,
+    val ttsSeekForwardSeconds: Int = 30,
+    val ttsProviderId: com.byteflipper.everbook.domain.tts.TtsProviderId? = null,
+    val ttsChapterTitle: String = "",
+    val ttsChapterIndex: Int = 0,
+    val ttsChapterCount: Int = 0,
     val ttsCurrentPositionMs: Long = 0L,
     val ttsTotalDurationMs: Long = 0L,
     val ttsChapterStartPositionMs: Long = 0L,
@@ -86,6 +94,9 @@ data class ReaderState(
     val ttsSleepTimerMode: TtsSleepTimerMode = TtsSleepTimerMode.OFF,
     val ttsSleepTimerMinutes: Int = 0,
     val ttsSleepTimerRemainingSeconds: Int = 0,
+    val ttsSleepTimerFinishChapter: Boolean = false,
+    val ttsSleepTimerFadeOut: Boolean = true,
+    val ttsSleepTimerShakeToExtend: Boolean = true,
     val pendingTtsScrollIndex: Int? = null
 )
 

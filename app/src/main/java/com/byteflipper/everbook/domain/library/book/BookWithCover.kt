@@ -8,10 +8,14 @@
 package com.byteflipper.everbook.domain.library.book
 
 import androidx.compose.runtime.Immutable
+import com.byteflipper.everbook.domain.audiobook.AudiobookChapter
+import com.byteflipper.everbook.domain.audiobook.AudiobookTrack
 import com.byteflipper.everbook.domain.util.CoverImage
 
 @Immutable
 data class BookWithCover(
     val book: Book,
-    val coverImage: CoverImage?
+    val coverImage: CoverImage?,
+    val audiobookTracks: List<AudiobookTrack> = emptyList(),
+    val audiobookChapters: List<AudiobookChapter> = emptyList()
 )

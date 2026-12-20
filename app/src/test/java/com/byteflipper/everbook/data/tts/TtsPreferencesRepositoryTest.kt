@@ -53,4 +53,13 @@ class TtsPreferencesRepositoryTest {
         repository.update { withProvider(TtsProviderId.FISH_AUDIO).copy(rate = 2.5f) }
         assertEquals(2f, repository.get().engineConfig().rate, 0f)
     }
+
+    @Test fun seekStepsPersistAcrossRepositoryRecreation() = runTest {
+        assertEquals(10, repository.get().seekBackSeconds)
+        assertEquals(30, repository.get().seekForwardSeconds)
+        repository.update { copy(seekBackSeconds = 5, seekForwardSeconds = 15) }
+        val reloaded = TtsPreferencesRepositoryImpl(data).get()
+        assertEquals(5, reloaded.seekBackSeconds)
+        assertEquals(15, reloaded.seekForwardSeconds)
+    }
 }

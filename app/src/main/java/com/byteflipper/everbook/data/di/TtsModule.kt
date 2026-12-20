@@ -48,4 +48,10 @@ abstract class TtsModule {
     @Binds
     @Singleton
     abstract fun bindTtsPlaybackStore(impl: TtsPlaybackStoreImpl): TtsPlaybackStore
+
+    @Binds
+    @Singleton
+    abstract fun bindTtsSleepTimerFeedback(
+        impl: com.byteflipper.everbook.data.tts.AndroidTtsSleepTimerFeedback
+    ): com.byteflipper.everbook.domain.tts.TtsSleepTimerFeedback
 }

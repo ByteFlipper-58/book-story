@@ -8,35 +8,37 @@
 package com.byteflipper.everbook.domain.use_case.file_system
 
 import android.net.Uri
-import com.byteflipper.everbook.R
-import com.byteflipper.everbook.domain.library.book.NullableBook
-import com.byteflipper.everbook.domain.library.book.BookWithCover
+import com.byteflipper.everbook.domain.file.CachedFileCompat
+import com.byteflipper.everbook.data.audiobook.AudiobookPlaybackStore
+import com.byteflipper.everbook.data.local.room.BookDatabase
 import com.byteflipper.everbook.domain.repository.FileSystemRepository
-import com.byteflipper.everbook.domain.ui.UIText
-import com.byteflipper.everbook.domain.use_case.book.InsertBook
 import javax.inject.Inject
 
 class ImportBookFromUri @Inject constructor(
     private val repository: FileSystemRepository,
-    private val insertBook: InsertBook
+    private val db: BookDatabase,
+    private val prefs: AudiobookPlaybackStore
 ) {
+    fun identity(uri: Uri) = CachedFileCompat.identity(uri)
 
-    suspend fun execute(uri: Uri): Int? {
-        val book = prepare(uri) as? NullableBook.NotNull ?: return null
-        return insert(book.bookWithCover ?: return null)
+    suspend fun existing(uris: List<Uri>): Map<Uri, Pair<Int, Boolean>> {
+        val books = db.dao.searchBooks("").associateBy { it.id }
+        val paths = books.values.associateBy { it.filePath }
+        val tracks = db.audiobookDao.importedTracks().associateBy { identity(Uri.parse(it.uri)) }
+        return buildMap {
+            for (uri in uris) {
+                val key = identity(uri)
+                val book = books[tracks[key]?.bookId] ?: paths[uri.toString()]
+                    ?: uri.path?.takeIf { uri.scheme == "file" }?.let(paths::get)
+                    ?: books[prefs.importedSource(key)] ?: continue
+                put(uri, book.id to (book.mediaType == "AUDIOBOOK"))
+            }
+        }
     }
 
-    suspend fun prepare(uri: Uri): NullableBook {
-        val cachedFile = repository.copyExternalBookToPrivateStorage(uri)
-            ?: return NullableBook.Null(
-                uri.lastPathSegment?.substringAfterLast('/') ?: "unknown",
-                UIText.StringResource(R.string.error_something_went_wrong)
-            )
+    suspend fun copy(uri: Uri) = repository.copyExternalBookToPrivateStorage(uri)
 
-        return repository.getBookFromFile(cachedFile)
-    }
-
-    suspend fun insert(bookWithCover: BookWithCover): Int {
-        return insertBook.execute(bookWithCover)
+    suspend fun remember(sources: List<Uri>, id: Int) {
+        prefs.rememberSources(sources.associate { identity(it) to id })
     }
 }

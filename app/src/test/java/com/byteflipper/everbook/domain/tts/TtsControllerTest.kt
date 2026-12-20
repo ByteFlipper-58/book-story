@@ -506,6 +506,234 @@ class TtsControllerTest {
         assertEquals(1.5f, controller.state.value.rate, 0f)
     }
 
+    @Test
+    fun sleepTimerFinishChapterDefersPauseUntilChapterBoundary() = runTest(dispatcher) {
+        load()
+        controller.play()
+        runCurrent()
+        controller.startSleepTimer(
+            minutes = 1,
+            finishCurrentChapter = true,
+            fadeOut = true,
+            shakeToExtend = false
+        )
+        advanceTimeBy(61_000L)
+        runCurrent()
+        assertEquals(TtsPlaybackStatus.Playing, controller.state.value.status)
+        assertEquals(TtsSleepTimerMode.END_OF_CHAPTER, controller.state.value.sleepTimerMode)
+
+        val id = provider.requests.single().utterance.id
+        provider.completions.single().complete(TtsAudioChunk.Streaming(id))
+        runCurrent()
+        assertEquals(TtsPlaybackStatus.Paused, controller.state.value.status)
+        assertEquals(TtsSleepTimerMode.OFF, controller.state.value.sleepTimerMode)
+        assertEquals(1, controller.state.value.chapterIndex)
+    }
+
+    @Test
+    fun sleepTimerSupportsTwoHoursAndShakeExtendsTimer() = runTest(dispatcher) {
+        var registeredShake: (() -> Unit)? = null
+        var vibratedCount = 0
+        val fakeFeedback = object : TtsSleepTimerFeedback {
+            override fun startShakeDetection(onShake: () -> Unit) {
+                registeredShake = onShake
+            }
+
+            override fun stopShakeDetection() {
+                registeredShake = null
+            }
+
+            override fun vibrateExtendConfirmation() {
+                vibratedCount++
+            }
+        }
+        controller.stop()
+        controller = TtsController(
+            object : TtsProviderRegistry {
+                override fun get(id: TtsProviderId): TtsProvider = provider
+            },
+            TtsUtterancePlanner(),
+            TtsClock { 1_000L },
+            preferences,
+            sleepTimerFeedback = fakeFeedback
+        )
+        load()
+        controller.play()
+        runCurrent()
+        controller.startSleepTimer(
+            minutes = 90,
+            finishCurrentChapter = false,
+            fadeOut = true,
+            shakeToExtend = true
+        )
+        assertEquals(90, controller.state.value.sleepTimerMinutes)
+        assertEquals(5400, controller.state.value.sleepTimerRemainingSeconds)
+        checkNotNull(registeredShake).invoke()
+        runCurrent()
+        assertEquals(1, vibratedCount)
+        assertEquals(100, controller.state.value.sleepTimerMinutes)
+        assertEquals(6000, controller.state.value.sleepTimerRemainingSeconds)
+    }
+
+    @Test
+    fun pitchSemitonesAndVinylLinkUpdateConfigAndResetCleanly() = runTest(dispatcher) {
+        load()
+        controller.updatePitchSemitones(12)
+        runCurrent()
+        assertEquals(2.0f, controller.state.value.pitch, 0.001f)
+        assertEquals(false, controller.state.value.linkPitchToSpeed)
+
+        controller.updateLinkPitchToSpeed(true)
+        controller.updateRate(1.5f)
+        runCurrent()
+        assertEquals(1.5f, controller.state.value.rate, 0.001f)
+        assertEquals(1.5f, controller.state.value.pitch, 0.001f)
+        assertEquals(true, controller.state.value.linkPitchToSpeed)
+
+        controller.resetRateAndPitch()
+        runCurrent()
+        assertEquals(1.0f, controller.state.value.rate, 0.001f)
+        assertEquals(1.0f, controller.state.value.pitch, 0.001f)
+        assertEquals(false, controller.state.value.linkPitchToSpeed)
+    }
+
+    @Test
+    fun chapterIndexAndCountTrackActiveChapter() = runTest(dispatcher) {
+        load()
+        assertEquals(2, controller.state.value.chapterCount)
+        assertEquals(0, controller.state.value.chapterIndex)
+        controller.seekToUnit(1)
+        assertEquals(1, controller.state.value.chapterIndex)
+        assertEquals("Second chapter", controller.state.value.chapterTitle)
+    }
+
+    @Test
+    fun seekByDeltaMsSeeksForwardAndBackwardWithinAndAcrossUnits() = runTest(dispatcher) {
+        val longBook = List(6) { idx ->
+            ReaderText.Text(
+                AnnotatedString("Paragraph $idx alpha beta gamma delta epsilon zeta. ".repeat(6))
+            )
+        }
+        controller.loadBook(1, "Long Book", text = longBook, startReaderTextIndex = 0)
+        controller.play()
+        runCurrent()
+
+        controller.seekByDeltaMs(30_000L)
+        runCurrent()
+        assertEquals(TtsPlaybackStatus.Playing, controller.state.value.status)
+        assertTrue(controller.state.value.currentPositionMs in 28_000L..32_000L)
+        assertTrue(controller.state.value.unitIndex > 0)
+
+        controller.seekByDeltaMs(-10_000L)
+        runCurrent()
+        assertEquals(TtsPlaybackStatus.Playing, controller.state.value.status)
+        assertTrue(controller.state.value.currentPositionMs in 18_000L..22_000L)
+    }
+
+    @Test
+    fun seekByDeltaMsWhilePausedUpdatesPositionAndKeepsPause() = runTest(dispatcher) {
+        val longBook = List(6) { idx ->
+            ReaderText.Text(
+                AnnotatedString("Paragraph $idx alpha beta gamma delta epsilon zeta. ".repeat(6))
+            )
+        }
+        controller.loadBook(1, "Long Book", text = longBook, startReaderTextIndex = 0)
+        controller.play()
+        runCurrent()
+        controller.pause()
+        val requestsBefore = provider.requests.size
+
+        controller.seekByDeltaMs(30_000L)
+        runCurrent()
+        assertEquals(TtsPlaybackStatus.Paused, controller.state.value.status)
+        assertEquals(requestsBefore, provider.requests.size)
+        assertTrue(controller.state.value.currentPositionMs in 28_000L..32_000L)
+
+        controller.seekByDeltaMs(-10_000L)
+        runCurrent()
+        assertEquals(TtsPlaybackStatus.Paused, controller.state.value.status)
+        assertEquals(requestsBefore, provider.requests.size)
+        assertTrue(controller.state.value.currentPositionMs in 18_000L..22_000L)
+    }
+
+    @Test
+    fun midUnitSeekDoesNotJumpClockBetweenAudioPositionAndRangeCallbacks() = runTest(dispatcher) {
+        val longBook = List(6) { idx ->
+            ReaderText.Text(
+                AnnotatedString("Paragraph $idx alpha beta gamma delta epsilon zeta. ".repeat(6))
+            )
+        }
+        controller.loadBook(1, "Long Book", text = longBook, startReaderTextIndex = 0)
+        controller.play()
+        runCurrent()
+
+        controller.seekByDeltaMs(30_000L)
+        runCurrent()
+        val afterSeekPos = controller.state.value.currentPositionMs
+        val spoken = provider.requests.last().utterance
+        val listener = provider.listeners.last()
+
+        listener.onAudioPosition(800L, 4_000L)
+        val posAfterFirstAudioTick = controller.state.value.currentPositionMs
+        assertTrue(posAfterFirstAudioTick >= afterSeekPos)
+
+        // Word range callbacks arriving right after onAudioPosition must never overwrite the clock backwards.
+        listener.onRangeStart(spoken.id, 0, 5, 0)
+        assertEquals(posAfterFirstAudioTick, controller.state.value.currentPositionMs)
+
+        listener.onAudioPosition(2_000L, 4_000L)
+        val posAfterSecondAudioTick = controller.state.value.currentPositionMs
+        assertTrue(posAfterSecondAudioTick >= posAfterFirstAudioTick)
+
+        listener.onRangeStart(spoken.id, 6, 12, 0)
+        assertEquals(posAfterSecondAudioTick, controller.state.value.currentPositionMs)
+    }
+
+    @Test
+    fun completingUnitsAtVaryingDurationsKeepsTimelineMonotonicWithoutJumping() = runTest(dispatcher) {
+        val longBook = List(8) { idx ->
+            ReaderText.Text(
+                AnnotatedString("Paragraph $idx alpha beta gamma delta epsilon zeta. ".repeat(5))
+            )
+        }
+        controller.loadBook(1, "Long Book", text = longBook, startReaderTextIndex = 0)
+        val initialTotalMs = controller.state.value.totalDurationMs
+        controller.play()
+        runCurrent()
+
+        controller.seekByDeltaMs(45_000L)
+        runCurrent()
+        var previousPosMs = controller.state.value.currentPositionMs
+
+        // Complete several units with wildly differing measured durations; the clock must never jump backwards
+        // or rescale totalDurationMs.
+        val simulatedDurations = listOf(1_200L, 14_000L, 900L, 11_500L)
+        for (dur in simulatedDurations) {
+            val req = provider.requests.last()
+            val comp = provider.completions.last()
+            comp.complete(TtsAudioChunk.File(path = "/tmp/${req.utterance.id}.mp3", durationMs = dur))
+            runCurrent()
+            val nowPosMs = controller.state.value.currentPositionMs
+            assertTrue("Expected monotonic position: $nowPosMs >= $previousPosMs", nowPosMs >= previousPosMs)
+            assertEquals(initialTotalMs, controller.state.value.totalDurationMs)
+            previousPosMs = nowPosMs
+        }
+    }
+
+    @Test
+    fun updateSeekStepsPersistsAndUpdatesSessionState() = runTest(dispatcher) {
+        load()
+        assertEquals(10, controller.state.value.seekBackSeconds)
+        assertEquals(30, controller.state.value.seekForwardSeconds)
+
+        controller.updateSeekSteps(backSeconds = 5, forwardSeconds = 15)
+        runCurrent()
+        assertEquals(5, controller.state.value.seekBackSeconds)
+        assertEquals(15, controller.state.value.seekForwardSeconds)
+        assertEquals(5, preferences.get().seekBackSeconds)
+        assertEquals(15, preferences.get().seekForwardSeconds)
+    }
+
     private class FakeProvider : TtsProvider {
         override val id = TtsProviderId.SYSTEM
         var maxChars = 360

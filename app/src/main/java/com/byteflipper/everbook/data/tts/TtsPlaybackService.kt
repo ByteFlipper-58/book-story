@@ -64,7 +64,9 @@ class TtsPlaybackService : MediaSessionService() {
         val durationBucket: Long,
         val positionBucket: Long,
         val rate: Float,
-        val chapterTitle: String
+        val chapterTitle: String,
+        val seekBackSeconds: Int,
+        val seekForwardSeconds: Int
     )
 
     @Inject lateinit var ttsController: TtsController
@@ -75,6 +77,7 @@ class TtsPlaybackService : MediaSessionService() {
     @Inject lateinit var persistence: TtsPlaybackPersistence
     @Inject lateinit var coverArtLoader: TtsCoverArtLoader
     @Inject lateinit var textSourceResolver: com.byteflipper.everbook.domain.tts.TtsTextSourceResolver
+    @Inject lateinit var audiobookController: com.byteflipper.everbook.data.audiobook.AudiobookController
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var mediaSession: MediaSession? = null
@@ -294,6 +297,9 @@ class TtsPlaybackService : MediaSessionService() {
                 if (isActive) {
                     isStopping = false
                     pausedByTransientFocusLoss = false
+                    if (audiobookController.state.value.isPlaying) {
+                        audiobookController.pause()
+                    }
                     if (!requestAudioFocusIfNeeded()) {
                         ttsController.pause()
                     }
@@ -333,7 +339,9 @@ class TtsPlaybackService : MediaSessionService() {
                     durationBucket = sessionState.totalDurationMs / 5_000L,
                     positionBucket = sessionState.currentPositionMs / 1_000L,
                     rate = sessionState.rate,
-                    chapterTitle = sessionState.chapterTitle
+                    chapterTitle = sessionState.chapterTitle,
+                    seekBackSeconds = sessionState.seekBackSeconds,
+                    seekForwardSeconds = sessionState.seekForwardSeconds
                 )
                 if (syncKey != lastPlayerSyncKey) {
                     lastPlayerSyncKey = syncKey

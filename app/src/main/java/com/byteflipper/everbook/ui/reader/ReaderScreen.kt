@@ -70,6 +70,7 @@ import com.byteflipper.everbook.presentation.pdf_reader.PdfReaderContent
 import com.byteflipper.everbook.presentation.reader.buildReaderDisplayContent
 import com.byteflipper.everbook.presentation.reader.ReaderContent
 import com.byteflipper.everbook.ui.main.MainEvent
+import com.byteflipper.everbook.ui.audiobook.AudiobookPlayerScreen
 import com.byteflipper.everbook.ui.book_info.BookInfoScreen
 import com.byteflipper.everbook.ui.main.MainModel
 import com.byteflipper.everbook.ui.pdf_reader.PdfReaderEvent
@@ -81,7 +82,7 @@ import com.byteflipper.everbook.presentation.reader.TtsPlayerActions
 import kotlin.math.roundToInt
 
 @Parcelize
-data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
+data class ReaderScreen(val bookId: Int, val audioChapter: String? = null, val audioIndex: Int = -1) : Screen, Parcelable {
 
     companion object {
         const val CHAPTERS_DRAWER = "chapters_drawer"
@@ -104,11 +105,35 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
         val settingsModel = hiltViewModel<SettingsModel>()
 
         val state = screenModel.state.collectAsStateWithLifecycle()
+        val pair = androidx.compose.runtime.produceState<Int?>(null, bookId) { value = screenModel.pairedAudio(bookId) }
+        val jumped = rememberSaveable(bookId, audioChapter, audioIndex) { androidx.compose.runtime.mutableStateOf(false) }
+        LaunchedEffect(state.value.book.id, state.value.isLoading, state.value.chapters) {
+            val current = state.value
+            if (audioChapter != null && !jumped.value && current.book.id == bookId && !current.isLoading) {
+                val idx = com.byteflipper.everbook.domain.audiobook.ChapterMatch.find(
+                    audioChapter, audioIndex, current.chapters.map { it.title }
+                )
+                if (idx != null) {
+                    jumped.value = true
+                    screenModel.onEvent(ReaderEvent.OnScrollToChapter(current.chapters[idx]))
+                }
+            }
+        }
         val pdfState = pdfScreenModel.state.collectAsStateWithLifecycle()
         val inlineContentState = readerInlineContentModel.state.collectAsStateWithLifecycle()
         val mainState = mainModel.state.collectAsStateWithLifecycle()
         val settingsState = settingsModel.state.collectAsStateWithLifecycle()
         var showVoiceSelection by rememberSaveable(bookId) { mutableStateOf(false) }
+
+        LaunchedEffect(state.value.book.id, state.value.book.isAudiobook) {
+            if (state.value.book.id == bookId && state.value.book.isAudiobook) {
+                navigator.push(
+                    AudiobookPlayerScreen(bookId = bookId, autoPlay = false),
+                    popping = true,
+                    saveInBackStack = false
+                )
+            }
+        }
 
         LaunchedEffect(mainState.value.translationWifiOnly) {
             screenModel.onEvent(
@@ -709,6 +734,13 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
             )
         } else {
             ReaderContent(
+                openAudio = pair.value?.let { id ->
+                    {
+                        val chapter = state.value.currentChapter
+                        navigator.push(AudiobookPlayerScreen(id, false, chapter?.title,
+                            state.value.chapters.indexOfFirst { it.id == chapter?.id }))
+                    }
+                },
                 book = state.value.book,
                 text = state.value.text,
                 displayContent = readerDisplayContent,
@@ -822,7 +854,16 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
                 onTtsSkip = { delta -> screenModel.onEvent(ReaderEvent.OnTtsSkip(delta)) },
                 onTtsSkipChapter = { delta -> screenModel.onEvent(ReaderEvent.OnTtsSkipChapter(delta)) },
                 onTtsChangeRate = { rate ->
-                    mainModel.onEvent(MainEvent.OnChangeTtsRate(rate))
+                    screenModel.onEvent(ReaderEvent.OnTtsChangeRate(rate))
+                },
+                onTtsChangePitchSemitones = { semitones ->
+                    screenModel.onEvent(ReaderEvent.OnTtsChangePitchSemitones(semitones))
+                },
+                onTtsToggleLinkPitchToSpeed = { linked ->
+                    screenModel.onEvent(ReaderEvent.OnTtsToggleLinkPitchToSpeed(linked))
+                },
+                onTtsResetSpeedAndPitch = {
+                    screenModel.onEvent(ReaderEvent.OnTtsResetSpeedAndPitch)
                 },
                 onTtsScrollHandled = { screenModel.onEvent(ReaderEvent.OnTtsScrollHandled) },
                 onTtsSeekToReaderIndex = { idx ->
@@ -831,11 +872,30 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
                 onTtsSeekToPositionMs = { posMs ->
                     screenModel.onEvent(ReaderEvent.OnTtsSeekToPositionMs(posMs))
                 },
+                onTtsSeekByDeltaMs = { deltaMs ->
+                    screenModel.onEvent(ReaderEvent.OnTtsSeekByDeltaMs(deltaMs))
+                },
+                onTtsChangeSeekSteps = { back, forward ->
+                    screenModel.onEvent(ReaderEvent.OnTtsChangeSeekSteps(back, forward))
+                },
                 onTtsSetSleepTimerMinutes = { minutes ->
                     screenModel.onEvent(ReaderEvent.OnTtsSetSleepTimerMinutes(minutes))
                 },
                 onTtsToggleSleepTimerChapter = {
                     screenModel.onEvent(ReaderEvent.OnTtsToggleSleepTimerChapter)
+                },
+                onTtsStartSleepTimer = { minutes, finishChapter, fadeOut, shakeToExtend ->
+                    screenModel.onEvent(
+                        ReaderEvent.OnTtsStartSleepTimer(
+                            minutes = minutes,
+                            finishCurrentChapter = finishChapter,
+                            fadeOut = fadeOut,
+                            shakeToExtend = shakeToExtend
+                        )
+                    )
+                },
+                onTtsClearSleepTimer = {
+                    screenModel.onEvent(ReaderEvent.OnTtsClearSleepTimer)
                 },
                 onTtsOpenVoiceSelection = { showVoiceSelection = true }
                 ),

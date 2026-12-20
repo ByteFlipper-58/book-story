@@ -225,6 +225,7 @@ fun ReaderScaffold(
     showTranslatedBook: (ReaderEvent.OnShowTranslatedBook) -> Unit,
     showOriginalBook: (ReaderEvent.OnShowOriginalBook) -> Unit,
     changePdfReadingMode: (ReaderEvent.OnChangePdfReadingMode) -> Unit,
+    openAudio: (() -> Unit)? = null,
     navigateToBookInfo: (changePath: Boolean) -> Unit,
     navigateBack: () -> Unit
 ) {
@@ -286,6 +287,7 @@ fun ReaderScaffold(
                 exit = slideOutVertically { -it }
             ) {
                 ReaderTopBar(
+                openAudio = openAudio,
                     book = book,
                     currentChapter = currentChapter,
                     fastColorPresetChange = fastColorPresetChange,
@@ -876,6 +878,8 @@ fun ReaderScaffold(
                 ReaderTtsMiniPlayer(
                     bookTitle = book.title,
                     author = book.author.asString(),
+                    coverUri = book.coverImage,
+                    isAudiobook = false,
                     playing = ttsPlaying,
                     loading = ttsLoading,
                     currentPositionMs = ttsCurrentPositionMs,
@@ -883,6 +887,7 @@ fun ReaderScaffold(
                     onExpand = expandPlayer,
                     onPlay = onTtsPlay,
                     onPause = onTtsPause,
+                    onStop = onTtsStop,
                     bottomInset = (playerSafeBottom - bottomPanelHeight).coerceAtLeast(0.dp)
                 )
             },

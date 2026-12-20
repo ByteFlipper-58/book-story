@@ -27,20 +27,16 @@ import com.byteflipper.everbook.domain.browse.display.BrowseSortOrder
 import com.byteflipper.everbook.domain.browse.SelectableFile
 import com.byteflipper.everbook.domain.library.book.NullableBook
 import com.byteflipper.everbook.domain.library.book.SelectableNullableBook
-import com.byteflipper.everbook.domain.use_case.book.InsertBook
-import com.byteflipper.everbook.domain.use_case.data_store.GetAllSettings
-import com.byteflipper.everbook.domain.use_case.file_system.GetBookFromFile
 import com.byteflipper.everbook.domain.use_case.file_system.GetFiles
+import com.byteflipper.everbook.presentation.core.constants.provideAudioExtensions
 import com.byteflipper.everbook.presentation.core.util.showToast
 import com.byteflipper.everbook.ui.library.LibraryScreen
 import javax.inject.Inject
 
 @HiltViewModel
 class BrowseModel @Inject constructor(
-    private val getFiles: GetFiles,
-    private val getBookFromFile: GetBookFromFile,
-    private val insertBook: InsertBook,
-    private val getAllSettings: GetAllSettings
+    private val importer: BrowseImporter,
+    private val getFiles: GetFiles
 ) : ViewModel() {
 
     private val mutex = Mutex()
@@ -184,11 +180,15 @@ class BrowseModel @Inject constructor(
                     val editedList = _state.value.files.map { file ->
                         if (
                             event.files.any {
-                                file.data.path.startsWith(it.data.path)
+                                file.data.path == it.data.path
                             } && event.includedFileFormats.run {
                                 if (isEmpty()) return@run true
-                                any {
-                                    file.data.path.endsWith(it, ignoreCase = true)
+                                if (file.data.isDirectory) {
+                                    any { it in provideAudioExtensions() }
+                                } else {
+                                    any {
+                                        file.data.path.endsWith(it, ignoreCase = true)
+                                    }
                                 }
                             }
                         ) {
@@ -282,7 +282,7 @@ class BrowseModel @Inject constructor(
 
                         yield()
 
-                        val books = mutableListOf<NullableBook>()
+                        val books = mutableListOf<SelectableNullableBook>()
                         _state.value.files
                             .filter { it.selected }
                             .ifEmpty {
@@ -296,19 +296,14 @@ class BrowseModel @Inject constructor(
                             }
                             .forEach {
                                 yield()
-                                books.add(getBookFromFile.execute(it.data))
+                                books += importer.prepare(it)
                             }
 
                         yield()
 
                         _state.update {
                             it.copy(
-                                selectedBooksAddDialog = books.map { book ->
-                                    SelectableNullableBook(
-                                        data = book,
-                                        selected = true
-                                    )
-                                },
+                                selectedBooksAddDialog = books,
                                 loadingAddDialog = false
                             )
                         }
@@ -329,36 +324,22 @@ class BrowseModel @Inject constructor(
 
             is BrowseEvent.OnActionAddDialog -> {
                 viewModelScope.launch {
-                    val booksToInsert = _state.value.selectedBooksAddDialog.mapNotNull {
-                        if (it.data is NullableBook.NotNull && it.selected) {
-                            return@mapNotNull it.data
-                        }
-                        return@mapNotNull null
+                    if (_state.value.loadingAddDialog) return@launch
+                    val booksToInsert = _state.value.selectedBooksAddDialog.filter {
+                        it.data is NullableBook.NotNull && it.selected
                     }.ifEmpty { return@launch }
-
-                    val settings = getAllSettings.execute()
-                    var importedLargePdf = false
-                    for (book in booksToInsert) {
-                        val bookWithCover = book.bookWithCover!!
-                        val isPdf = bookWithCover.book.filePath
-                            .endsWith(".pdf", ignoreCase = true)
-                        val resolvedBookWithCover = if (
-                            isPdf && bookWithCover.book.pdfTextModeAvailable
-                        ) {
-                            // Only text-capable PDFs follow the user's default mode. Native-only
-                            // PDFs (too large for text extraction) keep the parser's ORIGINAL_PDF.
-                            bookWithCover.copy(
-                                book = bookWithCover.book.copy(
-                                    pdfReadingMode = settings.pdfDefaultReadingMode
-                                )
-                            )
-                        } else {
-                            bookWithCover
-                        }
-                        if (isPdf && !bookWithCover.book.pdfTextModeAvailable) {
-                            importedLargePdf = true
-                        }
-                        insertBook.execute(resolvedBookWithCover)
+                    _state.update { it.copy(loadingAddDialog = true) }
+                    val importedLargePdf = try {
+                        withContext(Dispatchers.IO) { importer.importBooks(booksToInsert) }
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        android.util.Log.e("Browse", "Import failed", e)
+                        _state.update { it.copy(loadingAddDialog = false, dialog = null) }
+                        event.context.getString(R.string.error_something_went_wrong).showToast(context = event.context)
+                        LibraryScreen.refreshListChannel.trySend(0)
+                        onEvent(BrowseEvent.OnRefreshList(loading = false, hideSearch = false))
+                        return@launch
                     }
 
                     LibraryScreen.refreshListChannel.trySend(0)
@@ -394,6 +375,10 @@ class BrowseModel @Inject constructor(
             }
 
             is BrowseEvent.OnSelectAddDialog -> {
+                if (event.edit != null) {
+                    editPreview(event.book, event.edit)
+                    return
+                }
                 viewModelScope.launch(Dispatchers.IO) {
                     val index = _state.value.selectedBooksAddDialog.indexOf(event.book).apply {
                         if (this == -1) {
@@ -426,6 +411,15 @@ class BrowseModel @Inject constructor(
                     }
                 }
             }
+        }
+    }
+
+    private fun editPreview(item: SelectableNullableBook, edit: AudioEdit) {
+        val original = _state.value.selectedBooksAddDialog
+        getAddDialogBooksJob = viewModelScope.launch(Dispatchers.IO) {
+            _state.update { it.copy(loadingAddDialog = true) }
+            val edited = importer.edit(original, item, edit)
+            _state.update { it.copy(loadingAddDialog = false, selectedBooksAddDialog = edited) }
         }
     }
 
@@ -466,10 +460,14 @@ class BrowseModel @Inject constructor(
             }
 
             return filter { file ->
-                includedFilterItems.any {
-                    file.data.path.endsWith(
-                        it, ignoreCase = true
-                    )
+                if (file.data.isDirectory) {
+                    includedFilterItems.any { it in provideAudioExtensions() }
+                } else {
+                    includedFilterItems.any {
+                        file.data.path.endsWith(
+                            it, ignoreCase = true
+                        )
+                    }
                 }
             }
         }
@@ -480,11 +478,12 @@ class BrowseModel @Inject constructor(
                 compareByWithOrder {
                     when (sortOrder) {
                         BrowseSortOrder.NAME -> {
-                            it.data.name.trim()
+                            (it.audio?.title ?: it.data.name).trim()
                         }
 
                         BrowseSortOrder.FILE_FORMAT -> {
-                            it.data.path.substringAfterLast(".").lowercase().trimEnd()
+                            if (it.data.isDirectory) "audiobook"
+                            else it.data.path.substringAfterLast(".").lowercase().trimEnd()
                         }
 
                         BrowseSortOrder.FILE_SIZE -> {

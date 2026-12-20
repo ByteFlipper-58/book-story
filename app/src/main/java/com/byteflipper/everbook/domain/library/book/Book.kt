@@ -41,10 +41,21 @@ data class Book(
     val pdfPageIndex: Int = 0,
     val pdfPageOffset: Int = 0,
 
+    val mediaType: BookMediaType = BookMediaType.EBOOK,
+    val audioTrackIndex: Int = 0,
+    val audioPositionMs: Long = 0L,
+    val audioDurationMs: Long = 0L,
+    val audioPlaybackSpeed: Float = 1.0f,
+    val audioSkipSilence: Boolean = false,
+    val audioBoostDb: Int = 0,
+
     /**
      * Список всех категорий, к которым принадлежит книга (включая 0 – «Все»).
      * Поле появилось при переходе на модель many-to-many. Для обратной совместимости
      * отдельное поле [categoryId] всё ещё хранит «основную» категорию.
      */
     val categoryIds: List<Int> = emptyList()
-) : Parcelable
+) : Parcelable {
+    val isAudiobook: Boolean
+        get() = mediaType == BookMediaType.AUDIOBOOK
+}

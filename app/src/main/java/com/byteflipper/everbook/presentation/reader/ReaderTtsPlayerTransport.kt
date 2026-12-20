@@ -1,17 +1,13 @@
 package com.byteflipper.everbook.presentation.reader
 
-import androidx.compose.animation.AnimatedContent
+import com.byteflipper.everbook.presentation.core.components.common.PlaybackIcon
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -36,24 +32,35 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
-import com.byteflipper.everbook.presentation.core.components.progress_indicator.CircularProgressIndicator
+import com.byteflipper.everbook.presentation.audiobook.SeekStepFloatingPill
+import com.byteflipper.everbook.presentation.audiobook.SeekStepPickerTarget
+import com.byteflipper.everbook.presentation.audiobook.SeekStepTransportButton
+import com.byteflipper.everbook.presentation.audiobook.rememberSeekStepPickerState
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun FullscreenExpressiveTransportControls(
+    backSeconds: Int,
+    forwardSeconds: Int,
     ttsPlaying: Boolean,
     ttsLoading: Boolean,
     compactWidth: Boolean,
     compactHeight: Boolean,
     onPlay: () -> Unit,
     onPause: () -> Unit,
+    onSeekBack: () -> Unit,
+    onSeekForward: () -> Unit,
+    onChangeSeekSteps: (backSeconds: Int, forwardSeconds: Int) -> Unit,
     onSkip: (Int) -> Unit,
     onSkipChapter: (Int) -> Unit
 ) {
+    val pickerState = rememberSeekStepPickerState()
+
     val compact = compactWidth || compactHeight
-    val stepButtonWidth = if (compact) 52.dp else 56.dp
-    val stepButtonHeight = if (compact) 52.dp else 56.dp
-    val playButtonSize = if (compact) 64.dp else 72.dp
-    val spacing = if (compactWidth) 16.dp else 22.dp
+    val paragraphBtnSize = if (compact) 42.dp else 46.dp
+    val seekBtnSize = if (compact) 50.dp else 56.dp
+    val playBtnSize = if (compact) 64.dp else 72.dp
+    val spacing = if (compactWidth) 10.dp else 14.dp
 
     val playContainerColor by animateColorAsState(
         targetValue = if (ttsPlaying) {
@@ -76,7 +83,7 @@ internal fun FullscreenExpressiveTransportControls(
 
     val playInteraction = remember { MutableInteractionSource() }
     val playPressed by playInteraction.collectIsPressedAsState()
-    val basePlayCorner = if (ttsPlaying) playButtonSize * 0.28f else playButtonSize / 2f
+    val basePlayCorner = if (ttsPlaying) playBtnSize * 0.28f else playBtnSize / 2f
     val playCorner by animateDpAsState(
         targetValue = if (playPressed) (basePlayCorner - 6.dp).coerceAtLeast(8.dp) else basePlayCorner,
         animationSpec = spring(
@@ -91,130 +98,147 @@ internal fun FullscreenExpressiveTransportControls(
         label = "fullscreen_play_scale"
     )
 
-    val prevStepInteraction = remember { MutableInteractionSource() }
-    val prevStepPressed by prevStepInteraction.collectIsPressedAsState()
-    val prevStepCorner by animateDpAsState(
-        targetValue = if (prevStepPressed) 18.dp else stepButtonWidth / 2f,
+    val backInteraction = remember { MutableInteractionSource() }
+    val backPressed by backInteraction.collectIsPressedAsState()
+    val backCorner by animateDpAsState(
+        targetValue = if (backPressed || pickerState.activeTarget == SeekStepPickerTarget.BACK) 16.dp else seekBtnSize / 2f,
         animationSpec = spring(stiffness = Spring.StiffnessMedium),
-        label = "fullscreen_prev_step_corner"
+        label = "fullscreen_back_corner"
     )
 
-    val nextStepInteraction = remember { MutableInteractionSource() }
-    val nextStepPressed by nextStepInteraction.collectIsPressedAsState()
-    val nextStepCorner by animateDpAsState(
-        targetValue = if (nextStepPressed) 18.dp else stepButtonWidth / 2f,
+    val forwardInteraction = remember { MutableInteractionSource() }
+    val forwardPressed by forwardInteraction.collectIsPressedAsState()
+    val forwardCorner by animateDpAsState(
+        targetValue = if (forwardPressed || pickerState.activeTarget == SeekStepPickerTarget.FORWARD) 16.dp else seekBtnSize / 2f,
         animationSpec = spring(stiffness = Spring.StiffnessMedium),
-        label = "fullscreen_next_step_corner"
+        label = "fullscreen_forward_corner"
     )
 
-    Row(
+    val prevParagraphInteraction = remember { MutableInteractionSource() }
+    val prevParagraphPressed by prevParagraphInteraction.collectIsPressedAsState()
+    val prevParagraphCorner by animateDpAsState(
+        targetValue = if (prevParagraphPressed) 14.dp else paragraphBtnSize / 2f,
+        animationSpec = spring(stiffness = Spring.StiffnessMedium),
+        label = "fullscreen_prev_paragraph_corner"
+    )
+
+    val nextParagraphInteraction = remember { MutableInteractionSource() }
+    val nextParagraphPressed by nextParagraphInteraction.collectIsPressedAsState()
+    val nextParagraphCorner by animateDpAsState(
+        targetValue = if (nextParagraphPressed) 14.dp else paragraphBtnSize / 2f,
+        animationSpec = spring(stiffness = Spring.StiffnessMedium),
+        label = "fullscreen_next_paragraph_corner"
+    )
+
+    Box(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterHorizontally)
+        contentAlignment = Alignment.Center
     ) {
-        Surface(
-            shape = RoundedCornerShape(prevStepCorner),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier
-                .size(width = stepButtonWidth, height = stepButtonHeight)
-                .clip(RoundedCornerShape(prevStepCorner))
-                .combinedClickable(
-                    interactionSource = prevStepInteraction,
-                    indication = LocalIndication.current,
-                    onClickLabel = stringResource(id = R.string.tts_previous_content_desc),
-                    onLongClickLabel = stringResource(id = R.string.tts_previous_chapter_content_desc),
-                    onClick = { onSkip(-1) },
-                    onLongClick = { onSkipChapter(-1) }
-                )
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_skip_previous_rounded_24px),
-                    contentDescription = stringResource(id = R.string.tts_previous_content_desc),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(if (compact) 24.dp else 26.dp)
-                )
-            }
-        }
+        SeekStepFloatingPill(
+            pickerState = pickerState,
+            backSeconds = backSeconds,
+            forwardSeconds = forwardSeconds,
+            onChangeSeekSteps = onChangeSeekSteps
+        )
 
-        Surface(
-            onClick = { if (ttsPlaying) onPause() else onPlay() },
-            interactionSource = playInteraction,
-            shape = RoundedCornerShape(playCorner),
-            color = playContainerColor,
-            shadowElevation = 0.dp,
-            modifier = Modifier
-                .size(playButtonSize)
-                .graphicsLayer {
-                    scaleX = playScale
-                    scaleY = playScale
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterHorizontally)
+        ) {
+            // Outer left: tap = previous paragraph, long press = previous chapter
+            Surface(
+                shape = RoundedCornerShape(prevParagraphCorner),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier
+                    .size(paragraphBtnSize)
+                    .clip(RoundedCornerShape(prevParagraphCorner))
+                    .combinedClickable(
+                        interactionSource = prevParagraphInteraction,
+                        indication = LocalIndication.current,
+                        onClickLabel = stringResource(id = R.string.tts_previous_content_desc),
+                        onLongClickLabel = stringResource(id = R.string.tts_previous_chapter_content_desc),
+                        onClick = { onSkip(-1) },
+                        onLongClick = { onSkipChapter(-1) }
+                    )
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_skip_previous_rounded_24px),
+                        contentDescription = stringResource(id = R.string.tts_previous_content_desc),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp)
+                    )
                 }
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                AnimatedContent(
-                    targetState = when {
-                        ttsLoading -> 0
-                        ttsPlaying -> 1
-                        else -> 2
-                    },
-                    transitionSpec = {
-                        (fadeIn(tween(160)) + scaleIn(initialScale = 0.8f)) togetherWith
-                            (fadeOut(tween(120)) + scaleOut(targetScale = 0.8f))
-                    },
-                    label = "fullscreen_play_icon"
-                ) { iconState ->
-                    when (iconState) {
-                        0 -> CircularProgressIndicator(
-                            modifier = Modifier.size(26.dp),
-                            strokeWidth = 2.5.dp,
-                            color = playContentColor
-                        )
+            }
 
-                        else -> Icon(
-                            painter = painterResource(
-                                id = if (iconState == 1) {
-                                    R.drawable.ic_pause_rounded_24px
-                                } else {
-                                    R.drawable.ic_play_arrow_rounded_24px
-                                }
-                            ),
-                            contentDescription = stringResource(
-                                id = if (iconState == 1) {
-                                    R.string.tts_pause_content_desc
-                                } else {
-                                    R.string.tts_play_content_desc
-                                }
-                            ),
-                            tint = playContentColor,
-                            modifier = Modifier.size(if (compact) 30.dp else 34.dp)
-                        )
+            // Inner left: tap = rewind N seconds, long press = choose step (3/5/10/15/30s)
+            SeekStepTransportButton(
+                target = SeekStepPickerTarget.BACK,
+                seconds = backSeconds,
+                buttonSize = seekBtnSize,
+                iconSize = if (compact) 26.dp else 28.dp,
+                pickerState = pickerState,
+                interactionSource = backInteraction,
+                cornerRadius = backCorner,
+                onTap = onSeekBack
+            )
+
+            // Center: Play / Pause
+            Surface(
+                onClick = { if (ttsPlaying) onPause() else onPlay() },
+                interactionSource = playInteraction,
+                shape = RoundedCornerShape(playCorner),
+                color = playContainerColor,
+                shadowElevation = 0.dp,
+                modifier = Modifier
+                    .size(playBtnSize)
+                    .graphicsLayer {
+                        scaleX = playScale
+                        scaleY = playScale
                     }
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    PlaybackIcon(ttsLoading, ttsPlaying, compact, playContentColor)
                 }
             }
-        }
 
-        Surface(
-            shape = RoundedCornerShape(nextStepCorner),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier
-                .size(width = stepButtonWidth, height = stepButtonHeight)
-                .clip(RoundedCornerShape(nextStepCorner))
-                .combinedClickable(
-                    interactionSource = nextStepInteraction,
-                    indication = LocalIndication.current,
-                    onClickLabel = stringResource(id = R.string.tts_next_content_desc),
-                    onLongClickLabel = stringResource(id = R.string.tts_next_chapter_content_desc),
-                    onClick = { onSkip(1) },
-                    onLongClick = { onSkipChapter(1) }
-                )
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_skip_next_rounded_24px),
-                    contentDescription = stringResource(id = R.string.tts_next_content_desc),
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(if (compact) 24.dp else 26.dp)
-                )
+            // Inner right: tap = forward N seconds, long press = choose step (3/5/10/15/30s)
+            SeekStepTransportButton(
+                target = SeekStepPickerTarget.FORWARD,
+                seconds = forwardSeconds,
+                buttonSize = seekBtnSize,
+                iconSize = if (compact) 26.dp else 28.dp,
+                pickerState = pickerState,
+                interactionSource = forwardInteraction,
+                cornerRadius = forwardCorner,
+                onTap = onSeekForward
+            )
+
+            // Outer right: tap = next paragraph, long press = next chapter
+            Surface(
+                shape = RoundedCornerShape(nextParagraphCorner),
+                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                modifier = Modifier
+                    .size(paragraphBtnSize)
+                    .clip(RoundedCornerShape(nextParagraphCorner))
+                    .combinedClickable(
+                        interactionSource = nextParagraphInteraction,
+                        indication = LocalIndication.current,
+                        onClickLabel = stringResource(id = R.string.tts_next_content_desc),
+                        onLongClickLabel = stringResource(id = R.string.tts_next_chapter_content_desc),
+                        onClick = { onSkip(1) },
+                        onLongClick = { onSkipChapter(1) }
+                    )
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_skip_next_rounded_24px),
+                        contentDescription = stringResource(id = R.string.tts_next_content_desc),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
             }
         }
     }

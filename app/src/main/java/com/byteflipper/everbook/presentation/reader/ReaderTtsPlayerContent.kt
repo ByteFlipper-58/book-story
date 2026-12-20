@@ -7,14 +7,10 @@
 
 package com.byteflipper.everbook.presentation.reader
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -22,9 +18,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -35,12 +28,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -68,7 +58,6 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -359,310 +348,181 @@ internal fun FullscreenLyricsView(
 }
 
 @Composable
-internal fun FullscreenQuickActionsTrio(
+internal fun FullscreenTtsBottomUtilityDock(
     speedLabel: String,
     ttsRate: Float,
-    scopeChapter: Boolean,
-    canToggleScope: Boolean,
+    pitchSemitones: Int,
+    linkPitchToSpeed: Boolean,
+    voiceLabel: String,
     sleepTimerMode: TtsSleepTimerMode,
     sleepTimerLabel: String,
-    activeSubPanel: FullscreenTtsSubPanel,
     compact: Boolean,
-    onToggleSpeedPanel: () -> Unit,
-    onToggleScope: () -> Unit,
-    onToggleSleepTimerPanel: () -> Unit
+    onOpenSpeedPitchSheet: () -> Unit,
+    onOpenVoiceSelection: () -> Unit,
+    onOpenSleepTimerSheet: () -> Unit
 ) {
-    val speedExpanded = activeSubPanel == FullscreenTtsSubPanel.SPEED
-    val speedCustomActive = abs(ttsRate - 1.0f) >= 0.05f
+    val dockHeight = if (compact) 38.dp else 44.dp
+    val speedActive = abs(ttsRate - 1.0f) > 0.02f || pitchSemitones != 0 || linkPitchToSpeed
     val timerActive = sleepTimerMode != TtsSleepTimerMode.OFF
-    val timerExpanded = activeSubPanel == FullscreenTtsSubPanel.SLEEP_TIMER
+    val idleTint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f)
 
-    val pillHeight = if (compact) 36.dp else 40.dp
-    val speedCorner by animateDpAsState(
-        targetValue = if (speedExpanded) 14.dp else 20.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
-        label = "speed_pill_corner"
+    val speedInteraction = remember { MutableInteractionSource() }
+    val speedPressed by speedInteraction.collectIsPressedAsState()
+    val speedBg by animateColorAsState(
+        targetValue = if (speedActive) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        animationSpec = tween(200),
+        label = "tts_dock_speed_bg"
     )
-    val timerCorner by animateDpAsState(
-        targetValue = if (timerExpanded) 14.dp else 20.dp,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
-        label = "timer_pill_corner"
+    val speedFg by animateColorAsState(
+        targetValue = if (speedActive) MaterialTheme.colorScheme.onSecondaryContainer else idleTint,
+        animationSpec = tween(200),
+        label = "tts_dock_speed_fg"
+    )
+    val speedScale by animateFloatAsState(
+        targetValue = if (speedPressed) 0.92f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "tts_dock_speed_scale"
+    )
+
+    val voiceInteraction = remember { MutableInteractionSource() }
+    val voicePressed by voiceInteraction.collectIsPressedAsState()
+    val voiceScale by animateFloatAsState(
+        targetValue = if (voicePressed) 0.94f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "tts_dock_voice_scale"
+    )
+
+    val timerInteraction = remember { MutableInteractionSource() }
+    val timerPressed by timerInteraction.collectIsPressedAsState()
+    val timerBg by animateColorAsState(
+        targetValue = if (timerActive) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent,
+        animationSpec = tween(200),
+        label = "tts_dock_timer_bg"
+    )
+    val timerFg by animateColorAsState(
+        targetValue = if (timerActive) MaterialTheme.colorScheme.onSecondaryContainer else idleTint,
+        animationSpec = tween(200),
+        label = "tts_dock_timer_fg"
+    )
+    val timerScale by animateFloatAsState(
+        targetValue = if (timerPressed) 0.92f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+        label = "tts_dock_timer_scale"
     )
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .widthIn(max = 440.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.SpaceEvenly
     ) {
-        Box(
-            modifier = Modifier.weight(1f),
-            contentAlignment = Alignment.CenterStart
+        Surface(
+            onClick = onOpenSpeedPitchSheet,
+            interactionSource = speedInteraction,
+            shape = CircleShape,
+            color = speedBg,
+            modifier = Modifier
+                .height(dockHeight)
+                .widthIn(min = 52.dp)
+                .graphicsLayer {
+                    scaleX = speedScale
+                    scaleY = speedScale
+                }
         ) {
-            Surface(
-                onClick = onToggleSpeedPanel,
-                shape = RoundedCornerShape(speedCorner),
-                color = when {
-                    speedExpanded -> MaterialTheme.colorScheme.primaryContainer
-                    speedCustomActive -> MaterialTheme.colorScheme.secondaryContainer
-                    else -> MaterialTheme.colorScheme.surfaceContainerHigh
-                },
-                modifier = Modifier.height(pillHeight)
+            Box(
+                modifier = Modifier.padding(horizontal = 14.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = if (compact) 10.dp else 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_speed),
-                        contentDescription = stringResource(id = R.string.tts_rate_option),
-                        tint = when {
-                            speedExpanded -> MaterialTheme.colorScheme.onPrimaryContainer
-                            speedCustomActive -> MaterialTheme.colorScheme.onSecondaryContainer
-                            else -> MaterialTheme.colorScheme.primary
-                        },
-                        modifier = Modifier.size(16.dp)
+                Text(
+                    text = "${speedLabel}x",
+                    style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                    fontWeight = FontWeight.SemiBold,
+                    color = speedFg,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
+
+        Surface(
+            onClick = onOpenVoiceSelection,
+            interactionSource = voiceInteraction,
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f),
+            modifier = Modifier
+                .height(dockHeight)
+                .widthIn(max = 188.dp)
+                .graphicsLayer {
+                    scaleX = voiceScale
+                    scaleY = voiceScale
+                }
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_person_rounded_24px),
+                    contentDescription = stringResource(id = R.string.tts_voice_option),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = voiceLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+            }
+        }
+
+        Surface(
+            onClick = onOpenSleepTimerSheet,
+            interactionSource = timerInteraction,
+            shape = CircleShape,
+            color = timerBg,
+            modifier = Modifier
+                .height(dockHeight)
+                .widthIn(min = 48.dp)
+                .graphicsLayer {
+                    scaleX = timerScale
+                    scaleY = timerScale
+                }
+                .animateContentSize(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessMediumLow
                     )
+                )
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = if (timerActive) 13.dp else 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_timer_rounded_24px),
+                    contentDescription = stringResource(id = R.string.tts_sleep_timer_title),
+                    tint = timerFg,
+                    modifier = Modifier.size(21.dp)
+                )
+                if (timerActive) {
                     Text(
-                        text = "${speedLabel}x",
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontFeatureSettings = "tnum"
-                        ),
+                        text = sleepTimerLabel,
+                        style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                         fontWeight = FontWeight.SemiBold,
-                        color = when {
-                            speedExpanded -> MaterialTheme.colorScheme.onPrimaryContainer
-                            speedCustomActive -> MaterialTheme.colorScheme.onSecondaryContainer
-                            else -> MaterialTheme.colorScheme.onSurface
-                        },
+                        color = timerFg,
                         maxLines = 1,
                         softWrap = false
                     )
                 }
             }
-        }
-
-        Box(
-            modifier = Modifier.wrapContentWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            if (canToggleScope) {
-                val scopeInteraction = remember { MutableInteractionSource() }
-                val scopePressed by scopeInteraction.collectIsPressedAsState()
-                val scopeContainerColor by animateColorAsState(
-                    targetValue = if (scopeChapter) {
-                        MaterialTheme.colorScheme.secondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerHigh
-                    },
-                    animationSpec = tween(220),
-                    label = "scope_pill_bg"
-                )
-                val scopeContentColor by animateColorAsState(
-                    targetValue = if (scopeChapter) {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
-                    animationSpec = tween(220),
-                    label = "scope_pill_fg"
-                )
-                val scopeIconColor by animateColorAsState(
-                    targetValue = if (scopeChapter) {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.primary
-                    },
-                    animationSpec = tween(220),
-                    label = "scope_pill_icon"
-                )
-                val scopeScale by animateFloatAsState(
-                    targetValue = if (scopePressed) 0.94f else 1f,
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = Spring.StiffnessMedium
-                    ),
-                    label = "scope_pill_scale"
-                )
-                val scopeRotation by animateFloatAsState(
-                    targetValue = if (scopeChapter) 180f else 0f,
-                    animationSpec = tween(340, easing = FastOutSlowInEasing),
-                    label = "scope_pill_icon_rotation"
-                )
-
-                Surface(
-                    onClick = onToggleScope,
-                    interactionSource = scopeInteraction,
-                    shape = CircleShape,
-                    color = scopeContainerColor,
-                    modifier = Modifier
-                        .height(pillHeight)
-                        .graphicsLayer {
-                            scaleX = scopeScale
-                            scaleY = scopeScale
-                        }
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = if (compact) 12.dp else 15.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
-                    ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_swap_horiz_rounded_24px),
-                            contentDescription = null,
-                            tint = scopeIconColor,
-                            modifier = Modifier
-                                .size(16.dp)
-                                .graphicsLayer { rotationZ = scopeRotation }
-                        )
-                        AnimatedContent(
-                            targetState = scopeChapter,
-                            transitionSpec = {
-                                val direction = if (targetState) 1 else -1
-                                (fadeIn(tween(220, delayMillis = 30)) +
-                                    slideInVertically(tween(280, easing = FastOutSlowInEasing)) {
-                                        direction * it
-                                    }).togetherWith(
-                                    fadeOut(tween(140)) +
-                                        slideOutVertically(tween(220)) { -direction * it }
-                                ).using(
-                                    SizeTransform { _, _ ->
-                                        tween(280, easing = FastOutSlowInEasing)
-                                    }
-                                )
-                            },
-                            label = "scope_toggle_label"
-                        ) { isChapter ->
-                            Text(
-                                text = stringResource(
-                                    id = if (isChapter) {
-                                        R.string.tts_timeline_scope_chapter
-                                    } else {
-                                        R.string.tts_timeline_scope_book
-                                    }
-                                ),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = scopeContentColor,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        Box(
-            modifier = Modifier.weight(1f),
-            contentAlignment = Alignment.CenterEnd
-        ) {
-            Surface(
-                onClick = onToggleSleepTimerPanel,
-                shape = RoundedCornerShape(timerCorner),
-                color = if (timerActive || timerExpanded) {
-                    MaterialTheme.colorScheme.tertiaryContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerHigh
-                },
-                modifier = Modifier
-                    .height(pillHeight)
-                    .animateContentSize(
-                        animationSpec = spring(
-                            dampingRatio = Spring.DampingRatioNoBouncy,
-                            stiffness = Spring.StiffnessMediumLow
-                        )
-                    )
-            ) {
-                Row(
-                    modifier = Modifier.padding(
-                        horizontal = if (timerActive) 10.dp else 12.dp
-                    ),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.ic_timer_rounded_24px),
-                        contentDescription = stringResource(id = R.string.tts_sleep_timer_title),
-                        tint = if (timerActive || timerExpanded) {
-                            MaterialTheme.colorScheme.onTertiaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        modifier = Modifier.size(17.dp)
-                    )
-                    if (timerActive) {
-                        Text(
-                            text = sleepTimerLabel,
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontFeatureSettings = "tnum"
-                            ),
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer,
-                            maxLines = 1,
-                            softWrap = false
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-internal fun FullscreenVoiceFooterButton(
-    voiceLabel: String,
-    compact: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Surface(
-        onClick = onClick,
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(
-            width = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
-        ),
-        modifier = modifier
-            .widthIn(max = 480.dp)
-            .height(if (compact) 44.dp else 48.dp)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_person_rounded_24px),
-                contentDescription = stringResource(id = R.string.tts_voice_option),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp)
-            )
-
-            Text(
-                text = voiceLabel,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false)
-            )
-
-            Icon(
-                painter = painterResource(id = R.drawable.ic_keyboard_arrow_right_rounded_24px),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .size(20.dp)
-            )
         }
     }
 }
@@ -708,7 +568,7 @@ private fun buildLyricsAnnotatedText(
     }
 }
 
-internal fun formatTtsDuration(ms: Long): String {
+fun formatTtsDuration(ms: Long): String {
     val totalSeconds = (ms.coerceAtLeast(0L) / 1000L)
     val hours = totalSeconds / 3600L
     val minutes = (totalSeconds % 3600L) / 60L

@@ -24,7 +24,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import com.byteflipper.everbook.R
+import androidx.media3.common.util.UnstableApi
+import com.byteflipper.everbook.data.audiobook.AudiobookController
 import com.byteflipper.everbook.data.tts.TtsPlaybackStarter
+import com.byteflipper.everbook.domain.audiobook.AudiobookPlaybackStatus
 import com.byteflipper.everbook.domain.tts.TtsController
 import com.byteflipper.everbook.domain.tts.TtsPlaybackStatus
 import com.byteflipper.everbook.domain.library.book.Book
@@ -37,10 +40,13 @@ import com.byteflipper.everbook.ui.browse.BrowseScreen
 import com.byteflipper.everbook.ui.history.HistoryScreen
 import javax.inject.Inject
 
+@UnstableApi
 @HiltViewModel
 class LibraryModel @Inject constructor(
     private val ttsController: TtsController,
     private val playbackStarter: TtsPlaybackStarter,
+    private val audiobookController: AudiobookController,
+    private val audioPrefs: com.byteflipper.everbook.data.audiobook.AudiobookPlaybackStore,
     private val getBooks: GetBooks,
     private val deleteBooks: DeleteBooks,
     private val setBookCategories: SetBookCategories
@@ -51,6 +57,7 @@ class LibraryModel @Inject constructor(
     private val _state = MutableStateFlow(LibraryState())
     val state = _state.asStateFlow()
     val playback = ttsController.state
+    val audiobookPlayback = audiobookController.state
 
     fun resumePlayback(context: Context) {
         if (playback.value.status != TtsPlaybackStatus.Paused) return
@@ -64,6 +71,15 @@ class LibraryModel @Inject constructor(
         ttsController.stop()
         playbackStarter.stop(context)
     }
+
+    fun resumeAudiobookPlayback() {
+        if (audiobookPlayback.value.status != AudiobookPlaybackStatus.Paused) return
+        audiobookController.play()
+    }
+
+    fun pauseAudiobookPlayback() = audiobookController.pause()
+
+    fun stopAudiobookPlayback() = audiobookController.stop()
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
@@ -269,12 +285,16 @@ class LibraryModel @Inject constructor(
 
             is LibraryEvent.OnActionDeleteDialog -> {
                 viewModelScope.launch {
-                    deleteBooks.execute(
-                        _state.value.books.mapNotNull {
-                            if (!it.selected) return@mapNotNull null
-                            it.data
+                    val toDelete = _state.value.books.mapNotNull {
+                        if (!it.selected) return@mapNotNull null
+                        it.data
+                    }
+                    toDelete.forEach { book ->
+                        if (book.isAudiobook) {
+                            audiobookController.onBookDeleted(book.id)
                         }
-                    )
+                    }
+                    deleteBooks.execute(toDelete)
 
                     _state.update {
                         it.copy(
@@ -325,6 +345,14 @@ class LibraryModel @Inject constructor(
                 }
             }
 
+            is LibraryEvent.OnChangeMediaFilter -> {
+                viewModelScope.launch {
+                    _state.update {
+                        it.copy(mediaFilter = event.filter)
+                    }
+                }
+            }
+
             is LibraryEvent.OnShowMoveDialog -> { /* deprecated */ }
             is LibraryEvent.OnActionMoveDialog -> { /* deprecated */ }
         }
@@ -338,8 +366,10 @@ class LibraryModel @Inject constructor(
             .sortedWith(compareByDescending<Book> { it.lastOpened }.thenBy { it.title })
             .map { book -> SelectableBook(book, false) }
 
+        val pairs = audioPrefs.links()
         _state.update {
             it.copy(
+                pairs = pairs,
                 books = books,
                 hasSelectedItems = false,
                 isLoading = false

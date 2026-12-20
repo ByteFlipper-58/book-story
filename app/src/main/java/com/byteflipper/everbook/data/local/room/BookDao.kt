@@ -54,6 +54,17 @@ interface BookDao {
     @Query("UPDATE bookentity SET categoryId = :categoryId WHERE id IN (:bookIds)")
     suspend fun updateCategoryForBooks(bookIds: List<Int>, categoryId: Int)
 
+    @Query("UPDATE bookentity SET image = :image WHERE id = :bookId")
+    suspend fun updateCover(bookId: Int, image: String?)
+
+    @Query("""
+        UPDATE bookentity SET title = :title, author = :author, description = :description,
+            filePath = :filePath WHERE id = :bookId
+    """)
+    suspend fun updateBookDetails(
+        bookId: Int, title: String, author: String?, description: String?, filePath: String
+    )
+
     @Delete
     suspend fun deleteBooks(books: List<BookEntity>)
 
@@ -65,6 +76,28 @@ interface BookDao {
 
     @Query("UPDATE bookentity SET categoryId = :next WHERE id = :bookId AND categoryId = :expected")
     suspend fun updateCategoryIfUnchanged(bookId: Int, expected: Int, next: Int)
+
+    @Query(
+        "UPDATE bookentity SET audioTrackIndex = :trackIndex, audioPositionMs = :positionMs, " +
+            "progress = :progress WHERE id = :bookId"
+    )
+    suspend fun updateAudioPlaybackPosition(
+        bookId: Int,
+        trackIndex: Int,
+        positionMs: Long,
+        progress: Float
+    )
+
+    @Query(
+        "UPDATE bookentity SET audioPlaybackSpeed = :speed, audioSkipSilence = :skipSilence, " +
+            "audioBoostDb = :boostDb WHERE id = :bookId"
+    )
+    suspend fun updateAudioSettings(
+        bookId: Int,
+        speed: Float,
+        skipSilence: Boolean,
+        boostDb: Int
+    )
     /* - - - - - - - - - - - - - - - - - - - - - - */
 
 

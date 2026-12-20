@@ -1,0 +1,15 @@
+<resources>
+    <string name="audio_import_summary">%1$d tracks · %2$d chapters · %3$s</string>
+    <string name="audio_import_tracks">Tracks · %1$d</string>
+    <string name="audio_import_open">Preview</string>
+    <string name="audio_import_split">Split into books</string>
+    <string name="audio_import_merge">Merge selected audio</string>
+    <string name="audio_import_apply">Apply</string>
+    <string name="audio_import_review">Check grouping</string>
+    <string name="audio_import_update">Update existing book</string>
+    <string name="audio_import_link">Link with %1$s</string>
+    <string name="audio_import_cover">Cover · %1$s</string>
+    <string name="audio_import_description">Description · %1$s</string>
+    <string name="audio_import_up">Move up</string>
+    <string name="audio_import_down">Move down</string>
+</resources>

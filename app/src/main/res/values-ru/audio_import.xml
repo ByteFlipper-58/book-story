@@ -1,0 +1,15 @@
+<resources>
+    <string name="audio_import_summary">Треков %1$d · Глав %2$d · %3$s</string>
+    <string name="audio_import_tracks">Треков · %1$d</string>
+    <string name="audio_import_open">Состав</string>
+    <string name="audio_import_split">Разделить на книги</string>
+    <string name="audio_import_merge">Объединить выбранное аудио</string>
+    <string name="audio_import_apply">Применить</string>
+    <string name="audio_import_review">Проверьте группировку</string>
+    <string name="audio_import_update">Обновить книгу</string>
+    <string name="audio_import_link">Связать с %1$s</string>
+    <string name="audio_import_cover">Обложка · %1$s</string>
+    <string name="audio_import_description">Описание · %1$s</string>
+    <string name="audio_import_up">Переместить выше</string>
+    <string name="audio_import_down">Переместить ниже</string>
+</resources>

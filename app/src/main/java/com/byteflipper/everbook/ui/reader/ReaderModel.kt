@@ -163,6 +163,7 @@ private data class SelectionAnchorResult(
 @HiltViewModel
 class ReaderModel @Inject constructor(
     private val application: Application,
+    private val audioPrefs: com.byteflipper.everbook.data.audiobook.AudiobookPlaybackStore,
     private val getBookById: GetBookById,
     private val updateBook: UpdateBook,
     private val getText: GetText,
@@ -197,6 +198,11 @@ class ReaderModel @Inject constructor(
 ) : ViewModel() {
 
     private val mutex = Mutex()
+
+    suspend fun pairedAudio(id: Int): Int? {
+        val audio = audioPrefs.links().entries.firstOrNull { it.value == id }?.key ?: return null
+        return audio.takeIf { getBookById.execute(audio)?.isAudiobook == true }
+    }
 
     private val _state = MutableStateFlow(ReaderState())
     val state = _state.asStateFlow()
@@ -242,13 +248,24 @@ class ReaderModel @Inject constructor(
                         ttsCharEnd = session.charEnd.takeIf { activeForBook },
                         ttsErrorMessage = session.errorMessage.takeIf { belongsToBook },
                         ttsRate = session.rate.takeIf { activeForBook },
+                        ttsPitch = session.pitch,
+                        ttsLinkPitchToSpeed = session.linkPitchToSpeed,
+                        ttsSeekBackSeconds = session.seekBackSeconds,
+                        ttsSeekForwardSeconds = session.seekForwardSeconds,
+                        ttsProviderId = session.providerId,
+                        ttsChapterTitle = if (activeForBook) session.chapterTitle else "",
+                        ttsChapterIndex = if (activeForBook) session.chapterIndex else 0,
+                        ttsChapterCount = if (activeForBook) session.chapterCount else 0,
                         ttsCurrentPositionMs = session.currentPositionMs.takeIf { activeForBook } ?: 0L,
                         ttsTotalDurationMs = session.totalDurationMs.takeIf { activeForBook } ?: 0L,
                         ttsChapterStartPositionMs = session.chapterStartPositionMs.takeIf { activeForBook } ?: 0L,
                         ttsChapterDurationMs = session.chapterDurationMs.takeIf { activeForBook } ?: 0L,
                         ttsSleepTimerMode = if (activeForBook) session.sleepTimerMode else TtsSleepTimerMode.OFF,
                         ttsSleepTimerMinutes = if (activeForBook) session.sleepTimerMinutes else 0,
-                        ttsSleepTimerRemainingSeconds = if (activeForBook) session.sleepTimerRemainingSeconds else 0
+                        ttsSleepTimerRemainingSeconds = if (activeForBook) session.sleepTimerRemainingSeconds else 0,
+                        ttsSleepTimerFinishChapter = if (activeForBook) session.sleepTimerFinishChapter else false,
+                        ttsSleepTimerFadeOut = session.sleepTimerFadeOut,
+                        ttsSleepTimerShakeToExtend = session.sleepTimerShakeToExtend
                     )
                 }
             }
@@ -1620,13 +1637,17 @@ class ReaderModel @Inject constructor(
                             ttsCharEnd = null,
                             pendingTtsScrollIndex = null,
                             ttsRate = null,
+                            ttsChapterTitle = "",
+                            ttsChapterIndex = 0,
+                            ttsChapterCount = 0,
                             ttsCurrentPositionMs = 0L,
                             ttsTotalDurationMs = 0L,
                             ttsChapterStartPositionMs = 0L,
                             ttsChapterDurationMs = 0L,
                             ttsSleepTimerMode = TtsSleepTimerMode.OFF,
                             ttsSleepTimerMinutes = 0,
-                            ttsSleepTimerRemainingSeconds = 0
+                            ttsSleepTimerRemainingSeconds = 0,
+                            ttsSleepTimerFinishChapter = false
                         )
                     }
                 }
@@ -1636,6 +1657,12 @@ class ReaderModel @Inject constructor(
                 is ReaderEvent.OnTtsSkipChapter -> ttsController.skipChapter(event.delta)
 
                 is ReaderEvent.OnTtsChangeRate -> ttsController.updateRate(event.rate)
+
+                is ReaderEvent.OnTtsChangePitchSemitones -> ttsController.updatePitchSemitones(event.semitones)
+
+                is ReaderEvent.OnTtsToggleLinkPitchToSpeed -> ttsController.updateLinkPitchToSpeed(event.linked)
+
+                ReaderEvent.OnTtsResetSpeedAndPitch -> ttsController.resetRateAndPitch()
 
                 is ReaderEvent.OnTtsSeekToReaderIndex -> {
                     if (ttsController.state.value.status != TtsPlaybackStatus.Idle) {
@@ -1651,9 +1678,29 @@ class ReaderModel @Inject constructor(
                     ttsController.seekToPositionMs(event.positionMs)
                 }
 
+                is ReaderEvent.OnTtsSeekByDeltaMs -> {
+                    if (ttsController.state.value.status != TtsPlaybackStatus.Idle) {
+                        ttsPlaybackStarter.start(application)
+                    }
+                    ttsController.seekByDeltaMs(event.deltaMs)
+                }
+
+                is ReaderEvent.OnTtsChangeSeekSteps -> {
+                    ttsController.updateSeekSteps(event.backSeconds, event.forwardSeconds)
+                }
+
                 is ReaderEvent.OnTtsSetSleepTimerMinutes -> ttsController.setSleepTimerMinutes(event.minutes)
 
                 ReaderEvent.OnTtsToggleSleepTimerChapter -> ttsController.toggleSleepTimerEndOfChapter()
+
+                is ReaderEvent.OnTtsStartSleepTimer -> ttsController.startSleepTimer(
+                    minutes = event.minutes,
+                    finishCurrentChapter = event.finishCurrentChapter,
+                    fadeOut = event.fadeOut,
+                    shakeToExtend = event.shakeToExtend
+                )
+
+                ReaderEvent.OnTtsClearSleepTimer -> ttsController.clearSleepTimer()
 
                 is ReaderEvent.OnTtsSyncVoice -> {
                     ttsVoiceNameJob?.cancel()

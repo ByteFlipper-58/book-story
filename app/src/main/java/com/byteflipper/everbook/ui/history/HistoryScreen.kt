@@ -26,6 +26,8 @@ import kotlinx.parcelize.Parcelize
 import com.byteflipper.everbook.domain.navigator.Screen
 import com.byteflipper.everbook.presentation.history.HistoryContent
 import com.byteflipper.everbook.presentation.navigator.LocalNavigator
+import com.byteflipper.everbook.ui.audiobook.AudiobookPlayerScreen
+import com.byteflipper.everbook.ui.audiobook.LocalOpenAudiobookSheet
 import com.byteflipper.everbook.ui.book_info.BookInfoScreen
 import com.byteflipper.everbook.ui.library.LibraryScreen
 import com.byteflipper.everbook.ui.reader.ReaderScreen
@@ -51,6 +53,7 @@ object HistoryScreen : Screen, Parcelable {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.current
+        val openAudiobookSheet = LocalOpenAudiobookSheet.current
         val screenModel = hiltViewModel<HistoryModel>()
 
         val state = screenModel.state.collectAsStateWithLifecycle()
@@ -107,9 +110,19 @@ object HistoryScreen : Screen, Parcelable {
             navigateToBookInfo = {
                 navigator.push(BookInfoScreen(bookId = it))
             },
-            navigateToReader = {
-                insertHistoryChannel.trySend(it)
-                navigator.push(ReaderScreen(it))
+            navigateToReader = { bookId ->
+                insertHistoryChannel.trySend(bookId)
+                val targetBook = state.value.history
+                    .asSequence()
+                    .flatMap { it.history.asSequence() }
+                    .firstOrNull { it.bookId == bookId }
+                    ?.book
+                if (targetBook?.isAudiobook == true) {
+                    val req = AudiobookPlayerScreen(bookId = bookId, autoPlay = true)
+                    openAudiobookSheet?.invoke(req) ?: navigator.push(req)
+                } else {
+                    navigator.push(ReaderScreen(bookId))
+                }
             }
         )
     }

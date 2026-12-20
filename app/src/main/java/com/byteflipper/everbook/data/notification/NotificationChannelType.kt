@@ -42,5 +42,10 @@ enum class NotificationChannelType(
         channelId = "tts_playback",
         nameRes = R.string.tts_playback_notification_channel,
         importance = NotificationManager.IMPORTANCE_LOW
+    ),
+    AudiobookPlayback(
+        channelId = "audiobook_playback",
+        nameRes = R.string.audiobook_playback_notification_channel,
+        importance = NotificationManager.IMPORTANCE_LOW
     )
 }

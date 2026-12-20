@@ -21,7 +21,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
+import androidx.media3.common.util.UnstableApi
 import com.byteflipper.everbook.R
+import com.byteflipper.everbook.data.audiobook.AudiobookController
 import com.byteflipper.everbook.domain.use_case.book.CanResetCover
 import com.byteflipper.everbook.domain.use_case.book.DeleteBooks
 import com.byteflipper.everbook.domain.use_case.book.GetBookById
@@ -37,6 +39,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 
+@UnstableApi
 @HiltViewModel
 class BookInfoModel @Inject constructor(
     private val getBookById: GetBookById,
@@ -45,6 +48,7 @@ class BookInfoModel @Inject constructor(
     private val updateCoverImageOfBook: UpdateCoverImageOfBook,
     private val resetCoverImage: ResetCoverImage,
     private val deleteBooks: DeleteBooks,
+    private val audiobookController: AudiobookController,
     observeCategories: ObserveCategories,
     private val setBookCategories: com.byteflipper.everbook.domain.use_case.book.SetBookCategories
 ) : ViewModel() {
@@ -337,6 +341,9 @@ class BookInfoModel @Inject constructor(
                             )
                         }
 
+                        if (_state.value.book.isAudiobook) {
+                            audiobookController.onBookDeleted(_state.value.book.id)
+                        }
                         deleteBooks.execute(listOf(_state.value.book))
 
                         LibraryScreen.refreshListChannel.trySend(0)

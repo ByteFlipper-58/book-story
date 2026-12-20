@@ -17,6 +17,9 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.AutoMigrationSpec
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.byteflipper.everbook.data.local.dto.AudiobookBookmarkEntity
+import com.byteflipper.everbook.data.local.dto.AudiobookChapterEntity
+import com.byteflipper.everbook.data.local.dto.AudiobookTrackEntity
 import com.byteflipper.everbook.data.local.dto.BookEntity
 import com.byteflipper.everbook.data.local.dto.ColorPresetEntity
 import com.byteflipper.everbook.data.local.dto.HistoryEntity
@@ -39,8 +42,11 @@ import java.io.File
         BookTranslationEntryEntity::class,
         ReadingSessionEntity::class,
         BookmarkEntity::class,
+        AudiobookTrackEntity::class,
+        AudiobookChapterEntity::class,
+        AudiobookBookmarkEntity::class,
     ],
-    version = 15,
+    version = 16,
     autoMigrations = [
         AutoMigration(1, 2),
         AutoMigration(2, 3),
@@ -58,6 +64,7 @@ abstract class BookDatabase : RoomDatabase() {
     abstract val categoryDao: CategoryDao
     abstract val bookCategoryDao: BookCategoryDao
     abstract val bookTranslationDao: BookTranslationDao
+    abstract val audiobookDao: AudiobookDao
 }
 
 @Suppress("ClassName")
@@ -399,6 +406,93 @@ object DatabaseHelper {
     }
 
     /**
+     * Migration from version 15 to 16.
+     *
+     * Adds audiobook metadata columns to BookEntity and creates track, chapter,
+     * and timestamped audio bookmark tables.
+     */
+    val MIGRATION_15_16 = object : Migration(15, 16) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "ALTER TABLE BookEntity ADD COLUMN `mediaType` TEXT NOT NULL DEFAULT 'EBOOK'"
+            )
+            db.execSQL(
+                "ALTER TABLE BookEntity ADD COLUMN `audioTrackIndex` INTEGER NOT NULL DEFAULT 0"
+            )
+            db.execSQL(
+                "ALTER TABLE BookEntity ADD COLUMN `audioPositionMs` INTEGER NOT NULL DEFAULT 0"
+            )
+            db.execSQL(
+                "ALTER TABLE BookEntity ADD COLUMN `audioDurationMs` INTEGER NOT NULL DEFAULT 0"
+            )
+            db.execSQL(
+                "ALTER TABLE BookEntity ADD COLUMN `audioPlaybackSpeed` REAL NOT NULL DEFAULT 1.0"
+            )
+            db.execSQL(
+                "ALTER TABLE BookEntity ADD COLUMN `audioSkipSilence` INTEGER NOT NULL DEFAULT 0"
+            )
+            db.execSQL(
+                "ALTER TABLE BookEntity ADD COLUMN `audioBoostDb` INTEGER NOT NULL DEFAULT 0"
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `AudiobookTrackEntity` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`bookId` INTEGER NOT NULL, " +
+                        "`trackIndex` INTEGER NOT NULL, " +
+                        "`title` TEXT NOT NULL, " +
+                        "`uri` TEXT NOT NULL, " +
+                        "`filePath` TEXT NOT NULL, " +
+                        "`durationMs` INTEGER NOT NULL, " +
+                        "`startOffsetMs` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`bookId`) REFERENCES `BookEntity`(`id`) " +
+                        "ON UPDATE NO ACTION ON DELETE CASCADE" +
+                        ")"
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_AudiobookTrackEntity_bookId` " +
+                        "ON `AudiobookTrackEntity` (`bookId`)"
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `AudiobookChapterEntity` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`bookId` INTEGER NOT NULL, " +
+                        "`chapterIndex` INTEGER NOT NULL, " +
+                        "`trackIndex` INTEGER NOT NULL, " +
+                        "`title` TEXT NOT NULL, " +
+                        "`startMs` INTEGER NOT NULL, " +
+                        "`endMs` INTEGER NOT NULL, " +
+                        "`bookStartMs` INTEGER NOT NULL, " +
+                        "`bookEndMs` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`bookId`) REFERENCES `BookEntity`(`id`) " +
+                        "ON UPDATE NO ACTION ON DELETE CASCADE" +
+                        ")"
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_AudiobookChapterEntity_bookId` " +
+                        "ON `AudiobookChapterEntity` (`bookId`)"
+            )
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `AudiobookBookmarkEntity` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`bookId` INTEGER NOT NULL, " +
+                        "`trackIndex` INTEGER NOT NULL, " +
+                        "`positionMs` INTEGER NOT NULL, " +
+                        "`bookPositionMs` INTEGER NOT NULL, " +
+                        "`chapterTitle` TEXT NOT NULL, " +
+                        "`note` TEXT, " +
+                        "`createdAt` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`bookId`) REFERENCES `BookEntity`(`id`) " +
+                        "ON UPDATE NO ACTION ON DELETE CASCADE" +
+                        ")"
+            )
+            db.execSQL(
+                "CREATE INDEX IF NOT EXISTS `index_AudiobookBookmarkEntity_bookId` " +
+                        "ON `AudiobookBookmarkEntity` (`bookId`)"
+            )
+        }
+    }
+
+    /**
      * Callback, который вызывается при создании базы данных (fresh install).
      * Заполняет таблицу `CategoryEntity` четырьмя стандартными категориями, если она пуста.
      */
@@ -443,6 +537,7 @@ object DatabaseHelper {
             .addMigrations(MIGRATION_12_13)
             .addMigrations(MIGRATION_13_14)
             .addMigrations(MIGRATION_14_15)
+            .addMigrations(MIGRATION_15_16)
             .build()
     }
 }

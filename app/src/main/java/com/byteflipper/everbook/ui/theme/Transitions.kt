@@ -54,6 +54,13 @@ object Transitions {
     val BackSlidingTransitionOut = fadeOut(tween(350)) +
             slideOutHorizontally(tween(350)) { it / 16 }
 
+    val PlayerExpand = slideInVertically(tween(325, easing = FastOutSlowInEasing)) { it } +
+        fadeIn(tween(155))
+    val PlayerCollapse = slideOutVertically(tween(275, easing = FastOutSlowInEasing)) { it } +
+        fadeOut(tween(140, delayMillis = 135))
+    val PlayerUnderlayEnter = fadeIn(tween(275), initialAlpha = 0.88f)
+    val PlayerUnderlayExit = fadeOut(tween(325), targetAlpha = 0.88f)
+
     val VoiceSelectionEnter = slideInVertically(
         tween(400, easing = FastOutSlowInEasing)
     ) { it } + fadeIn(tween(180))

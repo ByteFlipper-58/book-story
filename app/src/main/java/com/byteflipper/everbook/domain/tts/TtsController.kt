@@ -31,7 +31,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
@@ -51,9 +50,11 @@ class TtsController @Inject constructor(
     private val planner: TtsUtterancePlanner,
     private val clock: TtsClock,
     private val preferences: TtsPreferencesRepository,
-    private val planFactory: TtsBookPlanFactory = DefaultTtsBookPlanFactory(planner)
+    private val planFactory: TtsBookPlanFactory = DefaultTtsBookPlanFactory(planner),
+    private val sleepTimerFeedback: TtsSleepTimerFeedback = TtsSleepTimerFeedback.NoOp
 ) {
     private var loadGeneration = 0L
+    private var playbackGeneration = 0L
     private var readingPreferences = false
     private data class PreparedBook(
         val plan: TtsBookPlan, val fingerprint: String, val lyrics: List<ReaderText>
@@ -86,7 +87,6 @@ class TtsController @Inject constructor(
     private var coverArtBytes: ByteArray? = null
     private var lastLoadedReaderTextSize: Int = 0
     private var totalBaseDurationMs: Long = 0L
-    private var paceFactor: Float = 1f
     private var config: TtsEngineConfig = TtsEngineConfig(
         localeTag = "",
         voiceId = "",
@@ -97,6 +97,12 @@ class TtsController @Inject constructor(
     private var speakJob: Job? = null
     private var prefetchJob: Job? = null
     private var sleepTimerJob: Job? = null
+    private var sleepTimerGraceJob: Job? = null
+    private var sleepTimerTargetChapterIndex: Int? = null
+    private var lastSleepTimerMinutes: Int = 30
+    private var linkPitchToSpeed: Boolean = false
+    private var seekBackSeconds: Int = 10
+    private var seekForwardSeconds: Int = 30
     @Volatile
     private var stopAfterCurrentUtteranceForSleepTimer = false
     private var pausedUnitIndex: Int = -1
@@ -116,7 +122,20 @@ class TtsController @Inject constructor(
         controllerScope.launch {
             preferences.changes.collect {
                 stopOnTaskRemoval = it.stopOnTaskRemoval
-                applyPreferences(it.engineConfig())
+                linkPitchToSpeed = it.linkPitchToSpeed
+                seekBackSeconds = it.seekBackSeconds.coerceIn(3, 60)
+                seekForwardSeconds = it.seekForwardSeconds.coerceIn(3, 60)
+                val nextConfig = it.engineConfig()
+                _state.update { current ->
+                    current.copy(
+                        pitch = nextConfig.pitch,
+                        linkPitchToSpeed = it.linkPitchToSpeed,
+                        seekBackSeconds = seekBackSeconds,
+                        seekForwardSeconds = seekForwardSeconds,
+                        providerId = nextConfig.providerId
+                    )
+                }
+                applyPreferences(nextConfig)
             }
         }
     }
@@ -172,12 +191,17 @@ class TtsController @Inject constructor(
     fun clearSessionIfIdle(bookId: Int) {
         if (_state.value.status == TtsPlaybackStatus.Idle && (_state.value.bookId == bookId || bookId < 0)) {
             cancelPlan()
+            playbackGeneration++
             speakJob?.cancel()
             prefetchJob?.cancel()
             sleepTimerJob?.cancel()
+            sleepTimerGraceJob?.cancel()
             speakJob = null
             prefetchJob = null
             sleepTimerJob = null
+            sleepTimerGraceJob = null
+            sleepTimerTargetChapterIndex = null
+            sleepTimerFeedback.stopShakeDetection()
             stopAfterCurrentUtteranceForSleepTimer = false
             clearPausedPosition()
             activeProvider.setVolume(1f)
@@ -190,7 +214,6 @@ class TtsController @Inject constructor(
             coverArtBytes = null
             lastLoadedReaderTextSize = 0
             totalBaseDurationMs = 0L
-            paceFactor = 1f
             _state.value = TtsSessionState()
         }
     }
@@ -216,9 +239,13 @@ class TtsController @Inject constructor(
         currentCoroutineContext().ensureActive()
         if (generation != loadGeneration) return@withContext false
         stopOnTaskRemoval = settings.stopOnTaskRemoval
+        linkPitchToSpeed = settings.linkPitchToSpeed
+        seekBackSeconds = settings.seekBackSeconds.coerceIn(3, 60)
+        seekForwardSeconds = settings.seekForwardSeconds.coerceIn(3, 60)
         val engineConfig = settings.engineConfig()
         val current = _state.value
         val sameBook = current.bookId == bookId
+        playbackGeneration++
         speakJob?.cancel()
         prefetchJob?.cancel()
         speakJob = null
@@ -227,6 +254,10 @@ class TtsController @Inject constructor(
         if (_state.value.bookId != bookId) {
             sleepTimerJob?.cancel()
             sleepTimerJob = null
+            sleepTimerGraceJob?.cancel()
+            sleepTimerGraceJob = null
+            sleepTimerTargetChapterIndex = null
+            sleepTimerFeedback.stopShakeDetection()
         }
         this@TtsController.config = engineConfig
         this@TtsController.coverArtBytes = coverArtBytes
@@ -245,9 +276,15 @@ class TtsController @Inject constructor(
         _state.value = TtsSessionState(
             status = TtsPlaybackStatus.Preparing, bookId = bookId,
             bookTitle = bookTitle, bookAuthor = bookAuthor, rate = engineConfig.rate,
+            pitch = engineConfig.pitch, linkPitchToSpeed = settings.linkPitchToSpeed,
+            seekBackSeconds = seekBackSeconds, seekForwardSeconds = seekForwardSeconds,
+            providerId = engineConfig.providerId,
             sleepTimerMode = if (sameBook) current.sleepTimerMode else TtsSleepTimerMode.OFF,
             sleepTimerMinutes = if (sameBook) current.sleepTimerMinutes else 0,
-            sleepTimerRemainingSeconds = if (sameBook) current.sleepTimerRemainingSeconds else 0
+            sleepTimerRemainingSeconds = if (sameBook) current.sleepTimerRemainingSeconds else 0,
+            sleepTimerFinishChapter = if (sameBook) current.sleepTimerFinishChapter else false,
+            sleepTimerFadeOut = if (sameBook) current.sleepTimerFadeOut else true,
+            sleepTimerShakeToExtend = if (sameBook) current.sleepTimerShakeToExtend else true
         )
         val task = controllerScope.async {
             val plan = planFactory.build(text, settings.skipChapterTitles,
@@ -298,9 +335,6 @@ class TtsController @Inject constructor(
         paragraphReaderIndices = plan.paragraphReaders
         paragraphUnitIndices = plan.paragraphUnits
         totalBaseDurationMs = plan.totalBaseDurationMs
-        if (!sameBook) {
-            paceFactor = 1f
-        }
         val startIndex = resume?.readerTextIndex ?: startReaderTextIndex
         val unitIndex = resume?.let { saved ->
             units.indexOfLast { it.readerTextIndex == startIndex &&
@@ -331,6 +365,8 @@ class TtsController @Inject constructor(
                 bookTitle = bookTitle,
                 bookAuthor = bookAuthor,
                 chapterTitle = resolveChapterTitle(readerIndex),
+                chapterIndex = resolveChapterIndex(readerIndex),
+                chapterCount = chapterEntries.size,
                 unitIndex = unitIndex,
                 totalUnits = units.size,
                 readerTextIndex = readerIndex,
@@ -343,10 +379,18 @@ class TtsController @Inject constructor(
                 chapterDurationMs = computeChapterDurationMs(readerIndex, config.rate),
                 chapterRemainingMs = computeChapterRemainingMs(basePosMs, readerIndex, config.rate),
                 rate = config.rate,
+                pitch = config.pitch,
+                linkPitchToSpeed = linkPitchToSpeed,
+                seekBackSeconds = seekBackSeconds,
+                seekForwardSeconds = seekForwardSeconds,
+                providerId = config.providerId,
                 currentTextPreview = unit?.text.orEmpty().take(120),
                 sleepTimerMode = it.sleepTimerMode,
                 sleepTimerMinutes = it.sleepTimerMinutes,
-                sleepTimerRemainingSeconds = it.sleepTimerRemainingSeconds
+                sleepTimerRemainingSeconds = it.sleepTimerRemainingSeconds,
+                sleepTimerFinishChapter = it.sleepTimerFinishChapter,
+                sleepTimerFadeOut = it.sleepTimerFadeOut,
+                sleepTimerShakeToExtend = it.sleepTimerShakeToExtend
             )
         }
         true
@@ -354,7 +398,6 @@ class TtsController @Inject constructor(
 
     private fun updateConfig(engineConfig: TtsEngineConfig) {
         if (engineConfig.providerId != config.providerId) activeProvider.releasePlaybackResources()
-        if (engineConfig.copy(rate = config.rate) != config) paceFactor = 1f
         if (engineConfig != config) pausedAudioPositionMs = null
         config = engineConfig
         activeProvider = registry.get(engineConfig.providerId)
@@ -364,6 +407,9 @@ class TtsController @Inject constructor(
             val basePosMs = currentBasePositionMs(unit, current.charStart)
             current.copy(
                 rate = engineConfig.rate,
+                pitch = engineConfig.pitch,
+                linkPitchToSpeed = linkPitchToSpeed,
+                providerId = engineConfig.providerId,
                 currentPositionMs = scaleBaseMsToEffectiveMs(basePosMs, engineConfig.rate),
                 totalDurationMs = scaleBaseMsToEffectiveMs(totalBaseDurationMs, engineConfig.rate),
                 chapterStartPositionMs = computeChapterStartPositionMs(
@@ -385,7 +431,55 @@ class TtsController @Inject constructor(
     }
 
     fun updateRate(rate: Float) {
-        controllerScope.launch { preferences.update { copy(rate = rate) } }
+        controllerScope.launch {
+            preferences.update {
+                val maxRate = if (provider == TtsProviderId.FISH_AUDIO) 2f else 2.5f
+                val clampedRate = rate.coerceIn(0.5f, maxRate)
+                copy(
+                    rate = clampedRate,
+                    pitch = if (linkPitchToSpeed) clampedRate.coerceIn(0.5f, 2f) else pitch
+                )
+            }
+        }
+    }
+
+    fun updatePitchSemitones(semitones: Int) {
+        val pitchFactor = com.byteflipper.everbook.domain.audiobook.AudiobookTimeline
+            .semitonesToPitchFactor(semitones)
+            .coerceIn(0.5f, 2.0f)
+        controllerScope.launch {
+            preferences.update {
+                copy(pitch = pitchFactor, linkPitchToSpeed = false)
+            }
+        }
+    }
+
+    fun updateLinkPitchToSpeed(linked: Boolean) {
+        controllerScope.launch {
+            preferences.update {
+                val nextPitch = if (linked) rate.coerceIn(0.5f, 2.0f) else pitch
+                copy(linkPitchToSpeed = linked, pitch = nextPitch)
+            }
+        }
+    }
+
+    fun resetRateAndPitch() {
+        controllerScope.launch {
+            preferences.update { copy(rate = 1f, pitch = 1f, linkPitchToSpeed = false) }
+        }
+    }
+
+    fun updateSeekSteps(backSeconds: Int, forwardSeconds: Int) {
+        val safeBack = backSeconds.coerceIn(3, 60)
+        val safeForward = forwardSeconds.coerceIn(3, 60)
+        seekBackSeconds = safeBack
+        seekForwardSeconds = safeForward
+        _state.update { it.copy(seekBackSeconds = safeBack, seekForwardSeconds = safeForward) }
+        controllerScope.launch {
+            preferences.update {
+                copy(seekBackSeconds = safeBack, seekForwardSeconds = safeForward)
+            }
+        }
     }
 
     fun seekToReaderTextIndex(readerTextIndex: Int) {
@@ -398,29 +492,157 @@ class TtsController @Inject constructor(
         if (units.isEmpty() || totalBaseDurationMs <= 0L) return
         val effectiveTotal = scaleBaseMsToEffectiveMs(totalBaseDurationMs)
         val clampedEffective = positionMs.coerceIn(0L, effectiveTotal)
-        val basePosMs = scaleEffectiveMsToBaseMs(clampedEffective)
-        val targetUnitIndex = planner.findUnitIndexAtPositionMs(units, basePosMs)
-        seekToUnit(targetUnitIndex)
+        val targetBasePosMs = scaleEffectiveMsToBaseMs(clampedEffective).coerceIn(0L, totalBaseDurationMs)
+        val targetUnitIndex = planner.findUnitIndexAtPositionMs(units, targetBasePosMs)
+        val unit = units[targetUnitIndex]
+        val offsetInUnitBaseMs = (targetBasePosMs - unit.baseStartMs)
+            .coerceIn(0L, unit.baseDurationMs.coerceAtLeast(0L))
+
+        if (offsetInUnitBaseMs < 600L || unit.baseDurationMs < 1_500L || unit.text.length <= 16) {
+            seekToUnit(targetUnitIndex)
+            return
+        }
+
+        val frac = (offsetInUnitBaseMs.toDouble() / unit.baseDurationMs.toDouble()).coerceIn(0.0, 0.94)
+        val charOffset = wordAlignedOffsetIn(unit.text, (frac * unit.text.length).roundToInt())
+        if (charOffset <= 0 || charOffset >= unit.text.length) {
+            seekToUnit(targetUnitIndex)
+            return
+        }
+
+        val wasActive = _state.value.status.let {
+            it == TtsPlaybackStatus.Playing ||
+                it == TtsPlaybackStatus.Preparing ||
+                it == TtsPlaybackStatus.Buffering
+        }
+        playbackGeneration++
+        stopAfterCurrentUtteranceForSleepTimer = false
+        activeProvider.setVolume(1f)
+        speakJob?.cancel()
+        prefetchJob?.cancel()
+        clearPausedPosition()
+        activeProvider.stop()
+
+        val alignedBaseOffsetMs = (
+            unit.baseDurationMs.toDouble() *
+                (charOffset.toDouble() / unit.text.length.coerceAtLeast(1).toDouble())
+            ).roundToLong().coerceIn(0L, unit.baseDurationMs.coerceAtLeast(0L))
+        val alignedBasePosMs = unit.baseStartMs + alignedBaseOffsetMs
+
+        pausedUnitIndex = targetUnitIndex
+        pausedCharOffsetInUnit = charOffset
+        pausedElapsedBaseInUnitMs = alignedBaseOffsetMs
+        pausedAudioPositionMs = null
+
+        val rawStart = unit.rawRange(charOffset, charOffset).start
+        _state.update {
+            it.copy(
+                chapterTitle = resolveChapterTitle(unit.readerTextIndex),
+                chapterIndex = resolveChapterIndex(unit.readerTextIndex),
+                chapterCount = chapterEntries.size,
+                unitIndex = targetUnitIndex,
+                totalUnits = units.size,
+                readerTextIndex = unit.readerTextIndex,
+                progress = timeProgressFor(alignedBasePosMs, targetUnitIndex),
+                currentPositionMs = scaleBaseMsToEffectiveMs(alignedBasePosMs),
+                totalDurationMs = scaleBaseMsToEffectiveMs(totalBaseDurationMs),
+                chapterStartPositionMs = computeChapterStartPositionMs(unit.readerTextIndex),
+                chapterDurationMs = computeChapterDurationMs(unit.readerTextIndex),
+                chapterRemainingMs = computeChapterRemainingMs(
+                    basePosMs = alignedBasePosMs,
+                    readerTextIndex = unit.readerTextIndex
+                ),
+                currentTextPreview = unit.text.take(120),
+                charStart = rawStart,
+                charEnd = null,
+                timingQuality = TtsTimingQuality.UNAVAILABLE
+            )
+        }
+        _events.tryEmit(TtsControllerEvent.ScrollToReaderText(_state.value.bookId, unit.readerTextIndex))
+        _events.tryEmit(TtsControllerEvent.NotifyPlayerSeeked)
+        if (wasActive) {
+            play()
+        }
     }
 
     fun seekByDeltaMs(deltaMs: Long) {
-        seekToPositionMs(_state.value.currentPositionMs + deltaMs)
+        if (deltaMs == 0L || units.isEmpty() || totalBaseDurationMs <= 0L) return
+        seekToPositionMs(liveCurrentPositionMs() + deltaMs)
+    }
+
+    private fun liveCurrentPositionMs(): Long {
+        val current = _state.value
+        val isSpeaking = current.status == TtsPlaybackStatus.Playing ||
+            current.status == TtsPlaybackStatus.Buffering
+        val unit = units.getOrNull(current.unitIndex)
+        if (isSpeaking && unit != null &&
+            activeUtteranceUnitIndex == current.unitIndex &&
+            activeUtteranceStartElapsedMs > 0L
+        ) {
+            val wallElapsedMs = (clock.elapsedRealtime() - activeUtteranceStartElapsedMs).coerceAtLeast(0L)
+            val elapsedBaseInUnit = (activeUtteranceStartBaseOffsetMs +
+                scaleEffectiveMsToBaseMs(wallElapsedMs, activeUtteranceRate))
+                .coerceIn(0L, unit.baseDurationMs.coerceAtLeast(0L))
+            val liveEffective = scaleBaseMsToEffectiveMs(unit.baseStartMs + elapsedBaseInUnit)
+            return maxOf(current.currentPositionMs, liveEffective)
+        }
+        return current.currentPositionMs
     }
 
     fun setSleepTimerMinutes(minutes: Int) {
-        val clamped = minutes.coerceIn(0, 60)
-        sleepTimerJob?.cancel()
-        sleepTimerJob = null
-        stopAfterCurrentUtteranceForSleepTimer = false
-        activeProvider.setVolume(1f)
+        val clamped = minutes.coerceIn(0, MAX_SLEEP_TIMER_MINUTES)
         if (clamped == 0) {
+            clearSleepTimer()
+            return
+        }
+        val cur = _state.value
+        startSleepTimer(
+            minutes = clamped,
+            finishCurrentChapter = false,
+            fadeOut = cur.sleepTimerFadeOut,
+            shakeToExtend = cur.sleepTimerShakeToExtend
+        )
+    }
+
+    fun startSleepTimer(
+        minutes: Int,
+        finishCurrentChapter: Boolean,
+        fadeOut: Boolean,
+        shakeToExtend: Boolean
+    ) {
+        val clamped = minutes.coerceIn(0, MAX_SLEEP_TIMER_MINUTES)
+        cancelSleepTimerJobsOnly()
+        if (clamped > 0) {
+            lastSleepTimerMinutes = clamped
+        }
+
+        if (clamped == 0 && !finishCurrentChapter) {
             _state.update {
                 it.copy(
                     sleepTimerMode = TtsSleepTimerMode.OFF,
                     sleepTimerMinutes = 0,
-                    sleepTimerRemainingSeconds = 0
+                    sleepTimerRemainingSeconds = 0,
+                    sleepTimerFinishChapter = false,
+                    sleepTimerFadeOut = fadeOut,
+                    sleepTimerShakeToExtend = shakeToExtend
                 )
             }
+            return
+        }
+
+        if (clamped == 0 && finishCurrentChapter) {
+            sleepTimerTargetChapterIndex = resolveChapterIndex(_state.value.readerTextIndex)
+            _state.update {
+                it.copy(
+                    sleepTimerMode = TtsSleepTimerMode.END_OF_CHAPTER,
+                    sleepTimerMinutes = 0,
+                    sleepTimerRemainingSeconds = 0,
+                    sleepTimerFinishChapter = true,
+                    sleepTimerFadeOut = fadeOut,
+                    sleepTimerShakeToExtend = shakeToExtend
+                )
+            }
+            if (shakeToExtend) attachSleepTimerShakeDetector()
             return
         }
 
@@ -429,25 +651,49 @@ class TtsController @Inject constructor(
             it.copy(
                 sleepTimerMode = TtsSleepTimerMode.MINUTES,
                 sleepTimerMinutes = clamped,
-                sleepTimerRemainingSeconds = totalSeconds
+                sleepTimerRemainingSeconds = totalSeconds,
+                sleepTimerFinishChapter = finishCurrentChapter,
+                sleepTimerFadeOut = fadeOut,
+                sleepTimerShakeToExtend = shakeToExtend
             )
         }
+        if (shakeToExtend) attachSleepTimerShakeDetector()
+
         sleepTimerJob = controllerScope.launch {
             var remaining = totalSeconds
             while (remaining > 0) {
                 delay(1000L)
-                val currentStatus = _state.value.status
+                val cur = _state.value
+                val currentStatus = cur.status
                 val isActive = currentStatus == TtsPlaybackStatus.Playing ||
                     currentStatus == TtsPlaybackStatus.Preparing ||
                     currentStatus == TtsPlaybackStatus.Buffering
                 if (isActive) {
                     remaining -= 1
                     _state.update { it.copy(sleepTimerRemainingSeconds = remaining) }
-                    if (remaining in 1..10) {
+                    val shouldFade = cur.sleepTimerFadeOut &&
+                        !(cur.sleepTimerFinishChapter && chapterEntries.size > 1) &&
+                        remaining in 1..10
+                    if (shouldFade) {
                         activeProvider.setVolume((remaining / 10f).coerceIn(0.08f, 1f))
+                    } else {
+                        activeProvider.setVolume(1f)
                     }
                 }
             }
+            val endState = _state.value
+            if (endState.sleepTimerFinishChapter && chapterEntries.size > 1) {
+                activeProvider.setVolume(1f)
+                sleepTimerTargetChapterIndex = resolveChapterIndex(endState.readerTextIndex)
+                _state.update {
+                    it.copy(
+                        sleepTimerMode = TtsSleepTimerMode.END_OF_CHAPTER,
+                        sleepTimerRemainingSeconds = 0
+                    )
+                }
+                return@launch
+            }
+
             _state.update {
                 it.copy(
                     sleepTimerMode = TtsSleepTimerMode.OFF,
@@ -461,31 +707,115 @@ class TtsController @Inject constructor(
             } else {
                 pause()
                 activeProvider.setVolume(1f)
+                startSleepTimerGraceWindow()
             }
         }
     }
 
-    fun toggleSleepTimerEndOfChapter() {
-        sleepTimerJob?.cancel()
-        sleepTimerJob = null
-        stopAfterCurrentUtteranceForSleepTimer = false
-        activeProvider.setVolume(1f)
-        val nextMode = if (_state.value.sleepTimerMode == TtsSleepTimerMode.END_OF_CHAPTER) {
-            TtsSleepTimerMode.OFF
-        } else {
-            TtsSleepTimerMode.END_OF_CHAPTER
-        }
+    fun clearSleepTimer() {
+        cancelSleepTimerJobsOnly()
         _state.update {
             it.copy(
-                sleepTimerMode = nextMode,
+                sleepTimerMode = TtsSleepTimerMode.OFF,
                 sleepTimerMinutes = 0,
-                sleepTimerRemainingSeconds = 0
+                sleepTimerRemainingSeconds = 0,
+                sleepTimerFinishChapter = false
             )
+        }
+    }
+
+    fun toggleSleepTimerEndOfChapter() {
+        val cur = _state.value
+        if (cur.sleepTimerMode == TtsSleepTimerMode.END_OF_CHAPTER) {
+            clearSleepTimer()
+        } else {
+            startSleepTimer(
+                minutes = 0,
+                finishCurrentChapter = true,
+                fadeOut = cur.sleepTimerFadeOut,
+                shakeToExtend = cur.sleepTimerShakeToExtend
+            )
+        }
+    }
+
+    private fun cancelSleepTimerJobsOnly() {
+        sleepTimerJob?.cancel()
+        sleepTimerJob = null
+        sleepTimerGraceJob?.cancel()
+        sleepTimerGraceJob = null
+        sleepTimerTargetChapterIndex = null
+        stopAfterCurrentUtteranceForSleepTimer = false
+        sleepTimerFeedback.stopShakeDetection()
+        activeProvider.setVolume(1f)
+    }
+
+    private fun attachSleepTimerShakeDetector() {
+        sleepTimerFeedback.startShakeDetection {
+            controllerScope.launch {
+                onSleepTimerShakeDetected()
+            }
+        }
+    }
+
+    private fun startSleepTimerGraceWindow() {
+        if (!_state.value.sleepTimerShakeToExtend) {
+            sleepTimerFeedback.stopShakeDetection()
+            return
+        }
+        sleepTimerGraceJob?.cancel()
+        attachSleepTimerShakeDetector()
+        sleepTimerGraceJob = controllerScope.launch {
+            delay(SLEEP_SHAKE_GRACE_WINDOW_MS)
+            if (_state.value.sleepTimerMode == TtsSleepTimerMode.OFF) {
+                sleepTimerFeedback.stopShakeDetection()
+            }
+        }
+    }
+
+    private fun onSleepTimerShakeDetected() {
+        val current = _state.value
+        if (!current.sleepTimerShakeToExtend || current.bookId < 0) return
+        when (current.sleepTimerMode) {
+            TtsSleepTimerMode.MINUTES -> {
+                val remainingMin = ((current.sleepTimerRemainingSeconds + 59) / 60).coerceAtLeast(0)
+                val nextMin = (remainingMin + SLEEP_SHAKE_EXTEND_MINUTES)
+                    .coerceIn(SLEEP_SHAKE_EXTEND_MINUTES, MAX_SLEEP_TIMER_MINUTES)
+                sleepTimerFeedback.vibrateExtendConfirmation()
+                startSleepTimer(
+                    minutes = nextMin,
+                    finishCurrentChapter = current.sleepTimerFinishChapter,
+                    fadeOut = current.sleepTimerFadeOut,
+                    shakeToExtend = current.sleepTimerShakeToExtend
+                )
+            }
+
+            TtsSleepTimerMode.END_OF_CHAPTER -> {
+                val baseTarget = sleepTimerTargetChapterIndex ?: resolveChapterIndex(current.readerTextIndex)
+                val nextTarget = (baseTarget + 1).coerceAtMost((chapterEntries.lastIndex).coerceAtLeast(0))
+                sleepTimerTargetChapterIndex = nextTarget
+                sleepTimerFeedback.vibrateExtendConfirmation()
+            }
+
+            TtsSleepTimerMode.OFF -> {
+                val isPausedOrIdle = current.status == TtsPlaybackStatus.Paused ||
+                    current.status == TtsPlaybackStatus.Idle
+                if (sleepTimerGraceJob?.isActive == true && isPausedOrIdle) {
+                    sleepTimerFeedback.vibrateExtendConfirmation()
+                    play()
+                    startSleepTimer(
+                        minutes = SLEEP_SHAKE_EXTEND_MINUTES,
+                        finishCurrentChapter = current.sleepTimerFinishChapter,
+                        fadeOut = current.sleepTimerFadeOut,
+                        shakeToExtend = current.sleepTimerShakeToExtend
+                    )
+                }
+            }
         }
     }
 
     fun play() {
         if (planJob != null) return
+        val generation = ++playbackGeneration
         speakJob?.cancel()
         prefetchJob?.cancel()
         stopAfterCurrentUtteranceForSleepTimer = false
@@ -528,7 +858,7 @@ class TtsController @Inject constructor(
                     }
                 }
                 currentCoroutineContext().ensureActive()
-                speakLoop()
+                speakLoop(generation)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -593,6 +923,7 @@ class TtsController @Inject constructor(
             }
         }
 
+        playbackGeneration++
         activeProvider.pause()
         speakJob?.cancel()
         prefetchJob?.cancel()
@@ -627,14 +958,12 @@ class TtsController @Inject constructor(
             sleepTimerJob?.isActive == true
         pause()
         cancelPlan()
+        playbackGeneration++
         speakJob?.cancel()
         prefetchJob?.cancel()
-        sleepTimerJob?.cancel()
+        cancelSleepTimerJobsOnly()
         speakJob = null
         prefetchJob = null
-        sleepTimerJob = null
-        stopAfterCurrentUtteranceForSleepTimer = false
-        activeProvider.setVolume(1f)
         activeProvider.stop()
         _state.update {
             it.copy(
@@ -644,7 +973,8 @@ class TtsController @Inject constructor(
                 errorMessage = null,
                 sleepTimerMode = TtsSleepTimerMode.OFF,
                 sleepTimerMinutes = 0,
-                sleepTimerRemainingSeconds = 0
+                sleepTimerRemainingSeconds = 0,
+                sleepTimerFinishChapter = false
             )
         }
         if (wasActive) {
@@ -707,6 +1037,7 @@ class TtsController @Inject constructor(
                 it == TtsPlaybackStatus.Preparing ||
                 it == TtsPlaybackStatus.Buffering
         }
+        playbackGeneration++
         stopAfterCurrentUtteranceForSleepTimer = false
         activeProvider.setVolume(1f)
         speakJob?.cancel()
@@ -761,10 +1092,11 @@ class TtsController @Inject constructor(
         activeProvider.releasePlaybackResources()
     }
 
-    private suspend fun speakLoop() {
+    private suspend fun speakLoop(generation: Long) {
         val playbackContext = currentCoroutineContext()
         while (true) {
             playbackContext.ensureActive()
+            if (generation != playbackGeneration) return
             val unitIndex = _state.value.unitIndex
             val unit = units.getOrNull(unitIndex) ?: run {
                 clearPausedPosition()
@@ -817,7 +1149,8 @@ class TtsController @Inject constructor(
             val spokenUtterance = if (resumeCharOffset > 0) {
                 unit.copy(
                     id = "${unit.id}#r$resumeCharOffset",
-                    text = unit.text.substring(resumeCharOffset)
+                    text = unit.text.substring(resumeCharOffset),
+                    baseDurationMs = (unit.baseDurationMs - resumeBaseOffsetMs).coerceAtLeast(300L)
                 )
             } else {
                 unit
@@ -872,11 +1205,12 @@ class TtsController @Inject constructor(
 
             // The same playback job spans multiple units. Retire each listener separately.
             var acceptingCallbacks = true
+            val unitEndBaseMs = unit.baseStartMs + unit.baseDurationMs.coerceAtLeast(0L)
             val listener = object : TtsSpeakListener {
-                private val isCurrent get() = acceptingCallbacks && playbackContext.isActive
+                private val isCurrent get() = acceptingCallbacks && playbackContext.isActive && generation == playbackGeneration
                 private var prefetchedForThisUnit = false
-                private var spokenStartedAtMs = 0L
-                private var utteranceStartRate = config.rate
+                private var hasAudioPosition = false
+                private var maxReportedBasePosMs = (unit.baseStartMs + resumeBaseOffsetMs).coerceIn(unit.baseStartMs, unitEndBaseMs)
 
                 override fun onTimingQuality(quality: TtsTimingQuality) {
                     if (isCurrent) _state.update { it.copy(timingQuality = quality) }
@@ -884,17 +1218,20 @@ class TtsController @Inject constructor(
 
                 override fun onAudioPosition(positionMs: Long, durationMs: Long) {
                     if (!isCurrent || durationMs <= 0L) return
+                    hasAudioPosition = true
                     // File positions are only reusable when the entire original unit was synthesized.
                     activeAudioPositionMs = positionMs.takeIf { resumeCharOffset == 0 }
-                    val fraction = positionMs.toDouble() / durationMs
-                    val baseOffset = if (resumeCharOffset == 0) {
+                    val fraction = (positionMs.toDouble() / durationMs.toDouble()).coerceIn(0.0, 1.0)
+                    val rawBaseOffset = if (resumeCharOffset == 0) {
                         (unit.baseDurationMs * fraction).roundToLong()
                     } else {
                         resumeBaseOffsetMs + ((unit.baseDurationMs - resumeBaseOffsetMs) * fraction).roundToLong()
                     }.coerceIn(0L, unit.baseDurationMs)
-                    activeUtteranceStartBaseOffsetMs = baseOffset
+                    val basePos = (unit.baseStartMs + rawBaseOffset).coerceIn(maxReportedBasePosMs, unitEndBaseMs)
+                    maxReportedBasePosMs = basePos
+                    val monotonicOffset = (basePos - unit.baseStartMs).coerceIn(0L, unit.baseDurationMs)
+                    activeUtteranceStartBaseOffsetMs = monotonicOffset
                     activeUtteranceStartElapsedMs = clock.elapsedRealtime()
-                    val basePos = unit.baseStartMs + baseOffset
                     _state.update { it.copy(
                         currentPositionMs = scaleBaseMsToEffectiveMs(basePos),
                         chapterRemainingMs = computeChapterRemainingMs(basePos, unit.readerTextIndex),
@@ -914,10 +1251,8 @@ class TtsController @Inject constructor(
                     if (utteranceId != spokenUtterance.id) return
                     bufferingJob?.cancel()
                     bufferingJob = null
-                    spokenStartedAtMs = clock.elapsedRealtime()
-                    utteranceStartRate = config.rate
-                    activeUtteranceStartElapsedMs = spokenStartedAtMs
-                    activeUtteranceRate = utteranceStartRate
+                    activeUtteranceStartElapsedMs = clock.elapsedRealtime()
+                    activeUtteranceRate = config.rate
                     _state.update { it.copy(status = TtsPlaybackStatus.Playing) }
                     if (!prefetchedForThisUnit) {
                         prefetchedForThisUnit = true
@@ -941,10 +1276,21 @@ class TtsController @Inject constructor(
                     val fullEnd = (resumeCharOffset + localEnd).coerceIn(fullStart, fullUnitLen)
                     activeUtteranceCharOffset = fullStart
                     val rawRange = unit.rawRange(fullStart, fullEnd)
+                    if (hasAudioPosition) {
+                        _state.update {
+                            it.copy(
+                                charStart = rawRange.start,
+                                charEnd = rawRange.end
+                            )
+                        }
+                        return
+                    }
                     val fraction = (fullStart.toDouble() / fullUnitLen.toDouble()).coerceIn(0.0, 1.0)
-                    val basePosMs = unit.baseStartMs + if (activeAudioPositionMs != null) {
-                        activeUtteranceStartBaseOffsetMs
-                    } else (unit.baseDurationMs * fraction).roundToLong()
+                    val rawBasePosMs = unit.baseStartMs + (unit.baseDurationMs * fraction).roundToLong()
+                    val basePosMs = rawBasePosMs.coerceIn(maxReportedBasePosMs, unitEndBaseMs)
+                    maxReportedBasePosMs = basePosMs
+                    activeUtteranceStartBaseOffsetMs = (basePosMs - unit.baseStartMs).coerceIn(0L, unit.baseDurationMs)
+                    activeUtteranceStartElapsedMs = clock.elapsedRealtime()
                     _state.update {
                         it.copy(
                             charStart = rawRange.start,
@@ -974,31 +1320,9 @@ class TtsController @Inject constructor(
                         )
                     }
                 }
-
-                fun calibratePace(chunk: TtsAudioChunk) {
-                    if (resumeCharOffset > 0 || resumeAudioStartPosMs > 0L) return
-                    if (unit.text.length < 40) return
-                    if (abs(config.rate - utteranceStartRate) >= 0.01f) return
-                    val measuredMs = when (chunk) {
-                        is TtsAudioChunk.File -> chunk.durationMs ?: 0L
-                        is TtsAudioChunk.Streaming -> {
-                            if (spokenStartedAtMs > 0L) {
-                                clock.elapsedRealtime() - spokenStartedAtMs
-                            } else {
-                                0L
-                            }
-                        }
-                    }
-                    if (measuredMs < 350L) return
-                    val expectedAtRateMs =
-                        (unit.baseDurationMs.toFloat() / utteranceStartRate.coerceIn(0.5f, 2.5f))
-                            .coerceAtLeast(250f)
-                    val observedRatio = (measuredMs.toFloat() / expectedAtRateMs).coerceIn(0.55f, 1.8f)
-                    paceFactor = (0.85f * paceFactor + 0.15f * observedRatio).coerceIn(0.65f, 1.55f)
-                }
             }
 
-            val spokenChunk = try {
+            try {
                 activeProvider.speak(
                     request,
                     listener
@@ -1010,7 +1334,6 @@ class TtsController @Inject constructor(
 
             playbackContext.ensureActive()
             if (_state.value.status == TtsPlaybackStatus.Error) return
-            listener.calibratePace(spokenChunk)
             activeUtteranceUnitIndex = -1
             activeUtteranceCharOffset = 0
             activeUtteranceStartElapsedMs = 0L
@@ -1032,12 +1355,13 @@ class TtsController @Inject constructor(
                         charEnd = null
                     )
                 }
+                startSleepTimerGraceWindow()
                 return
             }
 
             if (next > units.lastIndex) {
                 prefetchJob?.cancel()
-                setSleepTimerMinutes(0)
+                clearSleepTimer()
                 activeProvider.stop()
                 val finalEffectiveTotal = scaleBaseMsToEffectiveMs(totalBaseDurationMs)
                 _state.update {
@@ -1058,12 +1382,30 @@ class TtsController @Inject constructor(
             }
             val nextUnit = units[next]
             if (_state.value.sleepTimerMode == TtsSleepTimerMode.END_OF_CHAPTER) {
-                val crossedChapter = chapterEntries.any { (chapterIdx, _) ->
-                    chapterIdx > unit.readerTextIndex && chapterIdx <= nextUnit.readerTextIndex
+                val targetChapter = sleepTimerTargetChapterIndex
+                val crossedChapter = if (targetChapter != null) {
+                    resolveChapterIndex(nextUnit.readerTextIndex) > targetChapter
+                } else {
+                    chapterEntries.any { (chapterIdx, _) ->
+                        chapterIdx > unit.readerTextIndex && chapterIdx <= nextUnit.readerTextIndex
+                    }
                 }
                 if (crossedChapter) {
+                    sleepTimerTargetChapterIndex = null
+                    activeProvider.stop()
+                    activeProvider.setVolume(1f)
                     applyUnitIndex(next, emitScroll = true)
-                    stop()
+                    _state.update {
+                        it.copy(
+                            status = TtsPlaybackStatus.Paused,
+                            charStart = null,
+                            charEnd = null,
+                            sleepTimerMode = TtsSleepTimerMode.OFF,
+                            sleepTimerMinutes = 0,
+                            sleepTimerRemainingSeconds = 0
+                        )
+                    }
+                    startSleepTimerGraceWindow()
                     return
                 }
             }
@@ -1112,6 +1454,8 @@ class TtsController @Inject constructor(
         _state.update {
             it.copy(
                 chapterTitle = resolveChapterTitle(unit.readerTextIndex),
+                chapterIndex = resolveChapterIndex(unit.readerTextIndex),
+                chapterCount = chapterEntries.size,
                 unitIndex = unitIndex,
                 totalUnits = units.size,
                 readerTextIndex = unit.readerTextIndex,
@@ -1138,6 +1482,11 @@ class TtsController @Inject constructor(
 
     private fun resolveChapterTitle(readerTextIndex: Int): String {
         return chapterEntries.lastOrNull { (index, _) -> index <= readerTextIndex }?.second.orEmpty()
+    }
+
+    private fun resolveChapterIndex(readerTextIndex: Int): Int {
+        if (chapterEntries.isEmpty()) return 0
+        return chapterEntries.indexOfLast { (index, _) -> index <= readerTextIndex }.coerceAtLeast(0)
     }
 
     private fun computeChapterBoundsBaseMs(readerTextIndex: Int): Pair<Long, Long> {
@@ -1195,15 +1544,13 @@ class TtsController @Inject constructor(
 
     private fun scaleBaseMsToEffectiveMs(baseMs: Long, rate: Float = config.rate): Long {
         if (baseMs <= 0L) return 0L
-        val effectiveSpeed = (rate.coerceIn(0.5f, 2.5f) / paceFactor.coerceIn(0.65f, 1.55f))
-            .coerceAtLeast(0.25f)
+        val effectiveSpeed = rate.coerceIn(0.5f, 2.5f)
         return (baseMs.toDouble() / effectiveSpeed.toDouble()).roundToLong().coerceAtLeast(0L)
     }
 
     private fun scaleEffectiveMsToBaseMs(effectiveMs: Long, rate: Float = config.rate): Long {
         if (effectiveMs <= 0L) return 0L
-        val effectiveSpeed = (rate.coerceIn(0.5f, 2.5f) / paceFactor.coerceIn(0.65f, 1.55f))
-            .coerceAtLeast(0.25f)
+        val effectiveSpeed = rate.coerceIn(0.5f, 2.5f)
         return (effectiveMs.toDouble() * effectiveSpeed.toDouble()).roundToLong().coerceAtLeast(0L)
     }
 
@@ -1216,5 +1563,11 @@ class TtsController @Inject constructor(
         if (units.isEmpty()) return 0f
         if (units.size == 1) return if (unitIndex > 0) 1f else 0f
         return (unitIndex.toFloat() / units.lastIndex.toFloat()).coerceIn(0f, 1f)
+    }
+
+    private companion object {
+        const val MAX_SLEEP_TIMER_MINUTES = 120
+        const val SLEEP_SHAKE_EXTEND_MINUTES = 10
+        const val SLEEP_SHAKE_GRACE_WINDOW_MS = 60_000L
     }
 }

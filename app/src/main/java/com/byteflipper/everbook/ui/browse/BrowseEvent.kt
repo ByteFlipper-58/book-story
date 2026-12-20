@@ -55,7 +55,8 @@ sealed class BrowseEvent {
     data object OnDismissAddDialog : BrowseEvent()
 
     data class OnSelectAddDialog(
-        val book: SelectableNullableBook
+        val book: SelectableNullableBook,
+        val edit: AudioEdit? = null
     ) : BrowseEvent()
 
     data class OnActionAddDialog(
@@ -64,4 +65,9 @@ sealed class BrowseEvent {
     ) : BrowseEvent()
 
     data object OnDismissDialog : BrowseEvent()
+}
+sealed interface AudioEdit {
+    data object Merge : AudioEdit
+    data object Split : AudioEdit
+    data class Apply(val plan: com.byteflipper.everbook.domain.audiobook.AudiobookCandidate) : AudioEdit
 }

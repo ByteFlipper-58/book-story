@@ -53,6 +53,7 @@ fun ReaderTopBar(
     showSettingsBottomSheet: (ReaderEvent.OnShowSettingsBottomSheet) -> Unit,
     showChaptersDrawer: (ReaderEvent.OnShowChaptersDrawer) -> Unit,
     showBookmarksDrawer: (ReaderEvent.OnShowBookmarksDrawer) -> Unit,
+    openAudio: (() -> Unit)? = null,
     navigateToBookInfo: (changePath: Boolean) -> Unit,
     navigateBack: () -> Unit
 ) {
@@ -127,6 +128,10 @@ fun ReaderTopBar(
                 )
             },
             actions = {
+                if (openAudio != null) {
+                    IconButton(icon = R.drawable.ic_headphones, contentDescription = R.string.audio_match,
+                        disableOnClick = false, enabled = !lockMenu) { openAudio() }
+                }
                 if (currentChapter != null) {
                     IconButton(
                         icon = R.drawable.ic_menu_rounded_24px,

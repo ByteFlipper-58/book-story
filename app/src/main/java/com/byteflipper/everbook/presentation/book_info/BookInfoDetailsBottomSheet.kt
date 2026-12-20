@@ -59,12 +59,14 @@ fun BookInfoDetailsBottomSheet(
         }
     }
 
-    val fileExists = remember(cachedFile) {
+    val fileExists = remember(cachedFile, book.isAudiobook) {
         cachedFile.let {
-            it != null && it.canAccess() && !it.isDirectory && provideExtensions()
-                .any { ext ->
-                    it.name.endsWith(ext, ignoreCase = true)
-                }
+            it != null && it.canAccess() && (
+                (book.isAudiobook && it.isDirectory) ||
+                    (!it.isDirectory && provideExtensions().any { ext ->
+                        it.name.endsWith(ext, ignoreCase = true)
+                    })
+                )
         }
     }
 

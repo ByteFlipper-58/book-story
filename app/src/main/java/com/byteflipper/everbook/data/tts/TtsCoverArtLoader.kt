@@ -20,11 +20,17 @@ import java.io.InputStream
 import javax.inject.Inject
 
 /** Small, bounded notification artwork, not the original potentially multi-megabyte cover. */
+@javax.inject.Singleton
 class TtsCoverArtLoader @Inject constructor(
     @ApplicationContext private val context: Context
 ) {
+    private val artwork = android.util.LruCache<String, ByteArray>(8)
+
     suspend fun load(uri: Uri?): ByteArray? = withContext(Dispatchers.IO) {
         uri ?: return@withContext null
+        val file = uri.path?.takeIf { uri.scheme == null || uri.scheme == "file" }?.let(::File)
+        val key = file?.takeIf { it.isFile }?.let { "$uri:${it.lastModified()}:${it.length()}" }
+        if (key != null) artwork.get(key)?.let { return@withContext it }
         runCatching {
             val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             open(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
@@ -47,7 +53,7 @@ class TtsCoverArtLoader @Inject constructor(
             } finally {
                 bitmap.recycle()
             }
-        }.getOrNull()
+        }.getOrNull()?.also { if (key != null) artwork.put(key, it) }
     }
 
     private fun open(uri: Uri): InputStream? = when (uri.scheme) {

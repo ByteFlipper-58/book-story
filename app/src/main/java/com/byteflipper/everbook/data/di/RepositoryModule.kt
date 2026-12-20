@@ -23,6 +23,7 @@ import com.byteflipper.everbook.data.parser.FileParser
 import com.byteflipper.everbook.data.parser.FileParserImpl
 import com.byteflipper.everbook.data.parser.TextParser
 import com.byteflipper.everbook.data.parser.TextParserImpl
+import com.byteflipper.everbook.data.repository.AudiobookRepositoryImpl
 import com.byteflipper.everbook.data.repository.BookRepositoryImpl
 import com.byteflipper.everbook.data.repository.BookTranslationRepositoryImpl
 import com.byteflipper.everbook.data.repository.BookTranslationWorkSchedulerImpl
@@ -34,6 +35,7 @@ import com.byteflipper.everbook.data.repository.PermissionRepositoryImpl
 import com.byteflipper.everbook.data.repository.StatisticsRepositoryImpl
 import com.byteflipper.everbook.data.repository.BookmarkRepositoryImpl
 import com.byteflipper.everbook.data.repository.ChangelogRepositoryImpl
+import com.byteflipper.everbook.domain.repository.AudiobookRepository
 import com.byteflipper.everbook.domain.repository.BookRepository
 import com.byteflipper.everbook.domain.repository.BookTranslationRepository
 import com.byteflipper.everbook.domain.repository.BookTranslationWorkScheduler
@@ -65,6 +67,12 @@ abstract class RepositoryModule {
     abstract fun bindBookRepository(
         bookRepositoryImpl: BookRepositoryImpl
     ): BookRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAudiobookRepository(
+        audiobookRepositoryImpl: AudiobookRepositoryImpl
+    ): AudiobookRepository
 
     @Binds
     @Singleton

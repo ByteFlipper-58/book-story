@@ -15,6 +15,7 @@ import androidx.compose.ui.focus.FocusRequester
 import com.byteflipper.everbook.domain.library.book.SelectableBook
 import com.byteflipper.everbook.domain.library.category.CategoryWithBooks
 import com.byteflipper.everbook.domain.library.display.LibraryLayout
+import com.byteflipper.everbook.domain.library.display.LibraryMediaFilter
 import com.byteflipper.everbook.domain.library.display.LibraryTitlePosition
 import com.byteflipper.everbook.domain.util.BottomSheet
 import com.byteflipper.everbook.domain.util.Dialog
@@ -35,6 +36,8 @@ fun LibraryContent(
     showSearch: Boolean,
     searchQuery: String,
     bookCount: Int,
+    mediaFilter: LibraryMediaFilter,
+    changeMediaFilter: (LibraryEvent.OnChangeMediaFilter) -> Unit,
     focusRequester: FocusRequester,
     pagerState: PagerState,
     isLoading: Boolean,
@@ -77,6 +80,8 @@ fun LibraryContent(
 
     LibraryBottomSheet(
         bottomSheet = bottomSheet,
+        mediaFilter = mediaFilter,
+        changeMediaFilter = changeMediaFilter,
         dismissBottomSheet = dismissBottomSheet
     )
 

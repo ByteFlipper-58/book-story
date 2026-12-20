@@ -9,6 +9,9 @@ data class TtsPreferences(
     val voiceId: String = "",
     val rate: Float = 1f,
     val pitch: Float = 1f,
+    val linkPitchToSpeed: Boolean = false,
+    val seekBackSeconds: Int = 10,
+    val seekForwardSeconds: Int = 30,
     val preferOriginal: Boolean = false,
     val autoScroll: Boolean = true,
     val stopOnTaskRemoval: Boolean = false,
@@ -17,12 +20,21 @@ data class TtsPreferences(
     val fishApiKey: String = "",
     val fishModel: String = DEFAULT_FISH_MODEL
 ) {
-    fun engineConfig() = TtsEngineConfig(
-        locale, voiceId,
-        rate.coerceIn(0.5f, if (provider == TtsProviderId.FISH_AUDIO) 2f else 2.5f),
-        pitch.coerceIn(0.5f, 2f), provider,
-        if (provider == TtsProviderId.FISH_AUDIO) fishModel else ""
-    )
+    fun engineConfig(): TtsEngineConfig {
+        val clampedRate = rate.coerceIn(0.5f, if (provider == TtsProviderId.FISH_AUDIO) 2f else 2.5f)
+        val effectivePitch = if (linkPitchToSpeed) {
+            clampedRate.coerceIn(0.5f, 2f)
+        } else {
+            pitch.coerceIn(0.5f, 2f)
+        }
+        return TtsEngineConfig(
+            locale, voiceId,
+            clampedRate,
+            effectivePitch,
+            provider,
+            if (provider == TtsProviderId.FISH_AUDIO) fishModel else ""
+        )
+    }
 
     /** A voice identifier is scoped to its provider; publish both changes atomically. */
     fun withProvider(value: TtsProviderId) =

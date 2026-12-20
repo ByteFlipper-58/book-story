@@ -137,8 +137,8 @@ class TtsPlayer(
             .setPlaybackParameters(PlaybackParameters(session.rate.coerceIn(0.5f, 2.5f)))
             .setPlaylist(listOf(mediaItemDataBuilder.build()))
             .setCurrentMediaItemIndex(0)
-            .setSeekBackIncrementMs(SEEK_INCREMENT_MS)
-            .setSeekForwardIncrementMs(SEEK_INCREMENT_MS)
+            .setSeekBackIncrementMs(session.seekBackSeconds * 1_000L)
+            .setSeekForwardIncrementMs(session.seekForwardSeconds * 1_000L)
             .setAudioAttributes(
                 AudioAttributes.Builder()
                     .setUsage(C.USAGE_MEDIA)
@@ -202,11 +202,11 @@ class TtsPlayer(
             Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM -> controller.skipParagraph(-1)
 
             Player.COMMAND_SEEK_FORWARD -> controller.seekByDeltaMs(
-                TtsTimeline.toListeningTime(SEEK_INCREMENT_MS, controller.state.value.rate)
+                controller.state.value.seekForwardSeconds * 1_000L
             )
 
             Player.COMMAND_SEEK_BACK -> controller.seekByDeltaMs(
-                -TtsTimeline.toListeningTime(SEEK_INCREMENT_MS, controller.state.value.rate)
+                -controller.state.value.seekBackSeconds * 1_000L
             )
 
             Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM,
@@ -229,9 +229,5 @@ class TtsPlayer(
         controller.updateRate(playbackParameters.speed)
         invalidateState()
         return Futures.immediateVoidFuture()
-    }
-
-    companion object {
-        const val SEEK_INCREMENT_MS = 15_000L
     }
 }

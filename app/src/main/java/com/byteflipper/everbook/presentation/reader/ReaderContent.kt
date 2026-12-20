@@ -197,6 +197,7 @@ fun ReaderContent(
     dismissDrawer: (ReaderEvent.OnDismissDrawer) -> Unit,
     changePdfReadingMode: (ReaderEvent.OnChangePdfReadingMode) -> Unit,
     changePdfDefaultReadingMode: (PdfReadingMode) -> Unit,
+    openAudio: (() -> Unit)? = null,
     navigateToBookInfo: (changePath: Boolean) -> Unit,
     navigateBack: () -> Unit
 ) {
@@ -279,6 +280,7 @@ fun ReaderContent(
 
     if (isLoading || errorMessage == null) {
         ReaderScaffold(
+                openAudio = openAudio,
             isAutoScrolling = isAutoScrolling,
             autoScrollSpeed = autoScrollSpeed,
             isAutoScrollPaused = isAutoScrollPaused,

@@ -25,7 +25,9 @@ import com.byteflipper.everbook.presentation.core.components.dialog.Dialog
 import com.byteflipper.everbook.presentation.core.components.progress_indicator.CircularProgressIndicator
 import com.byteflipper.everbook.presentation.core.util.showToast
 import com.byteflipper.everbook.ui.browse.BrowseEvent
-import java.util.UUID
+import com.byteflipper.everbook.ui.browse.AudioEdit
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 
 @Composable
 fun BrowseAddDialog(
@@ -41,7 +43,7 @@ fun BrowseAddDialog(
         title = stringResource(id = R.string.add_books),
         icon = R.drawable.ic_add_chart_rounded_24px,
         description = stringResource(id = R.string.add_books_description),
-        actionEnabled = !loadingAddDialog && selectedBooksAddDialog.any { it.data is NullableBook.NotNull },
+        actionEnabled = !loadingAddDialog && selectedBooksAddDialog.any { it.selected && it.data is NullableBook.NotNull },
         onDismiss = { dismissAddDialog(BrowseEvent.OnDismissAddDialog) },
         onAction = {
             actionAddDialog(
@@ -68,10 +70,15 @@ fun BrowseAddDialog(
                     }
                 }
             } else {
-                items(
-                    selectedBooksAddDialog,
-                    key = { it.data.fileName ?: UUID.randomUUID() }
-                ) { book ->
+                val audio = selectedBooksAddDialog.filter { it.selected && it.audio != null && it.audio.updateId == null }
+                if (audio.size >= 2) {
+                    item {
+                        TextButton(onClick = {
+                            selectAddDialog(BrowseEvent.OnSelectAddDialog(audio.first(), AudioEdit.Merge))
+                        }) { Text(stringResource(R.string.audio_import_merge)) }
+                    }
+                }
+                items(selectedBooksAddDialog) { book ->
                     BrowseAddDialogItem(
                         result = book
                     ) {
@@ -85,6 +92,9 @@ fun BrowseAddDialog(
                             book.data.message?.asString(context)
                                 ?.showToast(context = context)
                         }
+                    }
+                    AudioPreview(book) { edit ->
+                        selectAddDialog(BrowseEvent.OnSelectAddDialog(book, edit))
                     }
                 }
             }

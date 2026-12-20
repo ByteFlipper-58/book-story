@@ -15,6 +15,15 @@ import com.anggrayudi.storage.file.getAbsolutePath
 import java.io.File
 
 object CachedFileCompat {
+    // A SAF document can be addressed directly or via an authorized parent tree.
+    fun identity(uri: Uri): String {
+        if (uri.scheme == "content") {
+            val id = runCatching { DocumentsContract.getDocumentId(uri) }.getOrNull()
+            if (id != null) return DocumentsContract.buildDocumentUri(requireNotNull(uri.authority), id).toString()
+        }
+        return uri.toString()
+    }
+
     fun fromUri(context: Context, uri: Uri, builder: CachedFileBuilder? = null): CachedFile {
         return CachedFile(
             context = context,
@@ -39,7 +48,19 @@ object CachedFileCompat {
         path: String,
         builder: CachedFileBuilder? = null
     ): CachedFile? {
-        val localFile = File(path)
+        if (path.startsWith("content://")) {
+            val contentUri = Uri.parse(path)
+            val cached = fromUri(context = context, uri = contentUri, builder = builder)
+            return cached.takeIf { it.canAccess() }
+        }
+
+        val resolvedPath = if (path.startsWith("file://")) {
+            Uri.parse(path).path.orEmpty()
+        } else {
+            path
+        }
+
+        val localFile = File(resolvedPath)
         if (localFile.exists() && localFile.canRead()) {
             return CachedFile(
                 context = context,

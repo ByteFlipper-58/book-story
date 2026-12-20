@@ -2,11 +2,10 @@ import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
-    id("kotlin-parcelize")
+    id("org.jetbrains.kotlin.plugin.parcelize")
     id("com.mikepenz.aboutlibraries.plugin")
     id("androidx.room")
 }
@@ -27,7 +26,7 @@ if (!isGoogleFreeOnlyBuild) {
 
 android {
     namespace = "com.byteflipper.everbook"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.byteflipper.everbook"
@@ -65,14 +64,19 @@ android {
         // Contracts and on-device ML Kit translation extracted into shared source sets so the
         // ad-bearing flavors (playStore, ruStore) reuse them instead of duplicating the code.
         getByName("playStore") {
-            java.srcDirs("src/sharedAds/java", "src/mlkitTranslation/java")
+            kotlin.directories.addAll(listOf("src/sharedAds/java", "src/mlkitTranslation/java"))
         }
         getByName("ruStore") {
-            java.srcDirs("src/sharedAds/java", "src/mlkitTranslation/java")
+            kotlin.directories.addAll(listOf("src/sharedAds/java", "src/mlkitTranslation/java"))
         }
     }
 
+    testOptions.unitTests.isIncludeAndroidResources = true
     testOptions.unitTests.all {
+        // AboutLibraries 15 ships Java 21 bytecode, loaded directly by Robolectric.
+        it.javaLauncher.set(javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(21))
+        })
         it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
     }
 
@@ -133,9 +137,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -153,19 +154,13 @@ android {
 }
 
 aboutLibraries {
-    registerAndroidTasks = false
-    prettyPrint = true
-    gitHubApiToken = gradleLocalProperties(rootDir, providers)["github-key"] as? String
-
-    filterVariants = arrayOf(
-        "everbookDebug",
-        "everbookRelease",
-        "playStoreDebug",
-        "playStoreRelease",
-        "ruStoreDebug",
-        "ruStoreRelease"
-    )
-    excludeFields = arrayOf("generated", "funding", "description")
+    collect {
+        gitHubApiToken = gradleLocalProperties(rootDir, providers)["github-key"] as? String
+    }
+    export {
+        prettyPrint = true
+        excludeFields.addAll("generated", "funding", "description")
+    }
 }
 
 tasks.configureEach {
@@ -210,8 +205,8 @@ dependencies {
     implementation("com.google.accompanist:accompanist-swiperefresh:0.36.0")
 
     // Dagger - Hilt
-    implementation("com.google.dagger:hilt-android:2.57.2")
-    ksp("com.google.dagger:hilt-android-compiler:2.57.2")
+    implementation("com.google.dagger:hilt-android:2.61")
+    ksp("com.google.dagger:hilt-android-compiler:2.61")
     ksp("androidx.hilt:hilt-compiler:1.3.0")
     implementation("androidx.hilt:hilt-work:1.3.0")
     implementation("androidx.hilt:hilt-navigation-compose:1.3.0")
@@ -246,11 +241,11 @@ dependencies {
     }
 
     // Room
-    implementation("androidx.room:room-runtime:2.7.2")
-    ksp("androidx.room:room-compiler:2.7.2")
+    implementation("androidx.room:room-runtime:2.8.5")
+    ksp("androidx.room:room-compiler:2.8.5")
 
     // Kotlin Extensions and Coroutines support for Room
-    implementation("androidx.room:room-ktx:2.7.2")
+    implementation("androidx.room:room-ktx:2.8.5")
 
     // Datastore (Settings)
     implementation("androidx.datastore:datastore-preferences:1.2.1")
@@ -279,8 +274,7 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
 
     // Open source libraries
-    implementation("com.mikepenz:aboutlibraries-core:11.4.0")
-    implementation("com.mikepenz:aboutlibraries-compose-m3:11.4.0")
+    implementation("com.mikepenz:aboutlibraries-core:15.3.0")
 
     // Drag & Drop
     implementation("sh.calvin.reorderable:reorderable:2.5.1")

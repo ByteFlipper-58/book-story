@@ -9,10 +9,18 @@
 
 package com.byteflipper.everbook.presentation.translation.language_selection
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
@@ -21,15 +29,26 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import com.byteflipper.everbook.domain.translation.TranslationProviderMode
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.byteflipper.everbook.R
 import com.byteflipper.everbook.data.translation.isConnectedToValidatedWifi
+import com.byteflipper.everbook.domain.translation.TranslationProviderMode
+import com.byteflipper.everbook.presentation.core.components.common.FloatingIslandOption
+import com.byteflipper.everbook.presentation.core.components.common.FloatingSearchBar
+import com.byteflipper.everbook.presentation.core.components.common.FloatingSegmentedIsland
 import com.byteflipper.everbook.presentation.translation.TranslationWifiRequiredBottomSheet
+import com.byteflipper.everbook.ui.settings.TranslationModelFilter
 import com.byteflipper.everbook.ui.settings.TranslatorSettingsState
 import java.util.Locale
 
@@ -48,10 +67,19 @@ fun TranslationLanguageSelectionLayout(
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val listState = rememberLazyListState()
+    val density = LocalDensity.current
     var query by remember { mutableStateOf("") }
+    var selectedFilter by remember { mutableStateOf(TranslationModelFilter.ALL) }
+    var previousFilter by remember { mutableStateOf(selectedFilter) }
+    var topOverlayHeightPx by remember { mutableIntStateOf(0) }
+    var bottomOverlayHeightPx by remember { mutableIntStateOf(0) }
     var pendingSelection by remember { mutableStateOf<PendingLanguageSelection?>(null) }
     var wifiBlockedDownloadCode by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
+    val showSearchBar = providerMode != TranslationProviderMode.IN_APP ||
+            translatorState.modelManagerAvailable
+    val showFilterIsland = providerMode == TranslationProviderMode.IN_APP &&
+            translatorState.modelManagerAvailable
     val items = translationLanguageSelectionItems(
         role = role,
         providerMode = providerMode,
@@ -59,16 +87,30 @@ fun TranslationLanguageSelectionLayout(
         requireWifi = requireWifi,
         translatorState = translatorState
     )
-    val filteredItems = remember(query, items) {
+    val filteredItems = remember(query, selectedFilter, showFilterIsland, items) {
         val normalizedQuery = query.trim().lowercase(Locale.ROOT)
-        if (normalizedQuery.isBlank()) {
-            items
-        } else {
-            items.filter {
-                it.code.lowercase(Locale.ROOT).contains(normalizedQuery) ||
-                        it.title.lowercase(Locale.ROOT).contains(normalizedQuery) ||
-                        it.subtitle.orEmpty().lowercase(Locale.ROOT).contains(normalizedQuery)
+        items.filter { item ->
+            val matchesFilter = if (!showFilterIsland) {
+                true
+            } else {
+                when (selectedFilter) {
+                    TranslationModelFilter.ALL -> true
+                    TranslationModelFilter.DOWNLOADED -> item.downloaded == true
+                    TranslationModelFilter.NOT_DOWNLOADED -> item.downloaded == false
+                }
             }
+            val matchesQuery = normalizedQuery.isBlank() ||
+                    item.code.lowercase(Locale.ROOT).contains(normalizedQuery) ||
+                    item.title.lowercase(Locale.ROOT).contains(normalizedQuery) ||
+                    item.subtitle.orEmpty().lowercase(Locale.ROOT).contains(normalizedQuery)
+            matchesFilter && matchesQuery
+        }
+    }
+
+    LaunchedEffect(selectedFilter) {
+        if (previousFilter != selectedFilter) {
+            previousFilter = selectedFilter
+            listState.scrollToItem(0)
         }
     }
 
@@ -84,13 +126,38 @@ fun TranslationLanguageSelectionLayout(
         }
     }
 
+    val horizontalSafeInsets = WindowInsets.navigationBars
+        .union(WindowInsets.displayCutout)
+        .only(WindowInsetsSides.Horizontal)
+    val bottomSafeInsets = WindowInsets.navigationBars
+        .union(WindowInsets.ime)
+        .union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+
+    val topContentPadding = if (!showSearchBar) {
+        0.dp
+    } else if (topOverlayHeightPx > 0) {
+        with(density) { topOverlayHeightPx.toDp() } + 4.dp
+    } else {
+        68.dp
+    }
+    val bottomContentPadding = if (!showFilterIsland) {
+        WindowInsets.navigationBars
+            .union(WindowInsets.ime)
+            .asPaddingValues()
+            .calculateBottomPadding() + 16.dp
+    } else if (bottomOverlayHeightPx > 0) {
+        with(density) { bottomOverlayHeightPx.toDp() } + 8.dp
+    } else {
+        96.dp
+    }
+
     wifiBlockedDownloadCode?.let { languageCode ->
         TranslationWifiRequiredBottomSheet(
             wifiOnly = requireWifi,
             onWifiOnlyChange = onWifiOnlyChange,
             onContinue = {
                 pendingSelection = PendingLanguageSelection(
-                    selectedLanguageCode = filteredItems.firstOrNull {
+                    selectedLanguageCode = items.firstOrNull {
                         it.downloadLanguageCode == languageCode
                     }?.code ?: languageCode,
                     downloadLanguageCode = languageCode
@@ -105,10 +172,9 @@ fun TranslationLanguageSelectionLayout(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection)
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .imePadding(),
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             TranslationLanguageSelectionTopBar(
                 role = role,
@@ -121,34 +187,87 @@ fun TranslationLanguageSelectionLayout(
             )
         }
     ) { paddingValues ->
-        TranslationLanguageSelectionList(
-            providerMode = providerMode,
-            modelManagerAvailable = translatorState.modelManagerAvailable,
-            errorMessage = translatorState.errorMessage,
-            items = filteredItems,
-            query = query,
-            onQueryChange = { query = it },
-            listState = listState,
-            topPadding = paddingValues.calculateTopPadding(),
-            onItemClick = { item ->
-                if (providerMode == TranslationProviderMode.IN_APP &&
-                    item.downloadLanguageCode != null &&
-                    item.downloaded == false
-                ) {
-                    if (requireWifi && !context.isConnectedToValidatedWifi()) {
-                        wifiBlockedDownloadCode = item.downloadLanguageCode
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = paddingValues.calculateTopPadding())
+        ) {
+            TranslationLanguageSelectionList(
+                providerMode = providerMode,
+                modelManagerAvailable = translatorState.modelManagerAvailable,
+                errorMessage = translatorState.errorMessage,
+                items = filteredItems,
+                listState = listState,
+                topContentPadding = topContentPadding,
+                bottomContentPadding = bottomContentPadding,
+                onItemClick = { item ->
+                    if (providerMode == TranslationProviderMode.IN_APP &&
+                        item.downloadLanguageCode != null &&
+                        item.downloaded == false
+                    ) {
+                        if (requireWifi && !context.isConnectedToValidatedWifi()) {
+                            wifiBlockedDownloadCode = item.downloadLanguageCode
+                        } else {
+                            pendingSelection = PendingLanguageSelection(
+                                selectedLanguageCode = item.code,
+                                downloadLanguageCode = item.downloadLanguageCode
+                            )
+                            onDownloadModel(item.downloadLanguageCode)
+                        }
                     } else {
-                        pendingSelection = PendingLanguageSelection(
-                            selectedLanguageCode = item.code,
-                            downloadLanguageCode = item.downloadLanguageCode
-                        )
-                        onDownloadModel(item.downloadLanguageCode)
+                        onSelectLanguage(item.code)
+                        navigateBack()
                     }
-                } else {
-                    onSelectLanguage(item.code)
-                    navigateBack()
+                }
+            )
+
+            if (showSearchBar) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .fillMaxWidth()
+                        .onSizeChanged { topOverlayHeightPx = it.height }
+                        .windowInsetsPadding(horizontalSafeInsets)
+                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp)
+                ) {
+                    FloatingSearchBar(
+                        query = query,
+                        onQueryChange = { query = it }
+                    )
                 }
             }
-        )
+
+            if (showFilterIsland) {
+                val filterOptions = listOf(
+                    FloatingIslandOption(
+                        value = TranslationModelFilter.ALL,
+                        label = stringResource(id = R.string.translation_models_filter_all)
+                    ),
+                    FloatingIslandOption(
+                        value = TranslationModelFilter.DOWNLOADED,
+                        label = stringResource(id = R.string.translation_models_filter_downloaded)
+                    ),
+                    FloatingIslandOption(
+                        value = TranslationModelFilter.NOT_DOWNLOADED,
+                        label = stringResource(id = R.string.translation_models_filter_not_downloaded)
+                    )
+                )
+
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .onSizeChanged { bottomOverlayHeightPx = it.height }
+                        .windowInsetsPadding(bottomSafeInsets)
+                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp)
+                ) {
+                    FloatingSegmentedIsland(
+                        options = filterOptions,
+                        selectedValue = selectedFilter,
+                        onSelect = { selectedFilter = it },
+                        equalWidth = false
+                    )
+                }
+            }
+        }
     }
 }

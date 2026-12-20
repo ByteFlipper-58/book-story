@@ -16,5 +16,7 @@ interface TranslationRepository {
     val capability: TranslationCapability
     val isModelDownloadInProgress: StateFlow<Boolean>
 
+    suspend fun identifyLanguage(text: String): String? = null
+
     suspend fun translate(request: TranslationRequest): TranslationResult
 }

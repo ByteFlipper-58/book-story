@@ -8,6 +8,7 @@
 package com.byteflipper.everbook.domain.use_case.translation
 
 import android.util.Log
+import com.byteflipper.everbook.domain.translation.TranslationSetupException
 import com.byteflipper.everbook.domain.repository.BookTranslationRepository
 import com.byteflipper.everbook.domain.repository.TranslationRepository
 import com.byteflipper.everbook.domain.translation.BookTranslation
@@ -195,6 +196,14 @@ class BookTranslationExecutor @Inject constructor(
         )
 
         try {
+            if (current.providerMode == TranslationProviderMode.IN_APP &&
+                current.sourceLanguageCode == null && firstDetectedSource == null && batches.isNotEmpty()
+            ) {
+                firstDetectedSource = detectBookLanguage(units, translationRepository::identifyLanguage)
+                    ?: throw TranslationSetupException("Could not detect the book language. Select it manually.")
+                current = current.copy(detectedSourceLanguageCode = firstDetectedSource)
+                bookTranslationRepository.updateTranslation(current)
+            }
             batches.forEachIndexed { batchIndex, batch ->
                 coroutineContext.ensureActive()
 
@@ -446,6 +455,10 @@ class BookTranslationExecutor @Inject constructor(
             )
         } catch (exception: Exception) {
             Log.e(BOOK_TRANSLATION_LOG, "Executor failed: translationId=$translationId", exception)
+            val latest = bookTranslationRepository.getTranslation(current.id)
+            if (latest?.status == BookTranslationStatus.PAUSED ||
+                latest?.status == BookTranslationStatus.CANCELLED
+            ) return@withContext latest
             fail(
                 translation = current,
                 message = exception.message ?: "Could not translate the book."
@@ -584,7 +597,9 @@ class BookTranslationExecutor @Inject constructor(
             throw exception
         } catch (exception: TranslationRateLimitedException) {
             PieceTranslationResult(rateLimitException = exception)
-        } catch (throwable: Throwable) {
+        } catch (exception: TranslationSetupException) {
+            throw exception
+        } catch (throwable: Exception) {
             splitAndTranslatePieces(translation, pieces, throwable)
         }
     }
@@ -649,7 +664,9 @@ class BookTranslationExecutor @Inject constructor(
             throw exception
         } catch (exception: TranslationRateLimitedException) {
             PieceTranslationResult(rateLimitException = exception)
-        } catch (throwable: Throwable) {
+        } catch (exception: TranslationSetupException) {
+            throw exception
+        } catch (throwable: Exception) {
             PieceTranslationResult(
                 failures = listOf(PieceTranslationFailure(piece, throwable))
             )
@@ -798,7 +815,9 @@ class BookTranslationExecutor @Inject constructor(
                 throw exception
             } catch (exception: TranslationRateLimitedException) {
                 throw exception
-            } catch (throwable: Throwable) {
+            } catch (exception: TranslationSetupException) {
+                throw exception
+            } catch (throwable: Exception) {
                 lastError = throwable
                 if (index < attempts - 1) {
                     delay((baseDelayMs * 2.0.pow(index)).toLong())

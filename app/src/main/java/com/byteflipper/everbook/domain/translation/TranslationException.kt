@@ -24,3 +24,7 @@ class TranslationRateLimitedException(
 class BookTranslationRescheduleException(
     message: String
 ) : TranslationException(message)
+
+/** Splitting a batch cannot fix a missing model or a failed language detector. */
+class TranslationSetupException(message: String, cause: Throwable? = null) :
+    TranslationException(message, cause)

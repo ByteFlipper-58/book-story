@@ -33,6 +33,7 @@ import java.util.Locale
 @Composable
 fun BookInfoDetailsBottomSheet(
     book: Book,
+    showSeriesDialog: (BookInfoEvent.OnShowSeriesDialog) -> Unit,
     showPathDialog: (BookInfoEvent.OnShowPathDialog) -> Unit,
     dismissBottomSheet: (BookInfoEvent.OnDismissBottomSheet) -> Unit
 ) {
@@ -88,6 +89,17 @@ fun BookInfoDetailsBottomSheet(
                     color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(Modifier.height(8.dp))
+            }
+
+            item {
+                BookInfoDetailsBottomSheetItem(
+                    label = stringResource(id = R.string.series),
+                    text = book.formattedSeries ?: stringResource(id = R.string.series_not_set),
+                    editable = true,
+                    onEdit = {
+                        showSeriesDialog(BookInfoEvent.OnShowSeriesDialog)
+                    }
+                )
             }
 
             item {

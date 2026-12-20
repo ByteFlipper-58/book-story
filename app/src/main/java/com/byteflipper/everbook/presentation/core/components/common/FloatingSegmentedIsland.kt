@@ -14,10 +14,12 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -74,12 +76,14 @@ fun <T> FloatingSegmentedIsland(
     selectedValue: T,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
-    equalWidth: Boolean = false
+    equalWidth: Boolean = false,
+    scrollable: Boolean = false
 ) {
     if (options.isEmpty()) return
 
     val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
+    val scrollState = rememberScrollState()
     val textMeasurer = rememberTextMeasurer()
     val indicatorColor = MaterialTheme.colorScheme.primary
     val labelTypography = MaterialTheme.typography.labelLarge
@@ -124,23 +128,36 @@ fun <T> FloatingSegmentedIsland(
         } else if (lastAnimatedIndex != selectedIndex) {
             lastAnimatedIndex = selectedIndex
             val springSpec = spring<Float>(
-                dampingRatio = Spring.DampingRatioLowBouncy,
-                stiffness = Spring.StiffnessMediumLow
+                dampingRatio = 0.58f,
+                stiffness = 340f
             )
             launch { indicatorOffsetPx.animateTo(targetStart, springSpec) }
             launch { indicatorWidthPx.animateTo(targetWidth, springSpec) }
+            if (scrollable) {
+                val centerTarget = (target.startPx + target.widthPx / 2 - scrollState.viewportSize / 2)
+                    .coerceIn(0, scrollState.maxValue)
+                launch {
+                    scrollState.animateScrollTo(
+                        value = centerTarget,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioLowBouncy,
+                            stiffness = Spring.StiffnessMediumLow
+                        )
+                    )
+                }
+            }
         } else {
             indicatorOffsetPx.snapTo(targetStart)
             indicatorWidthPx.snapTo(targetWidth)
         }
     }
 
-    val surfaceModifier = if (equalWidth) {
-        modifier
+    val surfaceModifier = when {
+        scrollable -> modifier.widthIn(max = 520.dp)
+        equalWidth -> modifier
             .widthIn(max = 304.dp)
             .fillMaxWidth()
-    } else {
-        modifier.widthIn(max = 420.dp)
+        else -> modifier.widthIn(max = 420.dp)
     }
 
     Surface(
@@ -153,10 +170,18 @@ fun <T> FloatingSegmentedIsland(
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f)
         )
     ) {
-        Layout(
-            modifier = Modifier
+        val innerScrollModifier = if (scrollable) {
+            Modifier
                 .padding(5.dp)
                 .clip(CircleShape)
+                .horizontalScroll(scrollState)
+        } else {
+            Modifier
+                .padding(5.dp)
+                .clip(CircleShape)
+        }
+        Layout(
+            modifier = innerScrollModifier
                 .drawBehind {
                     val fallback = boundsHolder.positions.getOrNull(selectedIndex)
                     val startPx = if (hasInitialized) {
@@ -229,16 +254,20 @@ fun <T> FloatingSegmentedIsland(
             }
         ) { measurables, constraints ->
             val heightPx = itemHeight.roundToPx()
-            val maxAvailableWidth = if (constraints.hasBoundedWidth) {
+            val maxAvailableWidth = if (!scrollable && constraints.hasBoundedWidth) {
                 constraints.maxWidth
             } else {
                 naturalWidthsPx.sum()
             }
-            val segmentWidths = computeFloatingIslandSegmentWidths(
-                naturalWidthsPx = naturalWidthsPx,
-                maxWidthPx = maxAvailableWidth,
-                equalWidth = equalWidth
-            )
+            val segmentWidths = if (scrollable) {
+                naturalWidthsPx.copyOf()
+            } else {
+                computeFloatingIslandSegmentWidths(
+                    naturalWidthsPx = naturalWidthsPx,
+                    maxWidthPx = maxAvailableWidth,
+                    equalWidth = equalWidth
+                )
+            }
 
             val placeables = measurables.mapIndexed { index, measurable ->
                 val width = segmentWidths.getOrElse(index) { 0 }.coerceAtLeast(0)

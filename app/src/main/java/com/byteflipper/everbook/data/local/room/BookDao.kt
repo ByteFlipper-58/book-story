@@ -57,12 +57,51 @@ interface BookDao {
     @Query("UPDATE bookentity SET image = :image WHERE id = :bookId")
     suspend fun updateCover(bookId: Int, image: String?)
 
+    @androidx.room.Transaction
+    suspend fun replaceMetadata(
+        bookId: Int,
+        title: String?,
+        author: String?,
+        description: String?,
+        series: String?,
+        seriesNumber: String?,
+        image: String?
+    ): String? {
+        val oldImage = if (image != null) findBookById(bookId).image else null
+        check(updateMetadata(bookId, title, author, description, series, seriesNumber, image) == 1)
+        return oldImage
+    }
+
+    @Query("""
+        UPDATE bookentity SET image = COALESCE(:image, image), title = COALESCE(:title, title),
+            author = COALESCE(:author, author),
+            description = COALESCE(:description, description),
+            series = COALESCE(:series, series),
+            seriesNumber = CASE WHEN :series IS NULL THEN seriesNumber ELSE :seriesNumber END
+        WHERE id = :bookId
+    """)
+    suspend fun updateMetadata(
+        bookId: Int,
+        title: String?,
+        author: String?,
+        description: String?,
+        series: String?,
+        seriesNumber: String?,
+        image: String? = null
+    ): Int
+
     @Query("""
         UPDATE bookentity SET title = :title, author = :author, description = :description,
-            filePath = :filePath WHERE id = :bookId
+            filePath = :filePath, series = :series, seriesNumber = :seriesNumber WHERE id = :bookId
     """)
     suspend fun updateBookDetails(
-        bookId: Int, title: String, author: String?, description: String?, filePath: String
+        bookId: Int,
+        title: String,
+        author: String?,
+        description: String?,
+        filePath: String,
+        series: String? = null,
+        seriesNumber: String? = null
     )
 
     @Delete

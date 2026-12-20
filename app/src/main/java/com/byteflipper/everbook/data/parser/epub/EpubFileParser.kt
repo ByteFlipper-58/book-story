@@ -66,6 +66,32 @@ class EpubFileParser @Inject constructor() : FileParser {
                         }
                     }
 
+                    val calibreSeries = document
+                        .select("metadata > meta[name=calibre:series]")
+                        .attr("content")
+                        .trim()
+                        .takeIf { it.isNotBlank() }
+                    val calibreSeriesIndex = document
+                        .select("metadata > meta[name=calibre:series_index]")
+                        .attr("content")
+                        .trim()
+                        .takeIf { it.isNotBlank() }
+                    val epub3Series = document
+                        .select("metadata > meta[property=belongs-to-collection]")
+                        .firstOrNull()
+                        ?.text()
+                        ?.trim()
+                        ?.takeIf { it.isNotBlank() }
+                    val epub3SeriesIndex = document
+                        .select("metadata > meta[property=group-position]")
+                        .firstOrNull()
+                        ?.text()
+                        ?.trim()
+                        ?.takeIf { it.isNotBlank() }
+                    val series = calibreSeries ?: epub3Series
+                    val seriesNumber = (calibreSeriesIndex ?: epub3SeriesIndex)
+                        ?.removeSuffix(".0")
+
                     val coverImage = document
                         .select("metadata > meta[name=cover]")
                         .attr("content")
@@ -87,6 +113,8 @@ class EpubFileParser @Inject constructor() : FileParser {
                             title = title,
                             author = author,
                             description = description,
+                            series = series,
+                            seriesNumber = seriesNumber,
                             scrollIndex = 0,
                             scrollOffset = 0,
                             progress = 0f,

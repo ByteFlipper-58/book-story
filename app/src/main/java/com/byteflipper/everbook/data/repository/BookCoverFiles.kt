@@ -8,18 +8,40 @@ import java.io.File
 internal class BookCoverFiles(app: Application) {
     private val directory = File(app.filesDir, "covers")
 
-    fun write(bitmap: Bitmap): Uri {
+    fun write(bitmap: Bitmap, highQuality: Boolean = false): Uri {
         directory.mkdirs()
         val file = File.createTempFile("cover-", ".webp", directory)
         try {
+            val prepared = if (highQuality) {
+                if (bitmap.config == Bitmap.Config.ARGB_8888 && !bitmap.isRecycled) {
+                    bitmap
+                } else {
+                    bitmap.copy(Bitmap.Config.ARGB_8888, false)
+                }
+            } else {
+                bitmap.copy(Bitmap.Config.RGB_565, false)
+            }
+            val quality = if (highQuality) 88 else 20
             file.outputStream().buffered().use {
-                check(bitmap.copy(Bitmap.Config.RGB_565, false).compress(Bitmap.CompressFormat.WEBP, 20, it))
+                check(prepared.compress(Bitmap.CompressFormat.WEBP, quality, it))
             }
             return Uri.fromFile(file)
         } catch (e: Exception) {
             file.delete()
             throw e
         }
+    }
+
+    /** The transaction returns the old URI only when it replaced the cover. */
+    suspend fun replaceForMetadata(bitmap: Bitmap?, commit: suspend (String?) -> String?) {
+        val staged = bitmap?.let { write(it, highQuality = true).toString() }
+        val previous = try {
+            commit(staged)
+        } catch (error: Throwable) {
+            discard(staged)
+            throw error
+        }
+        discard(previous)
     }
 
     fun discard(uri: String?) {

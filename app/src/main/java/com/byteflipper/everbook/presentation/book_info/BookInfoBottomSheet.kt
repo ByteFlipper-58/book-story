@@ -12,13 +12,24 @@ import com.byteflipper.everbook.domain.library.book.Book
 import com.byteflipper.everbook.domain.util.BottomSheet
 import com.byteflipper.everbook.ui.book_info.BookInfoEvent
 import com.byteflipper.everbook.ui.book_info.BookInfoScreen
+import com.byteflipper.everbook.ui.book_info.BookMetadataSearchUiState
 
 @Composable
 fun BookInfoBottomSheet(
     bottomSheet: BottomSheet?,
     book: Book,
     canResetCover: Boolean,
+    metadataSearch: BookMetadataSearchUiState,
+    showSeriesDialog: (BookInfoEvent.OnShowSeriesDialog) -> Unit,
     showPathDialog: (BookInfoEvent.OnShowPathDialog) -> Unit,
+    showMetadataSearchBottomSheet: (BookInfoEvent.OnShowMetadataSearchBottomSheet) -> Unit,
+    changeMetadataSearchQuery: (BookInfoEvent.OnMetadataSearchQueryChange) -> Unit,
+    changeMetadataAuthorQuery: (BookInfoEvent.OnMetadataAuthorQueryChange) -> Unit,
+    clearMetadataAuthor: (BookInfoEvent.OnMetadataClearAuthor) -> Unit,
+    changeMetadataSearchSource: (BookInfoEvent.OnMetadataSearchSourceFilterChange) -> Unit,
+    submitMetadataSearch: (BookInfoEvent.OnMetadataSearchSubmit) -> Unit,
+    changeMetadataApplyOptions: (BookInfoEvent.OnMetadataApplyOptionsChange) -> Unit,
+    applyMetadataCandidate: (BookInfoEvent.OnApplyMetadataCandidate) -> Unit,
     changeCover: (BookInfoEvent.OnChangeCover) -> Unit,
     resetCover: (BookInfoEvent.OnResetCover) -> Unit,
     deleteCover: (BookInfoEvent.OnDeleteCover) -> Unit,
@@ -30,6 +41,7 @@ fun BookInfoBottomSheet(
             BookInfoChangeCoverBottomSheet(
                 book = book,
                 canResetCover = canResetCover,
+                showMetadataSearchBottomSheet = showMetadataSearchBottomSheet,
                 changeCover = changeCover,
                 resetCover = resetCover,
                 deleteCover = deleteCover,
@@ -41,7 +53,23 @@ fun BookInfoBottomSheet(
         BookInfoScreen.DETAILS_BOTTOM_SHEET -> {
             BookInfoDetailsBottomSheet(
                 book = book,
+                showSeriesDialog = showSeriesDialog,
                 showPathDialog = showPathDialog,
+                dismissBottomSheet = dismissBottomSheet
+            )
+        }
+
+        BookInfoScreen.METADATA_SEARCH_BOTTOM_SHEET -> {
+            BookInfoMetadataSearchBottomSheet(
+                book = book,
+                searchState = metadataSearch,
+                changeQuery = changeMetadataSearchQuery,
+                changeAuthor = changeMetadataAuthorQuery,
+                clearAuthor = clearMetadataAuthor,
+                changeSource = changeMetadataSearchSource,
+                submitSearch = submitMetadataSearch,
+                changeApplyOptions = changeMetadataApplyOptions,
+                applyCandidate = applyMetadataCandidate,
                 dismissBottomSheet = dismissBottomSheet
             )
         }

@@ -31,6 +31,17 @@ interface BookRepository {
         bookWithCover: BookWithCover
     ): Int
 
+    /** Null leaves a field unchanged. A supplied series replaces its number as well. */
+    suspend fun updateMetadata(
+        bookId: Int,
+        title: String?,
+        author: String?,
+        description: String?,
+        series: String?,
+        seriesNumber: String?,
+        cover: CoverImage?
+    )
+
     suspend fun updateBook(
         book: Book
     )

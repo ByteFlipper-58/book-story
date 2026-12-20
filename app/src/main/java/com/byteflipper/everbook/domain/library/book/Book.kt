@@ -23,6 +23,8 @@ data class Book(
     val title: String,
     val author: UIText,
     val description: String?,
+    val series: String? = null,
+    val seriesNumber: String? = null,
 
     val filePath: String,
     val coverImage: Uri?,
@@ -58,4 +60,11 @@ data class Book(
 ) : Parcelable {
     val isAudiobook: Boolean
         get() = mediaType == BookMediaType.AUDIOBOOK
+
+    val formattedSeries: String?
+        get() {
+            val cleanName = series?.trim()?.takeIf { it.isNotBlank() } ?: return null
+            val cleanNumber = seriesNumber?.trim()?.takeIf { it.isNotBlank() }
+            return if (cleanNumber != null) "$cleanName #$cleanNumber" else cleanName
+        }
 }

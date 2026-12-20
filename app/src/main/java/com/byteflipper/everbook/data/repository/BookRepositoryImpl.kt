@@ -16,6 +16,7 @@ import androidx.core.net.toUri
 import androidx.room.withTransaction
 import com.byteflipper.everbook.data.local.room.BookDatabase
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import com.byteflipper.everbook.data.cache.ReaderTextCache
 import com.byteflipper.everbook.data.di.ApplicationScope
@@ -201,15 +202,36 @@ class BookRepositoryImpl @Inject constructor(
         return generatedId
     }
 
-    /**
-     * Update book without cover image.
-     */
+    override suspend fun updateMetadata(
+        bookId: Int,
+        title: String?,
+        author: String?,
+        description: String?,
+        series: String?,
+        seriesNumber: String?,
+        cover: CoverImage?
+    ) {
+        // Finish the file handoff even if the screen closes while Room commits.
+        withContext(Dispatchers.IO + NonCancellable) {
+            val covers = BookCoverFiles(application)
+            covers.replaceForMetadata(cover) { staged ->
+                database.replaceMetadata(bookId, title, author, description, series, seriesNumber, staged)
+            }
+        }
+    }
+
     override suspend fun updateBook(book: Book) {
         // A form can stay open while the player writes progress, settings and category changes.
         if (book.isAudiobook) {
             val details = bookMapper.toBookEntity(book)
             database.updateBookDetails(
-                details.id, details.title, details.author, details.description, details.filePath
+                details.id,
+                details.title,
+                details.author,
+                details.description,
+                details.filePath,
+                details.series,
+                details.seriesNumber
             )
             return
         }
@@ -250,7 +272,9 @@ class BookRepositoryImpl @Inject constructor(
 
         val book = database.findBookById(bookWithOldCover.id)
         val covers = BookCoverFiles(application)
-        val uri = withContext(Dispatchers.IO) { newCoverImage?.let(covers::write) }
+        val uri = withContext(Dispatchers.IO) {
+            newCoverImage?.let { covers.write(it) }
+        }
         database.updateCover(bookWithOldCover.id, uri?.toString())
         covers.discard(book.image)
         Log.i(UPDATE_BOOK, "Successfully updated cover image.")

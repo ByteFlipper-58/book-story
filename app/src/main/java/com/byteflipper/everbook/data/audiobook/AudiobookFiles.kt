@@ -88,7 +88,15 @@ class AudiobookFiles @Inject constructor(
                 cover?.let { db.dao.updateCover(id, it.toString()) }
                 preview?.book?.description?.let { description ->
                     val latest = db.dao.findBookById(id)
-                    db.dao.updateBookDetails(id, latest.title, latest.author, description, latest.filePath)
+                    db.dao.updateBookDetails(
+                        id,
+                        latest.title,
+                        latest.author,
+                        description,
+                        latest.filePath,
+                        latest.series,
+                        latest.seriesNumber
+                    )
                 }
                 db.audiobookDao.updateSource(id, path, layout.duration)
                 val progress = AudiobookTimeline.progress(layout.tracks[index].startOffsetMs + position, layout.duration)

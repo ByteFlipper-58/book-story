@@ -83,6 +83,7 @@ object AppModule {
                 DatabaseHelper.MIGRATION_13_14,
                 DatabaseHelper.MIGRATION_14_15,
                 DatabaseHelper.MIGRATION_15_16,
+                DatabaseHelper.MIGRATION_16_17,
             )
             .addCallback(DatabaseHelper.PREPOPULATE_CATEGORIES)
             .build()

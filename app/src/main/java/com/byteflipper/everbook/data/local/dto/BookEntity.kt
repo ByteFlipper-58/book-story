@@ -32,5 +32,7 @@ data class BookEntity(
     val audioDurationMs: Long = 0L,
     val audioPlaybackSpeed: Float = 1.0f,
     val audioSkipSilence: Boolean = false,
-    val audioBoostDb: Int = 0
+    val audioBoostDb: Int = 0,
+    val series: String? = null,
+    val seriesNumber: String? = null
 )

@@ -102,7 +102,7 @@ class AudiobookRoomTest {
             db.version = 15
         }
         fun open() = Room.databaseBuilder(app, BookDatabase::class.java, name)
-            .addMigrations(DatabaseHelper.MIGRATION_15_16).build()
+            .addMigrations(DatabaseHelper.MIGRATION_15_16, DatabaseHelper.MIGRATION_16_17).build()
 
         suspend fun <T> withDatabase(block: suspend (BookDatabase) -> T): T {
             val db = open()

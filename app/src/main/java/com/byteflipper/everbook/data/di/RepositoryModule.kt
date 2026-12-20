@@ -49,7 +49,11 @@ import com.byteflipper.everbook.domain.repository.BookmarkRepository
 import com.byteflipper.everbook.domain.repository.ChangelogRepository
 import com.byteflipper.everbook.data.mapper.category.CategoryMapper
 import com.byteflipper.everbook.data.mapper.category.CategoryMapperImpl
+import com.byteflipper.everbook.data.metadata.BookMetadataRepositoryImpl
+import com.byteflipper.everbook.data.metadata.HttpUrlMetadataTransport
+import com.byteflipper.everbook.data.metadata.MetadataHttpTransport
 import com.byteflipper.everbook.data.repository.CategoryRepositoryImpl
+import com.byteflipper.everbook.domain.repository.BookMetadataRepository
 import com.byteflipper.everbook.domain.repository.CategoryRepository
 import javax.inject.Singleton
 
@@ -175,4 +179,16 @@ abstract class RepositoryModule {
     abstract fun bindCategoryMapper(
         categoryMapperImpl: CategoryMapperImpl
     ): CategoryMapper
+
+    @Binds
+    @Singleton
+    abstract fun bindMetadataHttpTransport(
+        httpUrlMetadataTransport: HttpUrlMetadataTransport
+    ): MetadataHttpTransport
+
+    @Binds
+    @Singleton
+    abstract fun bindBookMetadataRepository(
+        bookMetadataRepositoryImpl: BookMetadataRepositoryImpl
+    ): BookMetadataRepository
 }

@@ -32,6 +32,8 @@ fun BookInfoLayout(
     showTitleDialog: (BookInfoEvent.OnShowTitleDialog) -> Unit,
     showAuthorDialog: (BookInfoEvent.OnShowAuthorDialog) -> Unit,
     showDescriptionDialog: (BookInfoEvent.OnShowDescriptionDialog) -> Unit,
+    showSeriesDialog: (BookInfoEvent.OnShowSeriesDialog) -> Unit,
+    showMetadataSearchBottomSheet: (BookInfoEvent.OnShowMetadataSearchBottomSheet) -> Unit,
     showMoveDialog: (BookInfoEvent.OnShowMoveDialog) -> Unit,
     showCategoriesDialog: (BookInfoEvent.OnShowCategoriesDialog) -> Unit,
     showDeleteDialog: (BookInfoEvent.OnShowDeleteDialog) -> Unit,
@@ -58,6 +60,7 @@ fun BookInfoLayout(
                         book = book,
                         showTitleDialog = showTitleDialog,
                         showAuthorDialog = showAuthorDialog,
+                        showSeriesDialog = showSeriesDialog,
                         showChangeCoverBottomSheet = showChangeCoverBottomSheet
                     )
                 }
@@ -69,6 +72,7 @@ fun BookInfoLayout(
             BookInfoLayoutActions(
                 showMoveDialog = showMoveDialog,
                 showCategoriesDialog = showCategoriesDialog,
+                showMetadataSearchBottomSheet = showMetadataSearchBottomSheet,
                 showDeleteDialog = showDeleteDialog
             )
         }

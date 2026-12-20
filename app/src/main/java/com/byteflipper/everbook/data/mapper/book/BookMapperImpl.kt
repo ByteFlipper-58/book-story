@@ -46,7 +46,9 @@ class BookMapperImpl @Inject constructor() : BookMapper {
             audioDurationMs = book.audioDurationMs,
             audioPlaybackSpeed = book.audioPlaybackSpeed,
             audioSkipSilence = book.audioSkipSilence,
-            audioBoostDb = book.audioBoostDb
+            audioBoostDb = book.audioBoostDb,
+            series = book.series?.trim()?.takeIf { it.isNotBlank() },
+            seriesNumber = book.seriesNumber?.trim()?.takeIf { it.isNotBlank() }
         )
     }
 
@@ -58,6 +60,8 @@ class BookMapperImpl @Inject constructor() : BookMapper {
                 R.string.unknown_author
             ),
             description = bookEntity.description,
+            series = bookEntity.series?.trim()?.takeIf { it.isNotBlank() },
+            seriesNumber = bookEntity.seriesNumber?.trim()?.takeIf { it.isNotBlank() },
             scrollIndex = bookEntity.scrollIndex,
             scrollOffset = bookEntity.scrollOffset,
             progress = bookEntity.progress,

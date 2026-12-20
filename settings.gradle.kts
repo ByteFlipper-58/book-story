@@ -12,9 +12,12 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        maven { url = uri("https://jitpack.io") }
+        maven {
+            url = uri("https://jitpack.io")
+            content { excludeGroup("ru.rustore.sdk") }
+        }
         // RuStore SDKs (In-App Update & Review) for the ruStore flavor.
-        maven { url = uri("https://artifactory-external.vkpartner.ru/artifactory/maven") }
+        maven { url = uri("https://nexus-external.rustore.ru/repository/maven-rustore-exposed") }
     }
 }
 

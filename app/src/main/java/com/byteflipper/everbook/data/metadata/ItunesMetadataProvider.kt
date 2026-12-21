@@ -90,7 +90,7 @@ class ItunesMetadataProvider @Inject constructor(
         }
 
         if (!succeededOnce && lastError != null) {
-            throw lastError!!
+            throw lastError
         }
 
         return collected.values.toList()

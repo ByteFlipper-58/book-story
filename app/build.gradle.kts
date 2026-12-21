@@ -163,6 +163,21 @@ aboutLibraries {
     }
 }
 
+// AboutLibraries 15.3 finalizes pomFiles when Gradle asks for task dependencies.
+// External Maven POMs have no producing tasks. Give Gradle that empty dependency
+// set up front and keep the original POM files as content-tracked task inputs.
+afterEvaluate {
+    tasks.withType<com.mikepenz.aboutlibraries.plugin.BaseAboutLibrariesTask>().configureEach {
+        val pomSources = pomFiles.from.toList()
+        if (pomSources.isNotEmpty()) {
+            pomFiles.setFrom(emptyList<File>())
+            inputs.files(files().elements.map { pomSources })
+                .withPropertyName("licensePoms")
+                .withPathSensitivity(PathSensitivity.NONE)
+        }
+    }
+}
+
 tasks.configureEach {
     // everbook / ruStore have no google-services.json, so skip any Google-services / Crashlytics
     // task generated for their variants (relevant when building all flavors at once).

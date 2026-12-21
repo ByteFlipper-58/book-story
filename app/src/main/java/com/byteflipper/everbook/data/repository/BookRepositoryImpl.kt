@@ -310,7 +310,7 @@ class BookRepositoryImpl @Inject constructor(
             if (b.coverImage != null) {
                 try {
                     val fileToDelete = File(
-                        "$coversDir${File.separator}${b.coverImage?.path?.substringAfterLast(File.separator)}"
+                        "$coversDir${File.separator}${b.coverImage.path?.substringAfterLast(File.separator)}"
                     )
 
                     if (fileToDelete.exists()) {
@@ -366,7 +366,7 @@ class BookRepositoryImpl @Inject constructor(
 
         val stream = ByteArrayOutputStream()
         defaultCoverUncompressed.copy(Bitmap.Config.RGB_565, false).compress(
-            Bitmap.CompressFormat.WEBP,
+            coverCompressionFormat,
             20,
             stream
         )

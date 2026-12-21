@@ -3,7 +3,17 @@ package com.byteflipper.everbook.data.repository
 import android.app.Application
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Build
 import java.io.File
+
+internal val coverCompressionFormat: Bitmap.CompressFormat
+    get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        Bitmap.CompressFormat.WEBP_LOSSY
+    } else {
+        // Android 8-10 only expose the original WebP encoder.
+        @Suppress("DEPRECATION")
+        Bitmap.CompressFormat.WEBP
+    }
 
 internal class BookCoverFiles(app: Application) {
     private val directory = File(app.filesDir, "covers")
@@ -23,7 +33,7 @@ internal class BookCoverFiles(app: Application) {
             }
             val quality = if (highQuality) 88 else 20
             file.outputStream().buffered().use {
-                check(prepared.compress(Bitmap.CompressFormat.WEBP, quality, it))
+                check(prepared.compress(coverCompressionFormat, quality, it))
             }
             return Uri.fromFile(file)
         } catch (e: Exception) {

@@ -102,15 +102,10 @@ fun CategoryItem(
 ) {
     val hapticFeedback = LocalHapticFeedback.current
     
-    var showConfirmDelete by remember { mutableStateOf(false) }
+    val canDelete = !isReorderMode && !category.isDefault
+    var showConfirmDelete by remember(category, canDelete) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val dismissState = rememberSwipeToDismissBoxState(
-        confirmValueChange = { value ->
-            if (value == SwipeToDismissBoxValue.EndToStart && !category.isDefault) {
-                showConfirmDelete = true
-            }
-            false
-        },
         positionalThreshold = { totalDistance -> totalDistance * 0.5f }
     )
     
@@ -119,7 +114,14 @@ fun CategoryItem(
         enableDismissFromStartToEnd = false,
         // Default (system) categories are not deletable — keep the swipe gesture off for them,
         // consistent with rename/edit already being hidden for defaults.
-        enableDismissFromEndToStart = !isReorderMode && !category.isDefault,
+        enableDismissFromEndToStart = canDelete,
+        gesturesEnabled = canDelete && !showConfirmDelete,
+        onDismiss = { direction ->
+            if (canDelete && direction == SwipeToDismissBoxValue.EndToStart) {
+                showConfirmDelete = true
+                scope.launch { dismissState.reset() }
+            }
+        },
         backgroundContent = {
             val maxOffset = with(LocalDensity.current) { 120.dp.toPx() }
             val rawOffset = runCatching { dismissState.requireOffset() }.getOrElse { 0f }
@@ -196,14 +198,12 @@ fun CategoryItem(
             title = stringResource(R.string.delete_category),
             icon = R.drawable.ic_delete_rounded_24px,
             description = stringResource(R.string.delete_category_confirm),
-            onDismiss = {
-                scope.launch { dismissState.reset() }
-            },
+            onDismiss = { showConfirmDelete = false },
             actionEnabled = true,
             onAction = {
+                showConfirmDelete = false
                 onDelete()
                 hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                scope.launch { dismissState.reset() }
             },
             withContent = false
         )

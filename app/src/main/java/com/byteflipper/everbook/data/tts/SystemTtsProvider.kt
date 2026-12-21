@@ -112,7 +112,7 @@ class SystemTtsProvider @Inject constructor(
                 slotsByEngineId.remove(engineId, slot)
                 prefetchedEngineIdByUtteranceId.remove(slot.utteranceId, engineId)
                 listener?.onDone(slot.utteranceId)
-                callback?.invoke(null)
+                callback(null)
             }
         }
 
@@ -181,7 +181,7 @@ class SystemTtsProvider @Inject constructor(
             slotsByEngineId.remove(engineId, slot)
             prefetchedEngineIdByUtteranceId.remove(slot.utteranceId, engineId)
             listener?.onError(slot.utteranceId, message)
-            callback?.invoke(error)
+            callback(error)
         }
     }
 

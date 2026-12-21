@@ -117,7 +117,7 @@ private class TextActionModeCallback(
 
     override fun onActionItemClicked(mode: ActionMode?, item: MenuItem?): Boolean {
         val itemId = item?.itemId ?: return false
-        when (item!!.itemId) {
+        when (itemId) {
             MENU_ITEM_COPY -> onCopyRequested?.invoke()
             MENU_ITEM_SHARE -> onShareRequested?.invoke()
             MENU_ITEM_WEB -> onWebSearchRequested?.invoke()

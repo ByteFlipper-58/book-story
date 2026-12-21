@@ -361,7 +361,7 @@ internal sealed class Box(
                 
                 row.forEachIndexed { idx, cell ->
                     val cellX = colX + (colWidths[idx] - cell.width.toInt()) / 2
-                    cell.draw(scope, cellX.toFloat(), rowBaseline, color, paint)
+                    cell.draw(scope, cellX, rowBaseline, color, paint)
                     if (idx < numCols - 1) {
                         colX += colWidths[idx] + gap.toInt()
                     }
@@ -395,21 +395,21 @@ internal sealed class Box(
                     
                     if (isLeft) {
                         path.moveTo(x + width, centerY - halfHeight)
-                        path.quadraticBezierTo(
+                        path.quadraticTo(
                             x, centerY - halfHeight,
                             x, centerY
                         )
-                        path.quadraticBezierTo(
+                        path.quadraticTo(
                             x, centerY + halfHeight,
                             x + width, centerY + halfHeight
                         )
                     } else {
                         path.moveTo(x, centerY - halfHeight)
-                        path.quadraticBezierTo(
+                        path.quadraticTo(
                             x + width, centerY - halfHeight,
                             x + width, centerY
                         )
-                        path.quadraticBezierTo(
+                        path.quadraticTo(
                             x + width, centerY + halfHeight,
                             x, centerY + halfHeight
                         )

@@ -242,7 +242,7 @@ class BookTranslationExecutor @Inject constructor(
                         return@withContext duringWait
                     }
 
-                    val waitMs = result.rateLimitException?.retryAfterMs
+                    val waitMs = result.rateLimitException.retryAfterMs
                         ?: rateLimitBackoffMs(rateLimitAttempt)
                     if (consecutiveRateLimitWaitMs + waitMs > RATE_LIMIT_RUN_BUDGET_MS) {
                         current = current.copy(
@@ -262,7 +262,7 @@ class BookTranslationExecutor @Inject constructor(
                                     "waitedMs=$consecutiveRateLimitWaitMs"
                         )
                         throw BookTranslationRescheduleException(
-                            result.rateLimitException?.message ?: "Translation provider rate limit reached."
+                            result.rateLimitException.message ?: "Translation provider rate limit reached."
                         )
                     }
 

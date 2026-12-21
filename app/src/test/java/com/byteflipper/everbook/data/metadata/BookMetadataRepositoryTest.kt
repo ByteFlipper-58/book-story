@@ -463,7 +463,7 @@ class BookMetadataRepositoryTest {
             try {
                 BookCoverFiles(app).replaceForMetadata(bitmap) { image ->
                     staged = File(requireNotNull(Uri.parse(requireNotNull(image)).path))
-                    assertTrue(staged!!.exists())
+                    assertTrue(staged.exists())
                     db.dao.replaceMetadata(1, "Rejected", null, null, null, null, image)
                 }
                 org.junit.Assert.fail("Expected SQLite to reject the update")

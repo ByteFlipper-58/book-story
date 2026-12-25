@@ -42,6 +42,10 @@ import com.byteflipper.everbook.domain.util.HorizontalAlignment
 import com.byteflipper.everbook.ui.reader.ReaderEvent
 import com.byteflipper.everbook.ui.reader.ReaderBookTranslationState
 import com.byteflipper.everbook.ui.settings.SettingsEvent
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 
@@ -80,7 +84,6 @@ fun ReaderContent(
     showHighlightPaletteEditor: Boolean,
     focusedBookmarkId: Int?,
     pendingBookmarkNavigation: com.byteflipper.everbook.domain.reader.Bookmark?,
-    pendingBookmarkDisplayIndex: Int?,
     listState: LazyListState,
     currentChapter: Chapter?,
     nestedScrollConnection: NestedScrollConnection,
@@ -204,15 +207,21 @@ fun ReaderContent(
     val annotationTopOffsets = remember { mutableStateMapOf<Int, Float>() }
     val paragraphSpacingPx = with(LocalDensity.current) { paragraphHeight.toPx() }
 
-    LaunchedEffect(pendingBookmarkNavigation?.id, pendingBookmarkDisplayIndex) {
+    val bookmarkRow = pendingBookmarkNavigation?.let {
+        if (displayContent.textCount == 0 ||
+            (isParsing && it.paragraphIndex >= displayContent.textCount)
+        ) null else displayContent.textIndexToDisplayIndex(it.paragraphIndex)
+    }
+    LaunchedEffect(pendingBookmarkNavigation, bookmarkRow, listState) {
         val bookmark = pendingBookmarkNavigation ?: return@LaunchedEffect
-        val displayIndex = pendingBookmarkDisplayIndex ?: return@LaunchedEffect
+        val displayIndex = bookmarkRow ?: return@LaunchedEffect
+        snapshotFlow { listState.layoutInfo.totalItemsCount }.first { it > displayIndex }
         val currentIndex = listState.firstVisibleItemIndex
         val distance = abs(displayIndex - currentIndex)
         if (distance > 12) {
             val direction = if (displayIndex > currentIndex) 1 else -1
             val approachIndex = (displayIndex - direction * 8).coerceAtLeast(0)
-            listState.animateScrollToItem(approachIndex)
+            listState.scrollToItem(approachIndex)
         }
         dismissDrawer(ReaderEvent.OnDismissDrawer)
         delay(220)
@@ -220,24 +229,21 @@ fun ReaderContent(
 
         // Wait for the target paragraph's text layout so a long paragraph can be positioned by
         // the annotation range, not merely by the paragraph's first line.
-        delay(32)
-        var item = listState.layoutInfo.visibleItemsInfo
-            .firstOrNull { it.index == displayIndex }
-        if (item == null) {
-            repeat(3) {
-                delay(16)
-                item = listState.layoutInfo.visibleItemsInfo
-                    .firstOrNull { it.index == displayIndex }
-            }
+        val item = withTimeoutOrNull(250L) {
+            snapshotFlow {
+                listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == displayIndex }
+            }.filterNotNull().first()
         }
         item?.let { targetItem ->
             val viewportCenter = (
                 listState.layoutInfo.viewportStartOffset +
                         listState.layoutInfo.viewportEndOffset
                 ) / 2f
-            val annotationTop = annotationTopOffsets[bookmark.id]
+            val annotationTop = withTimeoutOrNull(150L) {
+                snapshotFlow { annotationTopOffsets[bookmark.id] }.filterNotNull().first()
+            }
             val targetOffset = annotationTop?.let { top ->
-                targetItem.offset + if (displayIndex == 0) 0f else paragraphSpacingPx + top
+                targetItem.offset + top + if (displayIndex == 0) 0f else paragraphSpacingPx
             } ?: (targetItem.offset + targetItem.size / 2f)
             listState.animateScrollBy(
                 value = targetOffset - viewportCenter,

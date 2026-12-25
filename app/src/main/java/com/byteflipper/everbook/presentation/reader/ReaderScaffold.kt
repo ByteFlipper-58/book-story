@@ -112,6 +112,9 @@ import com.byteflipper.everbook.ui.reader.ReaderEvent
 import com.byteflipper.everbook.ui.reader.ReaderTranslationState
 import com.byteflipper.everbook.ui.settings.SettingsEvent
 import com.byteflipper.everbook.ui.theme.readerBarsColor
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.rememberUpdatedState
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.delay
 import kotlin.math.abs
 
@@ -370,74 +373,73 @@ fun ReaderScaffold(
         }
     ) {
         val activeTextIndex = pendingTtsScrollIndex ?: ttsHighlightIndex
-        val activeParagraphLength = activeTextIndex?.let {
-            (text.getOrNull(it) as? ReaderText.Text)?.line?.text?.length
-        } ?: 0
-        val charFocusStep = if (activeParagraphLength > 140 && ttsCharStart != null) {
-            (ttsCharStart / 140).coerceAtLeast(0)
-        } else {
-            0
+        val lineCenter = remember(book.id, ttsHighlightIndex, density, ttsCharStart == null) {
+            mutableStateOf<Float?>(null)
         }
+        val reportLine = remember(lineCenter) { { center: Float -> lineCenter.value = center } }
+        val currentChar by rememberUpdatedState(ttsCharStart ?: 0)
 
-        LaunchedEffect(pendingTtsScrollIndex, ttsHighlightIndex, charFocusStep, ttsAutoScroll) {
+        val activeRow = activeTextIndex?.takeIf { it in text.indices }
+            ?.let { displayContent.textIndexToDisplayIndex(it) }
+        LaunchedEffect(pendingTtsScrollIndex, activeTextIndex, activeRow, lineCenter, paragraphHeight,
+            ttsAutoScroll, ttsSessionActive, listState
+        ) {
             val explicitTarget = pendingTtsScrollIndex
             val targetTextIndex = explicitTarget ?: ttsHighlightIndex ?: return@LaunchedEffect
-            if (!ttsAutoScroll || !ttsSessionActive || listState.isScrollInProgress) {
+            if (!ttsAutoScroll) {
                 if (explicitTarget != null) {
                     onTtsScrollHandled()
                 }
                 return@LaunchedEffect
             }
 
-            val displayIndex = displayContent.textIndexToDisplayIndex(targetTextIndex).coerceAtLeast(0)
+            if (!ttsSessionActive) return@LaunchedEffect
+            val displayIndex = activeRow ?: return@LaunchedEffect
+            if (explicitTarget == null && listState.isScrollInProgress) return@LaunchedEffect
+            snapshotFlow {
+                !listState.isScrollInProgress && listState.layoutInfo.totalItemsCount > displayIndex
+            }.first { it }
             val layoutInfo = listState.layoutInfo
             val viewportStart = layoutInfo.viewportStartOffset
             val viewportEnd = layoutInfo.viewportEndOffset
             val viewportHeight = (viewportEnd - viewportStart).coerceAtLeast(1)
 
-            var targetItem = layoutInfo.visibleItemsInfo.firstOrNull { it.index == displayIndex }
-            if (targetItem == null) {
-                val targetOffsetFromTop = -(viewportHeight * 0.36f).toInt()
+            if (layoutInfo.visibleItemsInfo.none { it.index == displayIndex }) {
                 listState.animateScrollToItem(
                     index = displayIndex,
-                    scrollOffset = targetOffsetFromTop
+                    scrollOffset = -(viewportHeight * 0.36f).toInt()
                 )
-                delay(32)
-                targetItem = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == displayIndex }
             }
 
-            targetItem?.let { item ->
-                val currentLayout = listState.layoutInfo
-                val vStart = currentLayout.viewportStartOffset.toFloat()
-                val vEnd = currentLayout.viewportEndOffset.toFloat()
-                val vHeight = (vEnd - vStart).coerceAtLeast(1f)
-                // Keep spoken text focused slightly above the vertical center (~38% from top).
-                val desiredScreenY = vStart + vHeight * 0.38f
-
-                val paragraphLength = (text.getOrNull(targetTextIndex) as? ReaderText.Text)?.line?.text?.length ?: 0
-                val charFraction = if (paragraphLength > 100 && ttsCharStart != null) {
-                    (ttsCharStart.toFloat() / paragraphLength.toFloat()).coerceIn(0f, 0.85f)
-                } else {
-                    0f
+            val spacing = if (displayIndex == 0) 0f else with(density) { paragraphHeight.toPx() }
+            val paragraph = text.getOrNull(targetTextIndex) as? ReaderText.Text
+            // Collect sequentially so new word timings cannot cancel a running scroll.
+            var handled = false
+            snapshotFlow {
+                val center = lineCenter.value.takeIf { targetTextIndex == ttsHighlightIndex }
+                center to if (center == null) currentChar / 140 else 0
+            }.collect { (center, _) ->
+                if (listState.isScrollInProgress) return@collect
+                val layout = listState.layoutInfo
+                val item = layout.visibleItemsInfo.firstOrNull { it.index == displayIndex }
+                if (item != null) {
+                    val height = (layout.viewportEndOffset - layout.viewportStartOffset).coerceAtLeast(1).toFloat()
+                    val fraction = if (targetTextIndex == ttsHighlightIndex && paragraph != null) {
+                        currentChar.toFloat() / paragraph.line.length.coerceAtLeast(1)
+                    } else 0f
+                    val focus = spokenFocusOffset(item.size, height, center?.plus(spacing), fraction)
+                    val delta = item.offset + focus - (layout.viewportStartOffset + height * 0.38f)
+                    if (abs(delta) > height * 0.07f) {
+                        listState.animateScrollBy(
+                            value = delta,
+                            animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing)
+                        )
+                    }
                 }
-
-                val itemFocusY = if (item.size > vHeight * 0.42f) {
-                    item.offset + (item.size * charFraction) + (vHeight * 0.10f)
-                } else {
-                    item.offset + (item.size * 0.38f)
+                if (explicitTarget != null && !handled) {
+                    handled = true
+                    onTtsScrollHandled()
                 }
-
-                val scrollDelta = itemFocusY - desiredScreenY
-                if (abs(scrollDelta) > vHeight * 0.07f) {
-                    listState.animateScrollBy(
-                        value = scrollDelta,
-                        animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing)
-                    )
-                }
-            }
-
-            if (explicitTarget != null) {
-                onTtsScrollHandled()
             }
         }
 
@@ -455,6 +457,7 @@ fun ReaderScaffold(
                 }
             }
             CompositionLocalProvider(
+                LocalTtsLineCenter provides reportLine,
                 LocalTtsHighlightReaderIndex provides ttsHighlightIndex,
                 LocalTtsHighlightCharRange provides ttsHighlightCharRange,
                 LocalTtsOnSeekToReaderIndex provides (onTtsSeekToReaderIndex.takeIf { ttsSessionActive })

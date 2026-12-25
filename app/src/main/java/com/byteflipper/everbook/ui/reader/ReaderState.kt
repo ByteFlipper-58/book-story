@@ -61,7 +61,6 @@ data class ReaderState(
     val focusedBookmarkId: Int? = null,
     // Navigation is animated by ReaderContent, whose coroutine owns a Compose frame clock.
     val pendingBookmarkNavigation: Bookmark? = null,
-    val pendingBookmarkDisplayIndex: Int? = null,
 
     val translation: ReaderTranslationState = ReaderTranslationState(),
     val bookTranslation: ReaderBookTranslationState = ReaderBookTranslationState(),

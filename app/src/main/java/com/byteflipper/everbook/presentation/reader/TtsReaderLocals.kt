@@ -17,3 +17,5 @@ val LocalTtsHighlightCharRange = compositionLocalOf<IntRange?> { null }
 
 /** Double-tap seek callback while a TTS session is active, or null. */
 val LocalTtsOnSeekToReaderIndex = compositionLocalOf<((Int) -> Unit)?> { null }
+
+internal val LocalTtsLineCenter = compositionLocalOf<((Float) -> Unit)?> { null }

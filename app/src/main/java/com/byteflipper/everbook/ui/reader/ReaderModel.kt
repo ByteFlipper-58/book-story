@@ -40,6 +40,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.filterNotNull
+import com.byteflipper.everbook.presentation.reader.ReaderDisplayContent
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -299,8 +301,11 @@ class ReaderModel @Inject constructor(
     private var bookTranslationsObserveJob: Job? = null
     private var activeBookTranslationTextJob: Job? = null
     private var bookmarksObserveJob: Job? = null
-    private var displayIndexToTextIndex: (Int) -> Int = { it }
-    private var textIndexToDisplayIndex: (Int) -> Int = { it }
+    private val displayContent = MutableStateFlow<ReaderDisplayContent?>(null)
+    private fun displayIndexToTextIndex(index: Int) =
+        displayContent.value?.displayIndexToTextIndex(index) ?: index
+    private fun textIndexToDisplayIndex(index: Int) =
+        displayContent.value?.textIndexToDisplayIndex(index) ?: index
     private val translationCache = mutableMapOf<String, TranslationResult>()
 
     // Reading session tracking (statistics). Spans from first text load to OnLeave.
@@ -340,53 +345,27 @@ class ReaderModel @Inject constructor(
                             sessionTextIndexStart = initialScrollIndex
                         }
 
-                        fun resolveInitialTargetIndex(
-                            textSize: Int,
-                            isParsing: Boolean
-                        ): Int? {
-                            if (textSize < 1) return null
-                            val lastIndex = textSize - 1
-
-                            // Progress survives parser re-chunking better than saved item indexes.
-                            if (initialProgress > 0f) {
-                                if (isParsing) return null
-                                return (initialProgress * lastIndex)
-                                    .roundToInt()
-                                    .coerceIn(0, lastIndex)
-                            }
-
-                            if (initialScrollIndex <= 0) return 0
-                            if (initialScrollIndex <= lastIndex) return initialScrollIndex
-                            if (isParsing) return null
-                            return lastIndex
-                        }
-
                         val restoreInitialScrollJob = launch(Dispatchers.Main) {
-                            snapshotFlow {
-                                val state = _state.value
-                                Triple(
-                                    state.text.size,
-                                    state.listState.layoutInfo.totalItemsCount,
-                                    state.isParsing
-                                )
-                            }.first { (textSize, itemsCount, isParsing) ->
-                                if (textSize < 1 || itemsCount < 1) return@first false
-                                val targetIndex = resolveInitialTargetIndex(
-                                    textSize = textSize,
-                                    isParsing = isParsing
-                                ) ?: return@first false
-                                itemsCount > targetIndex
-                            }
-
-                            val targetIndex = resolveInitialTargetIndex(
-                                textSize = _state.value.text.size,
-                                isParsing = _state.value.isParsing
-                            ) ?: 0
-                            _state.value.listState.requestScrollToItem(
-                                targetIndex,
-                                if (targetIndex == initialScrollIndex) initialScrollOffset else 0
+                            val list = _state.value.listState
+                            // Parsing can finish without a new layout. Observe both sources.
+                            val (target, displayIndex) = combine(
+                                _state,
+                                displayContent,
+                                snapshotFlow { list.layoutInfo.totalItemsCount }
+                            ) { state, content, count ->
+                                val target = readerRestoreIndex(
+                                    state.text.size, state.isParsing, initialProgress, initialScrollIndex
+                                ) ?: return@combine null
+                                if (content == null || content.textCount != state.text.size ||
+                                    count < content.rows.size
+                                ) return@combine null
+                                target to content.textIndexToDisplayIndex(target)
+                            }.filterNotNull().first()
+                            list.scrollToItem(
+                                displayIndex,
+                                if (target == initialScrollIndex) initialScrollOffset else 0
                             )
-                            updateChapter(index = targetIndex)
+                            updateChapter(index = target)
                         }
 
                         suspend fun publishText(force: Boolean) {
@@ -688,7 +667,9 @@ class ReaderModel @Inject constructor(
                         delay(300.milliseconds)
                         yield()
 
-                        val scrollTo = (_state.value.text.lastIndex * event.progress).roundToInt()
+                        val lastIndex = _state.value.text.lastIndex
+                        if (lastIndex < 0 || !event.progress.isFinite()) return@launch
+                        val scrollTo = (lastIndex * event.progress.coerceIn(0f, 1f)).roundToInt()
                         _state.value.listState.requestScrollToItem(textIndexToDisplayIndex(scrollTo))
                         updateChapter(scrollTo)
                     }
@@ -737,7 +718,7 @@ class ReaderModel @Inject constructor(
                             _state.update {
                                 it.copy(
                                     book = it.book.copy(
-                                        progress = calculateProgress(textIndex),
+                                        progress = calculateProgress(textIndex, checkViewport = true),
                                         scrollIndex = textIndex,
                                         scrollOffset = firstVisibleItemScrollOffset
                                     )
@@ -1341,34 +1322,27 @@ class ReaderModel @Inject constructor(
                 }
 
                 is ReaderEvent.OnScrollToBookmark -> {
-                    val bookmark = event.bookmark
-                    val state = _state.value
-                    if (state.text.isEmpty()) return@launch
-                    val target = bookmark.paragraphIndex.coerceIn(0, state.text.lastIndex)
-                    _state.update {
-                        it.copy(
-                            pendingBookmarkNavigation = bookmark,
-                            pendingBookmarkDisplayIndex = textIndexToDisplayIndex(target)
-                        )
-                    }
+                    scrollJob?.cancel()
+                    _state.update { it.copy(pendingBookmarkNavigation = event.bookmark) }
                 }
 
                 is ReaderEvent.OnBookmarkScrollFinished -> {
                     val bookmark = event.bookmark
                     val state = _state.value
-                    val target = bookmark.paragraphIndex.coerceIn(0, state.text.lastIndex)
-                    updateChapter(index = target)
+                    if (state.pendingBookmarkNavigation != bookmark || state.text.isEmpty()) return@launch
+                    val list = state.listState
+                    val index = displayIndexToTextIndex(list.firstVisibleItemIndex)
+                    updateChapter(index = index)
                     onEvent(
                         ReaderEvent.OnChangeProgress(
-                            progress = calculateProgress(target),
-                            firstVisibleItemIndex = target,
-                            firstVisibleItemOffset = 0
+                            progress = calculateProgress(index, checkViewport = true),
+                            firstVisibleItemIndex = index,
+                            firstVisibleItemOffset = list.firstVisibleItemScrollOffset
                         )
                     )
                     _state.update {
                         it.copy(
                             pendingBookmarkNavigation = null,
-                            pendingBookmarkDisplayIndex = null,
                             focusedBookmarkId = bookmark.id
                         )
                     }
@@ -1948,22 +1922,24 @@ class ReaderModel @Inject constructor(
     }
 
     @OptIn(FlowPreview::class)
-    fun updateProgress(
-        listState: LazyListState,
-        displayIndexToTextIndex: (Int) -> Int = { it },
-        textIndexToDisplayIndex: (Int) -> Int = { it }
-    ) {
-        this.displayIndexToTextIndex = displayIndexToTextIndex
-        this.textIndexToDisplayIndex = textIndexToDisplayIndex
+    fun updateProgress(listState: LazyListState, content: ReaderDisplayContent) {
+        displayContent.value = content
         progressJob?.cancel()
         progressJob = viewModelScope.launch(Dispatchers.Main) {
             snapshotFlow {
-                listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
-            }.distinctUntilChanged().debounce(300.milliseconds).collectLatest { (displayIndex, offset) ->
+                Triple(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset, listState.canScrollForward)
+            }.distinctUntilChanged().debounce(300.milliseconds).collectLatest { (displayIndex, offset, _) ->
                 sessionLastActiveTime = System.currentTimeMillis()
                 val index = displayIndexToTextIndex(displayIndex)
-                val progress = calculateProgress(index)
-                if (progress == _state.value.book.progress) return@collectLatest
+                val progress = calculateProgress(index, checkViewport = true)
+                val state = _state.value
+                if (state.isLoading || state.isParsing || state.errorMessage != null ||
+                    index !in state.text.indices || listState.layoutInfo.totalItemsCount == 0
+                ) return@collectLatest
+                val book = state.book
+                if (progress == book.progress && index == book.scrollIndex &&
+                    offset == book.scrollOffset
+                ) return@collectLatest
                 val (currentChapter, currentChapterProgress) = calculateCurrentChapter(index)
 
                 Log.i(
@@ -2052,35 +2028,16 @@ class ReaderModel @Inject constructor(
         return chapterPosition.takeIf { it in chapterIndexes.indices } ?: -1
     }
 
-    private fun calculateProgress(firstVisibleItemIndex: Int? = null): Float {
-        return _state.value.run {
-            if (
-                isLoading ||
-                isParsing ||
-                listState.layoutInfo.totalItemsCount == 0 ||
-                text.isEmpty() ||
-                errorMessage != null
-            ) {
-                return book.progress
-            }
+    private fun calculateProgress(index: Int, checkViewport: Boolean = false): Float {
+        val state = _state.value
+        val list = state.listState
+        if (state.isLoading || state.isParsing || state.text.isEmpty() ||
+            state.errorMessage != null || list.layoutInfo.totalItemsCount == 0
+        ) return state.book.progress
 
-            val index = firstVisibleItemIndex
-                ?: displayIndexToTextIndex(listState.firstVisibleItemIndex)
-
-            if (index == 0) {
-                return 0f
-            }
-
-            val lastVisibleItemIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
-                ?: return book.progress
-            if (displayIndexToTextIndex(lastVisibleItemIndex) >= text.lastIndex) {
-                return 1f
-            }
-
-            return@run index
-                .div(text.lastIndex.toFloat())
-                .coerceAndPreventNaN()
-        }
+        // A pending jump still has the previous chapter's layout.
+        val reachedEnd = checkViewport && !list.canScrollForward && list.canScrollBackward
+        return readerProgress(index, state.text.lastIndex, reachedEnd)
     }
 
     private suspend fun systemBarsVisibility(
@@ -2109,8 +2066,7 @@ class ReaderModel @Inject constructor(
             activeBookTranslationTextJob?.cancel()
             bookmarksObserveJob?.cancel()
             translationCache.clear()
-            displayIndexToTextIndex = { it }
-            textIndexToDisplayIndex = { it }
+            displayContent.value = null
             ttsController.clearSessionIfIdle(_state.value.book.id)
             eventJob = newEventJob()
 

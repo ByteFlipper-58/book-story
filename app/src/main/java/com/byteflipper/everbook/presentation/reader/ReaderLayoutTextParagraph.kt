@@ -27,6 +27,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -224,14 +225,27 @@ fun LazyItemScope.ReaderLayoutTextParagraph(
         return
     }
 
-    val matches = INLINE_REGEX.findAll(rawText).toList()
+    val mathEnabled = com.byteflipper.everbook.math.MathConfig.enabled
+    val matches = remember(rawText, mathEnabled) {
+        if (mathEnabled && '$' in rawText) INLINE_REGEX.findAll(rawText).toList() else emptyList()
+    }
 
     // Если формул нет или рендер выключен – используем прежний вывод
-    if (matches.isEmpty() || !com.byteflipper.everbook.math.MathConfig.enabled) {
+    if (matches.isEmpty()) {
         val focused = highlights.any { it.id == focusedBookmarkId }
         val focusIntensity = remember { Animatable(0f) }
         var textPositionInRoot by remember { mutableStateOf(Offset.Zero) }
         var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+        if (ttsCharRange != null) {
+            val report = LocalTtsLineCenter.current
+            val layout = textLayoutResult
+            val offset = layout?.let { annotationOffset(ttsCharRange.first, it.layoutInput.text.length) }
+            if (layout != null && offset != null && report != null) {
+                val line = layout.getLineForOffset(offset)
+                val center = (layout.getLineTop(line) + layout.getLineBottom(line)) / 2f
+                SideEffect { report(center) }
+            }
+        }
         LaunchedEffect(focused) {
             if (focused) {
                 focusIntensity.snapTo(0f)
@@ -354,7 +368,8 @@ fun LazyItemScope.ReaderLayoutTextParagraph(
                     { layoutResult ->
                         textLayoutResult = layoutResult
                         highlights.forEach { annotation ->
-                            val offset = annotation.charStart.coerceIn(0, rawText.length)
+                            val offset = annotationOffset(annotation.charStart, layoutResult.layoutInput.text.length)
+                                ?: return@forEach
                             onAnnotationTextLayout(
                                 annotation.id,
                                 layoutResult.getBoundingBox(offset).top

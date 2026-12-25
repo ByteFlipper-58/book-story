@@ -16,6 +16,8 @@ data class ReaderDisplayContent(
     private val displayToTextIndex: IntArray,
     private val textToDisplayIndex: IntArray
 ) {
+    val textCount: Int get() = textToDisplayIndex.size
+
     fun displayIndexToTextIndex(index: Int): Int {
         if (displayToTextIndex.isEmpty()) return 0
         return displayToTextIndex[index.coerceIn(displayToTextIndex.indices)]
@@ -69,27 +71,28 @@ fun buildReaderDisplayContent(
         .sortedBy { it.id }
         .groupBy { it.progressUnit }
 
-    val rows = buildList {
-        text.forEachIndexed { index, entry ->
-            add(ReaderDisplayRow.Text(readerIndex = index, entry = entry))
-            placementsByTextIndex[index].orEmpty().forEach { placement ->
-                add(ReaderDisplayRow.InlineContent(placement = placement))
-            }
-        }
+    if (placementsByTextIndex.isEmpty()) {
+        val identity = IntArray(text.size) { it }
+        return ReaderDisplayContent(
+            rows = text.mapIndexed { index, entry -> ReaderDisplayRow.Text(index, entry) },
+            displayToTextIndex = identity,
+            textToDisplayIndex = identity
+        )
     }
-    val displayToTextIndex = IntArray(rows.size)
+
+    val rowCount = text.size + placementsByTextIndex.values.sumOf { it.size }
+    val displayToTextIndex = IntArray(rowCount)
     val textToDisplayIndex = IntArray(text.size)
-
-    rows.forEachIndexed { displayIndex, row ->
-        val textIndex = when (row) {
-            is ReaderDisplayRow.Text -> {
-                textToDisplayIndex[row.readerIndex] = displayIndex
-                row.readerIndex
+    val rows = buildList<ReaderDisplayRow>(rowCount) {
+        text.forEachIndexed { index, entry ->
+            textToDisplayIndex[index] = size
+            displayToTextIndex[size] = index
+            add(ReaderDisplayRow.Text(index, entry))
+            placementsByTextIndex[index]?.forEach { placement ->
+                displayToTextIndex[size] = index
+                add(ReaderDisplayRow.InlineContent(placement))
             }
-
-            is ReaderDisplayRow.InlineContent -> row.placement.progressUnit
         }
-        displayToTextIndex[displayIndex] = textIndex
     }
 
     return ReaderDisplayContent(

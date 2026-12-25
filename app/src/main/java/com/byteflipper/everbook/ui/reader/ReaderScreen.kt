@@ -154,12 +154,7 @@ data class ReaderScreen(val bookId: Int, val audioChapter: String? = null, val a
 
         val activity = LocalActivity.current
         val density = LocalDensity.current
-        val listState = rememberSaveable(
-            state.value.listState,
-            saver = LazyListState.Saver
-        ) {
-            state.value.listState
-        }
+        val listState = state.value.listState
         val pdfListState = rememberSaveable(
             pdfState.value.listState,
             saver = LazyListState.Saver
@@ -546,11 +541,7 @@ data class ReaderScreen(val bookId: Int, val audioChapter: String? = null, val a
             }
         }
         LaunchedEffect(listState, readerDisplayContent) {
-            screenModel.updateProgress(
-                listState = listState,
-                displayIndexToTextIndex = readerDisplayContent::displayIndexToTextIndex,
-                textIndexToDisplayIndex = readerDisplayContent::textIndexToDisplayIndex
-            )
+            screenModel.updateProgress(listState, readerDisplayContent)
         }
         LaunchedEffect(pdfListState) {
             pdfScreenModel.updateProgress(pdfListState)
@@ -762,7 +753,6 @@ data class ReaderScreen(val bookId: Int, val audioChapter: String? = null, val a
                 showHighlightPaletteEditor = state.value.showHighlightPaletteEditor,
                 focusedBookmarkId = state.value.focusedBookmarkId,
                 pendingBookmarkNavigation = state.value.pendingBookmarkNavigation,
-                pendingBookmarkDisplayIndex = state.value.pendingBookmarkDisplayIndex,
                 listState = listState,
                 currentChapter = state.value.currentChapter,
                 nestedScrollConnection = nestedScrollConnection.value,

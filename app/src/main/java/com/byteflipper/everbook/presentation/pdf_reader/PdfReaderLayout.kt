@@ -8,7 +8,7 @@
 package com.byteflipper.everbook.presentation.pdf_reader
 
 import android.graphics.Bitmap
-import android.view.View
+import com.byteflipper.everbook.domain.distribution.ReaderInlineViewFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -84,7 +84,7 @@ fun PdfReaderLayout(
     pinchZoom: Boolean,
     fullscreenMode: Boolean,
     inlineContentPlacements: List<ReaderInlineContentPlacement>,
-    createInlineContentView: (Long) -> View?,
+    createInlineContentView: ReaderInlineViewFactory,
     renderPage: suspend (pageIndex: Int, targetWidth: Int) -> Bitmap?,
     changeZoom: (PdfReaderEvent.OnChangeZoom) -> Unit,
     menuVisibility: (PdfReaderEvent.OnMenuVisibility) -> Unit
@@ -198,13 +198,15 @@ fun PdfReaderLayout(
                                 .fillMaxWidth()
                                 .widthIn(max = 760.dp)
                                 .align(Alignment.CenterHorizontally)
-                                .padding(vertical = 12.dp)
 
                             PdfPageDisplayMode.PAGED -> Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 12.dp)
+                                .padding(horizontal = 16.dp)
                         },
-                        createView = { createInlineContentView(placement.id) }
+                        placementId = placement.id,
+                        topSpacing = 12.dp,
+                        bottomSpacing = 12.dp,
+                        createView = createInlineContentView
                     )
                 }
             }

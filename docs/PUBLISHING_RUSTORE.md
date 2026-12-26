@@ -20,14 +20,13 @@ How to configure, build, and release the **`ruStore`** flavor to [RuStore](https
 
 | Concern | Implementation |
 | --- | --- |
-| Ads | Yandex Mobile Ads |
+| Ads | AdMob mediation with Yandex and Unity Ads adapters |
 | In-app update / review | RuStore App Update + Review SDK |
 | Remote config | RuStore Remote Config SDK |
-| Consent | Custom `RuStorePrivacyConsentManager` (no Google UMP) |
+| Consent | Google UMP |
 | Translation | On-device ML Kit |
 
-**No Google services** — no `google-services.json`; the Firebase/Crashlytics plugins are skipped
-for `ruStore` tasks, and ML Kit runs on-device without Google Play Services.
+RuStore uses its own Remote Config. The advertising stack includes Google Mobile Ads and UMP.
 
 Code: `app/src/ruStore` (+ shared ad code in `app/src/sharedAds`). `app/src/ruStoreDebug` is a
 debug-only overlay. `applicationId` is `com.byteflipper.everbook`. Key entry point:
@@ -54,25 +53,17 @@ create("ruStore") {
 
 Consumed by `RuStoreDistributionStartup.kt` to init the update / review / remote-config SDKs.
 
-### 2.2 Yandex Mobile Ads — App ID + ad units
+### 2.2 AdMob mediation
 
-In the [Yandex Ads cabinet](https://partner.yandex.ru/) create the app + ad units, then:
+Both stores use the managers in [sharedAds](../app/src/sharedAds). Check the AdMob app ID
+in [build.gradle.kts](../app/build.gradle.kts) and the four release placements in
+[admob.xml](../app/src/ruStore/res/values/admob.xml). They cover app open, reader entry,
+native text and native PDF. Debug builds use [Google test units](../app/src/ruStoreDebug/res/values/admob.xml).
 
-- **App ID** → [`app/src/ruStore/AndroidManifest.xml`](../app/src/ruStore/AndroidManifest.xml):
-  ```xml
-  <meta-data
-      android:name="com.yandex.mobile.ads.APPLICATION_ID"
-      android:value="<your-yandex-app-id>" />
-  ```
-- **Ad unit ids** (form `R-M-<appId>-<n>`) → [`app/src/ruStore/res/values/yandex_ads.xml`](../app/src/ruStore/res/values/yandex_ads.xml):
-
-  | Placement | Resource | [Demo unit](https://yandex.ru/dev/mobile-ads/doc/dg/concepts/demo-ad-units.html) (dev) |
-  | --- | --- | --- |
-  | Interstitial | `yandex_interstitial_unit_id` | `demo-interstitial-yandex` |
-  | Native (text) | `yandex_native_reader_text_unit_id` | `demo-native-content-yandex` |
-  | Native (PDF) | `yandex_native_reader_pdf_unit_id` | `demo-native-content-yandex` |
-
-  Use demo ids in dev; swap to your real ids only for release. Text and PDF reuse the same unit.
+Verify the mediation groups, adapter mappings and privacy messages in AdMob for each
+supported format. Test units alone cannot confirm production fill. For users in Russia,
+check eligible third-party waterfall sources separately under
+[Google's regional monetization policy](https://support.google.com/publisherpolicies/answer/15766875?hl=en).
 
 ### 2.3 RuStore Remote Config — ad behavior
 
@@ -82,8 +73,7 @@ type, then publish. Keys/defaults are defined in
 and **identical to the Play (Firebase) build** — keep both consoles in sync.
 
 Missing keys or an unreachable config fall back to the default; out-of-range values are clamped.
-Kill switch: `ads_enabled = false`. Unlike Play, there is no UMP/consent gate — defaults apply
-immediately.
+Set `ads_enabled = false` to disable ads. Both stores check UMP before requesting ads.
 
 | Key | Type | Default | Range | Description |
 | --- | --- | --- | --- | --- |
@@ -126,12 +116,7 @@ versionCode = 15        // must strictly increase for each RuStore upload
 versionName = "1.6.0"
 ```
 
-RuStore/Yandex SDK versions are pinned in the same file:
-
-```kotlin
-platform("ru.rustore.sdk:bom:2026.06.01")   // → SDK 10.5.0
-"com.yandex.android:mobileads:8.1.0"
-```
+The same file pins the RuStore SDK and shared ad SDK and adapter versions.
 
 ---
 
@@ -150,7 +135,7 @@ Output: `app/build/outputs/apk/ruStore/release/app-ruStore-release.apk`
 > Windows: [`release.bat`](../release.bat) builds release APKs for all flavors (`-aab` for bundles,
 > `-clean` to clean first).
 
-Release builds run R8 with `proguard-rules.pro`. If the RuStore/Yandex SDKs misbehave after
+Release builds run R8 with `proguard-rules.pro`. If the RuStore or ad SDKs misbehave after
 minification, check their keep-rules in `proguard-rules.pro`.
 
 ---
@@ -160,14 +145,14 @@ minification, check their keep-rules in `proguard-rules.pro`.
 1. [RuStore Console](https://console.rustore.ru/) → the app matching `RU_STORE_APP_ID` → **new version**.
 2. Upload the signed `.apk` (or `.aab`); confirm `versionCode` is higher than the published one.
 3. **Release notes** — reuse `fastlane/metadata/android/<locale>/changelogs/<versionCode>.txt` (prioritize Russian).
-4. Complete age rating, category, and the ads / data-collection questionnaire (Yandex ads).
+4. Complete age rating, category, and the ads / data-collection questionnaire (AdMob, UMP, Yandex and Unity Ads).
 5. Submit for moderation.
 
 **In-app update / review:** these only trigger for builds **installed from RuStore** with a matching
 published `versionCode` — test against a real RuStore release, not a sideloaded APK.
 
 **Privacy policy** for this flavor: `app/src/ruStore/assets/privacy_policy.html` — must describe
-Yandex ads + RuStore SDKs (not Firebase/AdMob). Keep the URL in the RuStore listing in sync.
+AdMob, UMP, Yandex, Unity Ads and RuStore SDKs. Keep the URL in the RuStore listing in sync.
 
 ---
 
@@ -175,12 +160,12 @@ Yandex ads + RuStore SDKs (not Firebase/AdMob). Keep the URL in the RuStore list
 
 - [ ] `versionCode` increased, `versionName` updated
 - [ ] `RU_STORE_APP_ID` matches the app in RuStore Console
-- [ ] Real Yandex App ID + ad unit ids in `yandex_ads.xml` (not demo)
+- [ ] Verify the release AdMob app ID, all four placement IDs and mediation groups
 - [ ] Remote Config parameters published (§2.3)
 - [ ] `keystore.properties` resolves a valid keystore (build is signed)
 - [ ] Changelog at `fastlane/metadata/android/*/changelogs/<versionCode>.txt` (RU prioritized)
 - [ ] `assembleRuStoreRelease` built and launches (ads + update check) on a device
-- [ ] Privacy policy describes Yandex ads + RuStore SDKs
+- [ ] Privacy policy describes AdMob, UMP, Yandex, Unity Ads and RuStore SDKs
 - [ ] Ads / data-collection questionnaire completed in RuStore Console
 
 ---

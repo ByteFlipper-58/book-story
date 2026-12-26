@@ -7,7 +7,6 @@
 
 package com.byteflipper.everbook.data.ads
 
-import android.content.res.Configuration
 import android.graphics.Color
 import android.os.SystemClock
 import android.util.Log
@@ -29,12 +28,14 @@ import com.byteflipper.everbook.domain.distribution.ReaderInlineContentControlle
 import com.byteflipper.everbook.domain.distribution.ReaderInlineContentMode
 import com.byteflipper.everbook.domain.distribution.ReaderInlineContentPlacement
 import com.byteflipper.everbook.domain.distribution.ReaderInlineContentState
+import com.byteflipper.everbook.domain.distribution.ReaderInlineSession
+import com.byteflipper.everbook.domain.distribution.ReaderInlineStyle
+import com.byteflipper.everbook.domain.distribution.nextInlinePosition
 import com.byteflipper.everbook.domain.privacy.PrivacyConsentManager
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdLoader
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.VideoOptions
 import com.google.android.gms.ads.nativead.MediaView
 import com.google.android.gms.ads.nativead.NativeAd
@@ -59,14 +60,14 @@ class AdMobNativeReaderAdManager @Inject constructor(
     private var config = ReaderNativeAdConfig()
     private var textSessionStartUnit: Int? = null
     private var textLastBreakUnit: Int? = null
-    private var textShownThisSession = 0
+    private val session = ReaderInlineSession()
     private var pdfSessionStartPage: Int? = null
     private var pdfLastBreakPage: Int? = null
-    private var pdfShownThisSession = 0
-    private var isMobileAdsInitialized = false
+    private var generation = 0L
     private var loading = false
     private var nextLoadAttemptAtElapsed = 0L
     private var nextBreakId = 0L
+    private var pendingAdId = 0L
     private var pendingNativeAdMode: ReaderInlineContentMode? = null
     private var pendingNativeAd: NativeAd? = null
     private var configurationJob: Job? = null
@@ -109,10 +110,20 @@ class AdMobNativeReaderAdManager @Inject constructor(
         lastProgressUnit: Int,
         readerAvailableForInlineContent: Boolean
     ) {
-        if (!adsEnabled || maxPerSession(mode) <= shownThisSession(mode)) return
+        if (!adsEnabled || maxPerSession(mode) <= session.count(mode)) return
         if (!privacyConsentManager.canRequestAds(activity)) return
         if (!readerAvailableForInlineContent) return
 
+        session.pending(mode)?.let { pending ->
+            // A jump can skip the placement entirely. Retire it only after scrolling past it.
+            if (progressUnit <= pending.progressUnit) return
+            session.discard(mode)
+            inlineAds.remove(pending.id)?.destroy()
+            inlineAdModes.remove(pending.id)
+            _state.value = _state.value.copy(
+                placements = _state.value.placements.filterNot { it.id == pending.id }
+            )
+        }
         ensureSessionStart(mode, progressUnit)
 
         val eligibilityProgressUnit = eligibilityProgressUnit(
@@ -140,43 +151,39 @@ class AdMobNativeReaderAdManager @Inject constructor(
                 visibleEndProgressUnit = visibleEndProgressUnit,
                 lastProgressUnit = lastProgressUnit
             ) ?: return
-            val breakId = nextBreakId++
+            val breakId = pendingAdId
             val ad = pendingNativeAd ?: return
 
             pendingNativeAd = null
             pendingNativeAdMode = null
             inlineAds[breakId] = ad
             inlineAdModes[breakId] = mode
-            _state.value = _state.value.copy(
-                placements = _state.value.placements + ReaderInlineContentPlacement(
-                    id = breakId,
-                    mode = mode,
-                    progressUnit = breakProgressUnit
-                )
-            )
-            adSessionController.recordShown(AdFormat.READER_NATIVE)
+            val placement = ReaderInlineContentPlacement(breakId, mode, breakProgressUnit)
+            session.reserve(placement)
+            _state.value = _state.value.copy(placements = _state.value.placements + placement)
             setLastBreakUnit(mode, breakProgressUnit)
-            incrementShownThisSession(mode)
         }
     }
 
-    override fun createView(activity: ComponentActivity, placementId: Long): View? {
+    override fun createView(activity: ComponentActivity, placementId: Long, style: ReaderInlineStyle): View? {
+        if (!adsEnabled || !privacyConsentManager.canRequestAds(activity)) return null
         val ad = inlineAds[placementId] ?: return null
         val mode = inlineAdModes[placementId] ?: return null
 
         return when (mode) {
-            ReaderInlineContentMode.TEXT -> createTextNativeAdView(activity, ad)
-            ReaderInlineContentMode.PDF -> createPdfNativeAdView(activity, ad)
+            ReaderInlineContentMode.TEXT -> createTextNativeAdView(activity, ad, style)
+            ReaderInlineContentMode.PDF -> createPdfNativeAdView(activity, ad, style)
         }
     }
 
     private fun createTextNativeAdView(
         activity: ComponentActivity,
-        ad: NativeAd
+        ad: NativeAd,
+        style: ReaderInlineStyle
     ): View {
         val context = activity
         val density = context.resources.displayMetrics.density
-        val colors = nativeAdColors(context.resources.configuration)
+        val colors = NativeAdColors(style.foreground, style.secondary, style.secondary)
         val adView = NativeAdView(context).apply {
             setBackgroundColor(Color.TRANSPARENT)
         }
@@ -198,7 +205,7 @@ class AdMobNativeReaderAdManager @Inject constructor(
             visibility = if (ad.mediaContent != null) View.VISIBLE else View.GONE
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                (180 * density).toInt()
+                (style.mediaHeightDp(ReaderInlineContentMode.TEXT) * density).toInt()
             ).apply {
                 topMargin = (8 * density).toInt()
                 bottomMargin = (10 * density).toInt()
@@ -296,17 +303,17 @@ class AdMobNativeReaderAdManager @Inject constructor(
 
     private fun createPdfNativeAdView(
         activity: ComponentActivity,
-        ad: NativeAd
+        ad: NativeAd,
+        style: ReaderInlineStyle
     ): View {
         val context = activity
         val density = context.resources.displayMetrics.density
-        val colors = nativeAdColors(context.resources.configuration)
+        val colors = NativeAdColors(style.foreground, style.secondary, style.secondary)
         val adView = NativeAdView(context).apply {
             setBackgroundColor(Color.TRANSPARENT)
         }
         val container = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            minimumHeight = (PDF_NATIVE_MIN_HEIGHT_DP * density).toInt()
             setPadding(
                 (20 * density).toInt(),
                 (20 * density).toInt(),
@@ -323,7 +330,7 @@ class AdMobNativeReaderAdManager @Inject constructor(
             visibility = if (ad.mediaContent != null) View.VISIBLE else View.GONE
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                (PDF_NATIVE_MEDIA_HEIGHT_DP * density).toInt()
+                (style.mediaHeightDp(ReaderInlineContentMode.PDF) * density).toInt()
             ).apply {
                 topMargin = (12 * density).toInt()
                 bottomMargin = (14 * density).toInt()
@@ -495,16 +502,17 @@ class AdMobNativeReaderAdManager @Inject constructor(
     override fun resetSession() {
         textSessionStartUnit = null
         textLastBreakUnit = null
-        textShownThisSession = 0
+        session.reset()
         pdfSessionStartPage = null
         pdfLastBreakPage = null
-        pdfShownThisSession = 0
         _state.value = ReaderInlineContentState()
         clearAd()
     }
 
     private fun load(activity: ComponentActivity, mode: ReaderInlineContentMode) {
-        if (!adsEnabled || loading) return
+        if (!adsEnabled || loading || activity.isDestroyed || activity.isFinishing ||
+            !privacyConsentManager.canRequestAds(activity)
+        ) return
         if (SystemClock.elapsedRealtime() < nextLoadAttemptAtElapsed) return
         if (pendingNativeAd != null) {
             if (pendingNativeAdMode == mode) return
@@ -522,13 +530,26 @@ class AdMobNativeReaderAdManager @Inject constructor(
         )
         if (adUnitId.isBlank()) return
 
+        val request = generation
+        val adId = nextBreakId++
         loading = true
         AdLoader.Builder(activity, adUnitId)
             .forNativeAd { ad ->
+                if (request != generation) {
+                    ad.destroy()
+                    return@forNativeAd
+                }
+                loading = false
+                if (!adsEnabled || activity.isDestroyed || activity.isFinishing ||
+                    !privacyConsentManager.canRequestAds(activity)
+                ) {
+                    ad.destroy()
+                    return@forNativeAd
+                }
                 pendingNativeAd?.destroy()
+                pendingAdId = adId
                 pendingNativeAdMode = mode
                 pendingNativeAd = ad
-                loading = false
                 nextLoadAttemptAtElapsed = 0L
             }
             .withNativeAdOptions(
@@ -543,7 +564,13 @@ class AdMobNativeReaderAdManager @Inject constructor(
             )
             .withAdListener(
                 object : AdListener() {
+                    override fun onAdImpression() {
+                        if (request != generation || !session.confirm(mode, adId)) return
+                        adSessionController.recordShown(AdFormat.READER_NATIVE)
+                    }
+
                     override fun onAdFailedToLoad(error: LoadAdError) {
+                        if (request != generation) return
                         loading = false
                         nextLoadAttemptAtElapsed = SystemClock.elapsedRealtime() + LOAD_RETRY_DELAY_MS
                         Log.w(TAG, "Native reader ad failed: ${error.code} ${error.message}")
@@ -554,19 +581,9 @@ class AdMobNativeReaderAdManager @Inject constructor(
             .loadAd(AdRequest.Builder().build())
     }
 
-    private fun initializeAndLoad(
-        activity: ComponentActivity,
-        mode: ReaderInlineContentMode
-    ) {
-        if (!isMobileAdsInitialized) {
-            isMobileAdsInitialized = true
-            MobileAds.initialize(activity) {
-                load(activity, mode)
-            }
-            return
-        }
-
-        load(activity, mode)
+    private fun initializeAndLoad(activity: ComponentActivity, mode: ReaderInlineContentMode) {
+        if (loading) return
+        AdMobInitializer.whenReady(activity, this) { load(activity, mode) }
     }
 
     private fun eligibilityProgressUnit(
@@ -588,20 +605,20 @@ class AdMobNativeReaderAdManager @Inject constructor(
     ): Int? {
         val endGuardUnits = when (mode) {
             ReaderInlineContentMode.TEXT -> config.textEndGuardUnits
-            ReaderInlineContentMode.PDF -> config.pdfEndGuardPages.coerceAtMost(PDF_END_GUARD_PAGES_MAX)
+            ReaderInlineContentMode.PDF -> config.pdfEndGuardPages
         }
         val lookaheadUnits = when (mode) {
             ReaderInlineContentMode.TEXT -> config.textLookaheadUnits
             ReaderInlineContentMode.PDF -> config.pdfLookaheadPages
         }
-        val maxBreakProgressUnit = lastProgressUnit - endGuardUnits
         val visibleEndUnit = visibleEndProgressUnit.coerceAtLeast(progressUnit)
-        val breakProgressUnit = visibleEndUnit + lookaheadUnits
-
-        return breakProgressUnit.takeIf { it <= maxBreakProgressUnit }
+        return nextInlinePosition(visibleEndUnit, lastProgressUnit, lookaheadUnits, endGuardUnits)
     }
 
     private fun clearAd() {
+        generation++
+        session.clearPending()
+        AdMobInitializer.cancel(this)
         loading = false
         nextLoadAttemptAtElapsed = 0L
         pendingNativeAd?.destroy()
@@ -610,17 +627,6 @@ class AdMobNativeReaderAdManager @Inject constructor(
         inlineAds.values.forEach { it.destroy() }
         inlineAds.clear()
         inlineAdModes.clear()
-    }
-
-    private fun nativeAdColors(configuration: Configuration): NativeAdColors {
-        val isNightMode = configuration.uiMode and
-                Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-
-        return NativeAdColors(
-            primary = if (isNightMode) Color.WHITE else Color.BLACK,
-            secondary = if (isNightMode) Color.LTGRAY else Color.DKGRAY,
-            muted = if (isNightMode) Color.LTGRAY else Color.GRAY
-        )
     }
 
     private fun ensureSessionStart(mode: ReaderInlineContentMode, progressUnit: Int) {
@@ -656,29 +662,15 @@ class AdMobNativeReaderAdManager @Inject constructor(
         }
     }
 
-    private fun shownThisSession(mode: ReaderInlineContentMode): Int {
-        return when (mode) {
-            ReaderInlineContentMode.TEXT -> textShownThisSession
-            ReaderInlineContentMode.PDF -> pdfShownThisSession
-        }
-    }
-
-    private fun incrementShownThisSession(mode: ReaderInlineContentMode) {
-        when (mode) {
-            ReaderInlineContentMode.TEXT -> textShownThisSession += 1
-            ReaderInlineContentMode.PDF -> pdfShownThisSession += 1
-        }
-    }
-
     private fun minProgressUnits(mode: ReaderInlineContentMode): Int {
         return when (mode) {
-            ReaderInlineContentMode.TEXT -> if (textShownThisSession == 0) {
+            ReaderInlineContentMode.TEXT -> if (session.count(mode) == 0) {
                 config.textFirstMinUnits
             } else {
                 config.textNextMinUnits
             }
 
-            ReaderInlineContentMode.PDF -> if (pdfShownThisSession == 0) {
+            ReaderInlineContentMode.PDF -> if (session.count(mode) == 0) {
                 config.pdfFirstMinPages
             } else {
                 config.pdfNextMinPages
@@ -701,9 +693,6 @@ class AdMobNativeReaderAdManager @Inject constructor(
 
     companion object {
         private const val TAG = "NativeReaderAds"
-        private const val PDF_END_GUARD_PAGES_MAX = 2
-        private const val PDF_NATIVE_MIN_HEIGHT_DP = 520
-        private const val PDF_NATIVE_MEDIA_HEIGHT_DP = 280
         private const val STAR_RATING_TAG = "native_ad_star_rating"
         private const val STORE_TAG = "native_ad_store"
         private const val PRICE_TAG = "native_ad_price"

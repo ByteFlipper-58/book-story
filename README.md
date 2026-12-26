@@ -91,8 +91,8 @@ Don't see your favorite app store? Create an [Issue](https://github.com/ByteFlip
 Three distribution flavors (dimension `distribution`):
 
 - `everbook` — standalone/open-source build without Google service SDKs, Firebase, AdMob, UMP, or Play Billing.
-- `playStore` — Google Play build: AdMob + Firebase + Play In-App Update/Review. Flavor code lives in `app/src/playStore`.
-- `ruStore` — RuStore build: Yandex ads + RuStore In-App Update/Review/RemoteConfig. Flavor code lives in `app/src/ruStore`.
+- `playStore` — Google Play build: AdMob mediation (Yandex and Unity Ads) + Firebase + Play In-App Update/Review. Flavor code lives in `app/src/playStore`.
+- `ruStore` — RuStore build: AdMob mediation (Yandex and Unity Ads) + RuStore In-App Update/Review/RemoteConfig. Flavor code lives in `app/src/ruStore`.
 - Shared application code lives in `app/src/main`; flavor-specific code and assets live in `app/src/everbook`, `app/src/playStore`, and `app/src/ruStore`.
 - The ad-bearing flavors (`playStore`, `ruStore`) reuse shared sources from `app/src/sharedAds` and on-device ML Kit translation from `app/src/mlkitTranslation`.
 - `app/src/playStoreDebug` and `app/src/ruStoreDebug` are debug-only overlays for store test resources.
@@ -122,7 +122,7 @@ app/build/outputs/apk/ruStore/debug/app-ruStore-debug.apk
 ## 🔐 Privacy
 - The standalone `everbook` flavor does not include Google service SDKs or ads.
 - The `playStore` flavor includes Firebase, AdMob, Remote Config, and UMP consent handling.
-- The `ruStore` flavor includes Yandex ads and RuStore SDKs (In-App Update/Review/RemoteConfig).
+- The `ruStore` flavor includes AdMob, UMP consent handling and RuStore SDKs (In-App Update/Review/RemoteConfig).
 - Privacy policies are flavor-specific:
   - `app/src/everbook/assets/privacy_policy.html`
   - `app/src/playStore/assets/privacy_policy.html`

@@ -9,7 +9,7 @@ package com.byteflipper.everbook.presentation.reader
 import androidx.compose.ui.res.painterResource
 
 import android.annotation.SuppressLint
-import android.view.View
+import com.byteflipper.everbook.domain.distribution.ReaderInlineViewFactory
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -197,7 +197,7 @@ fun ReaderScaffold(
     customScreenBrightness: Boolean,
     screenBrightness: Float,
     changeScreenBrightness: (Float) -> Unit,
-    createInlineContentView: (Long) -> View?,
+    createInlineContentView: ReaderInlineViewFactory,
     selectPreviousPreset: (SettingsEvent.OnSelectPreviousPreset) -> Unit,
     selectNextPreset: (SettingsEvent.OnSelectNextPreset) -> Unit,
     menuVisibility: (ReaderEvent.OnMenuVisibility) -> Unit,

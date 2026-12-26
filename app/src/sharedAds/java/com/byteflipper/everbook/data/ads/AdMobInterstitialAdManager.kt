@@ -20,7 +20,6 @@ import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import kotlinx.coroutines.flow.collectLatest
@@ -36,7 +35,7 @@ class AdMobInterstitialAdManager @Inject constructor(
     private var adsEnabled = false
     private var showInterval = 4
     private var readerEntriesSinceLastShown = 0
-    private var isMobileAdsInitialized = false
+    private var generation = 0L
     private var isLoading = false
     private var interstitialAd: InterstitialAd? = null
 
@@ -77,6 +76,8 @@ class AdMobInterstitialAdManager @Inject constructor(
         )
 
         if (!enabled) {
+            generation++
+            AdMobInitializer.cancel(this)
             isLoading = false
             interstitialAd = null
             readerEntriesSinceLastShown = 0
@@ -85,7 +86,7 @@ class AdMobInterstitialAdManager @Inject constructor(
 
         privacyConsentManager.requestConsentIfNeeded(activity) {
             if (privacyConsentManager.canRequestAds(activity)) {
-                initializeAndLoad(activity)
+                load(activity)
             } else {
                 interstitialAd = null
             }
@@ -112,9 +113,13 @@ class AdMobInterstitialAdManager @Inject constructor(
             return
         }
 
-        readerEntriesSinceLastShown = 0
         interstitialAd = null
         ad.fullScreenContentCallback = object : FullScreenContentCallback() {
+            override fun onAdShowedFullScreenContent() {
+                readerEntriesSinceLastShown = 0
+                adSessionController.recordShown(AdFormat.INTERSTITIAL)
+            }
+
             override fun onAdDismissedFullScreenContent() {
                 load(activity)
             }
@@ -124,25 +129,18 @@ class AdMobInterstitialAdManager @Inject constructor(
                 load(activity)
             }
         }
-        adSessionController.recordShown(AdFormat.INTERSTITIAL)
         ad.show(activity)
-    }
-
-    private fun initializeAndLoad(activity: ComponentActivity) {
-        if (!isMobileAdsInitialized) {
-            isMobileAdsInitialized = true
-            MobileAds.initialize(activity) {
-                load(activity)
-            }
-            return
-        }
-
-        load(activity)
     }
 
     private fun load(activity: ComponentActivity) {
         if (!adsEnabled || isLoading || interstitialAd != null) return
 
+        if (activity.isDestroyed || activity.isFinishing || !privacyConsentManager.canRequestAds(activity)) return
+        if (!AdMobInitializer.ready) {
+            AdMobInitializer.whenReady(activity, this) { load(activity) }
+            return
+        }
+        val request = generation
         isLoading = true
         InterstitialAd.load(
             activity,
@@ -150,11 +148,14 @@ class AdMobInterstitialAdManager @Inject constructor(
             AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) {
+                    if (request != generation) return
                     isLoading = false
+                    if (!adsEnabled || activity.isDestroyed || !privacyConsentManager.canRequestAds(activity)) return
                     interstitialAd = ad
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
+                    if (request != generation) return
                     isLoading = false
                     interstitialAd = null
                     Log.w(TAG, "Interstitial failed to load: ${error.code} ${error.message}")

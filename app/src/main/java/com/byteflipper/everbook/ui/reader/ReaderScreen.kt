@@ -688,8 +688,8 @@ data class ReaderScreen(val bookId: Int, val audioChapter: String? = null, val a
                 pinchZoom = mainState.value.pdfPinchZoom,
                 fullscreenMode = mainState.value.fullscreen,
                 inlineContentPlacements = inlineContentState.value.placements,
-                createInlineContentView = { placementId ->
-                    readerInlineContentModel.createView(activity, placementId)
+                createInlineContentView = { placementId, style ->
+                    readerInlineContentModel.createView(activity, placementId, style)
                 },
                 renderPage = pdfScreenModel::renderPage,
                 menuVisibility = pdfScreenModel::onEvent,
@@ -814,8 +814,8 @@ data class ReaderScreen(val bookId: Int, val audioChapter: String? = null, val a
                 changeScreenBrightness = { brightness ->
                     mainModel.onEvent(MainEvent.OnChangeScreenBrightness(brightness))
                 },
-                createInlineContentView = { placementId ->
-                    readerInlineContentModel.createView(activity, placementId)
+                createInlineContentView = { placementId, style ->
+                    readerInlineContentModel.createView(activity, placementId, style)
                 },
                 isAutoScrolling = state.value.isAutoScrolling,
                 autoScrollSpeed = mainState.value.autoScrollSpeed,

@@ -7,16 +7,12 @@
 
 package com.byteflipper.everbook.data.privacy
 
-import android.content.Context
-import android.preference.PreferenceManager
 import android.util.Log
 import androidx.activity.ComponentActivity
 import com.byteflipper.everbook.domain.privacy.PrivacyConsentManager
 import com.google.android.ump.ConsentInformation
-import com.google.android.ump.ConsentDebugSettings
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
-import com.unity3d.ads.metadata.MetaData
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
@@ -26,34 +22,45 @@ class AdMobPrivacyConsentManager @Inject constructor() : PrivacyConsentManager {
 
     override val privacyOptionsRequired: StateFlow<Boolean> = _privacyOptionsRequired
 
+    // All formats share this singleton. Only one UMP form may be active per activity.
+    private val pending = mutableMapOf<ComponentActivity, MutableList<() -> Unit>>()
+
     override fun requestConsentIfNeeded(
         activity: ComponentActivity,
         onConsentUpdated: () -> Unit
     ) {
-        val consentInformation = UserMessagingPlatform.getConsentInformation(activity)
-        val params = ConsentRequestParameters.Builder()
-            .setTagForUnderAgeOfConsent(false)
-            .build()
+        if (activity.isFinishing || activity.isDestroyed) return
+        pending[activity]?.let {
+            it.add(onConsentUpdated)
+            return
+        }
+        pending[activity] = mutableListOf(onConsentUpdated)
+        fun finish() {
+            val callbacks = pending.remove(activity) ?: return
+            if (activity.isFinishing || activity.isDestroyed) return
+            updatePrivacyOptionsRequirement(activity)
+            callbacks.forEach { it() }
+        }
 
+        val consentInformation = UserMessagingPlatform.getConsentInformation(activity)
         consentInformation.requestConsentInfoUpdate(
             activity,
-            params,
+            consentRequestParameters(),
             {
-                updatePrivacyOptionsRequirement(activity)
+                if (activity.isFinishing || activity.isDestroyed) {
+                    finish()
+                    return@requestConsentInfoUpdate
+                }
                 UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { formError ->
                     formError?.let {
                         Log.w(TAG, "Consent form failed: ${it.errorCode} ${it.message}")
                     }
-                    updatePrivacyOptionsRequirement(activity)
-                    syncUnityGdprConsent(activity)
-                    onConsentUpdated()
+                    finish()
                 }
             },
             { requestError ->
                 Log.w(TAG, "Consent info update failed: ${requestError.errorCode} ${requestError.message}")
-                updatePrivacyOptionsRequirement(activity)
-                syncUnityGdprConsent(activity)
-                onConsentUpdated()
+                finish()
             }
         )
     }
@@ -69,13 +76,11 @@ class AdMobPrivacyConsentManager @Inject constructor() : PrivacyConsentManager {
             consentRequestParameters(),
             {
                 updatePrivacyOptionsRequirement(activity)
-                syncUnityGdprConsent(activity)
                 onComplete()
             },
             { requestError ->
                 Log.w(TAG, "Consent info update failed: ${requestError.errorCode} ${requestError.message}")
                 updatePrivacyOptionsRequirement(activity)
-                syncUnityGdprConsent(activity)
                 onComplete()
             }
         )
@@ -87,7 +92,6 @@ class AdMobPrivacyConsentManager @Inject constructor() : PrivacyConsentManager {
     ) {
         UserMessagingPlatform.showPrivacyOptionsForm(activity) { formError ->
             updatePrivacyOptionsRequirement(activity)
-            syncUnityGdprConsent(activity)
             onComplete(formError?.message)
         }
     }
@@ -109,39 +113,9 @@ class AdMobPrivacyConsentManager @Inject constructor() : PrivacyConsentManager {
                 ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED
     }
 
-    /**
-     * UMP writes the IAB TCF result to shared preferences, but does not forward it
-     * to mediation networks. Unity Ads requires this value before ads are requested.
-     */
-    private fun syncUnityGdprConsent(context: Context) {
-        val purposeConsents = PreferenceManager.getDefaultSharedPreferences(context)
-            .getString(IAB_TCF_PURPOSE_CONSENTS, "")
-            .orEmpty()
-        if (purposeConsents.isEmpty()) return
-
-        val hasPurposeOneConsent = purposeConsents.firstOrNull() == '1'
-
-        MetaData(context).apply {
-            set(UNITY_GDPR_CONSENT_KEY, hasPurposeOneConsent)
-            commit()
-        }
-    }
-
-    @Suppress("unused")
-    private fun debugParams(activity: ComponentActivity): ConsentRequestParameters {
-        val debugSettings = ConsentDebugSettings.Builder(activity)
-            .setDebugGeography(ConsentDebugSettings.DebugGeography.DEBUG_GEOGRAPHY_EEA)
-            .build()
-
-        return ConsentRequestParameters.Builder()
-            .setConsentDebugSettings(debugSettings)
-            .setTagForUnderAgeOfConsent(false)
-            .build()
-    }
-
-    companion object {
-        private const val TAG = "PrivacyConsent"
-        private const val IAB_TCF_PURPOSE_CONSENTS = "IABTCF_PurposeConsents"
-        private const val UNITY_GDPR_CONSENT_KEY = "gdpr.consent"
+    // Unity's AdMob adapter (4.19.0.1+) reads TCF directly. Purpose 1 alone
+    // does not represent the user's consent for an individual vendor.
+    private companion object {
+        const val TAG = "PrivacyConsent"
     }
 }

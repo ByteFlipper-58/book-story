@@ -9,7 +9,7 @@ package com.byteflipper.everbook.presentation.pdf_reader
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
-import android.view.View
+import com.byteflipper.everbook.domain.distribution.ReaderInlineViewFactory
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.PaddingValues
@@ -48,7 +48,7 @@ fun PdfReaderScaffold(
     pinchZoom: Boolean,
     fullscreenMode: Boolean,
     inlineContentPlacements: List<ReaderInlineContentPlacement>,
-    createInlineContentView: (Long) -> View?,
+    createInlineContentView: ReaderInlineViewFactory,
     renderPage: suspend (pageIndex: Int, targetWidth: Int) -> Bitmap?,
     menuVisibility: (PdfReaderEvent.OnMenuVisibility) -> Unit,
     scrollToPage: (PdfReaderEvent.OnScrollToPage) -> Unit,

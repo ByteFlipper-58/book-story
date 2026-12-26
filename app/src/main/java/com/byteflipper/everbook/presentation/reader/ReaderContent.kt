@@ -7,7 +7,7 @@
 
 package com.byteflipper.everbook.presentation.reader
 
-import android.view.View
+import com.byteflipper.everbook.domain.distribution.ReaderInlineViewFactory
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.lazy.LazyListState
@@ -142,7 +142,7 @@ fun ReaderContent(
     customScreenBrightness: Boolean,
     screenBrightness: Float,
     changeScreenBrightness: (Float) -> Unit,
-    createInlineContentView: (Long) -> View?,
+    createInlineContentView: ReaderInlineViewFactory,
     selectPreviousPreset: (SettingsEvent.OnSelectPreviousPreset) -> Unit,
     selectNextPreset: (SettingsEvent.OnSelectNextPreset) -> Unit,
     menuVisibility: (ReaderEvent.OnMenuVisibility) -> Unit,

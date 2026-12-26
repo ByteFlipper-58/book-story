@@ -8,7 +8,7 @@
 package com.byteflipper.everbook.presentation.reader
 
 import android.os.Build
-import android.view.View
+import com.byteflipper.everbook.domain.distribution.ReaderInlineViewFactory
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
@@ -123,7 +123,7 @@ fun ReaderLayout(
     fullscreenMode: Boolean,
     isLoading: Boolean,
     showMenu: Boolean,
-    createInlineContentView: (Long) -> View?,
+    createInlineContentView: ReaderInlineViewFactory,
     menuVisibility: (ReaderEvent.OnMenuVisibility) -> Unit,
     openShareApp: (ReaderEvent.OnOpenShareApp) -> Unit,
     openWebBrowser: (ReaderEvent.OnOpenWebBrowser) -> Unit,
@@ -362,18 +362,12 @@ fun ReaderLayout(
                 ) { index, row ->
                     when (row) {
                         is ReaderDisplayRow.InlineContent -> {
-                            SpacedItem(
-                                index = index,
-                                spacing = paragraphHeight
-                            ) {
-                                ReaderInlineContent(
-                                    modifier = Modifier.padding(
-                                        start = sidePadding,
-                                        end = sidePadding
-                                    ),
-                                    createView = { createInlineContentView(row.placement.id) }
-                                )
-                            }
+                            ReaderInlineContent(
+                                modifier = Modifier.padding(horizontal = sidePadding),
+                                placementId = row.placement.id,
+                                topSpacing = if (index > 0) paragraphHeight else 0.dp,
+                                createView = createInlineContentView
+                            )
                         }
 
                         is ReaderDisplayRow.Text -> {

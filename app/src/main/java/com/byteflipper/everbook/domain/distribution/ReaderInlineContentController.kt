@@ -25,7 +25,7 @@ interface ReaderInlineContentController {
         readerAvailableForInlineContent: Boolean
     )
 
-    fun createView(activity: ComponentActivity, placementId: Long): View?
+    fun createView(activity: ComponentActivity, placementId: Long, style: ReaderInlineStyle): View?
 
     fun resetSession()
 }
@@ -44,3 +44,19 @@ enum class ReaderInlineContentMode {
     TEXT,
     PDF
 }
+
+data class ReaderInlineStyle(
+    val foreground: Int,
+    val secondary: Int,
+    val widthDp: Int,
+    val screenHeightDp: Int
+) {
+    fun mediaHeightDp(mode: ReaderInlineContentMode): Int {
+        val pdf = mode == ReaderInlineContentMode.PDF
+        val available = widthDp - if (pdf) 56 else 48
+        val maxHeight = if (pdf) 280 else 180
+        return minOf(available * 9 / 16, screenHeightDp / 3).coerceIn(120, maxHeight)
+    }
+}
+
+typealias ReaderInlineViewFactory = (Long, ReaderInlineStyle) -> View?

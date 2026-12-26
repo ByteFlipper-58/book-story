@@ -244,12 +244,12 @@ dependencies {
 
     // ── shared by both ad flavors: AdMob mediation, Yandex demand, ML Kit ─────────
     listOf("playStoreImplementation", "ruStoreImplementation").forEach { config ->
-        add(config, "com.google.android.ump:user-messaging-platform:3.2.0")
-        add(config, "com.google.android.gms:play-services-ads:24.9.0")
-        add(config, "com.yandex.android:mobileads:8.2.0")
-        add(config, "com.yandex.ads.adapter:admob-mobileads:8.2.0.0")
-        add(config, "com.unity3d.ads:unity-ads:4.16.6")
-        add(config, "com.google.ads.mediation:unity:4.16.6.0")
+        add(config, "com.google.android.ump:user-messaging-platform:4.0.0")
+        add(config, "com.google.android.gms:play-services-ads:25.6.0")
+        add(config, "com.yandex.android:mobileads:8.6.0")
+        add(config, "com.yandex.ads.adapter:admob-mobileads:8.6.0.0")
+        add(config, "com.unity3d.ads:unity-ads:4.22.0")
+        add(config, "com.google.ads.mediation:unity:4.22.0.0")
         add(config, "com.google.mlkit:translate:17.0.3")
         add(config, "com.google.mlkit:language-id:17.0.6")
         add(config, "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")

@@ -74,14 +74,6 @@ data class AudiobookPlayerScreen(
         }
         AudiobookPlayerContent(
             tools = tools,
-            onTool = model::tool,
-            onRead = { id ->
-                model.tool(com.byteflipper.everbook.ui.audiobook.AudioToolAction.Read)
-                minimize()
-                com.byteflipper.everbook.ui.history.HistoryScreen.insertHistoryChannel.trySend(id)
-                navigator.push(com.byteflipper.everbook.ui.reader.ReaderScreen(id))
-            },
-            onManage = model::manage,
             onChangeSteps = model::steps,
             state = state,
             onEvent = model::onEvent,

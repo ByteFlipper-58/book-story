@@ -71,19 +71,12 @@ fun AudiobookPlayerContent(
     state: AudiobookPlayerState,
     onEvent: (AudiobookPlayerEvent) -> Unit,
     tools: com.byteflipper.everbook.ui.audiobook.AudioToolsState,
-    onTool: (com.byteflipper.everbook.ui.audiobook.AudioToolAction) -> Unit,
-    onRead: (Int) -> Unit,
-    onManage: (com.byteflipper.everbook.ui.audiobook.AudioFileAction) -> Unit,
     onChangeSteps: (backSeconds: Int, forwardSeconds: Int) -> Unit,
     onNavigateToBookInfo: () -> Unit,
     onNavigateBack: () -> Unit,
     embeddedInDraggableSheet: Boolean = false
 ) {
     val context = LocalContext.current
-    var filesOpen by rememberSaveable(state.book.id) { mutableStateOf(false) }
-    if (filesOpen) {
-        AudioFilesDialog(state, tools, onManage, onTool, onRead) { filesOpen = false }
-    }
     val haptic = LocalHapticFeedback.current
 
     var centerMode by rememberSaveable(state.book.id) { mutableStateOf(AudiobookCenterMode.COVER) }
@@ -428,7 +421,6 @@ fun AudiobookPlayerContent(
                                                     bookTitle = state.book.title,
                                                     authorText = author,
                                                     compact = compactLandscape || compactWidth,
-                                                    onFiles = { filesOpen = true },
                                                     onOpenBookInfo = onNavigateToBookInfo
                                                 )
                                             }
@@ -476,7 +468,6 @@ fun AudiobookPlayerContent(
                                             showChaptersTab = showChaptersTab,
                                             compact = compactHeight || compactWidth,
                                             onSelectCenterMode = { centerMode = it },
-                                            onFiles = { filesOpen = true },
                                             onOpenBookInfo = onNavigateToBookInfo,
                                             onNavigateBack = onNavigateBack
                                         )

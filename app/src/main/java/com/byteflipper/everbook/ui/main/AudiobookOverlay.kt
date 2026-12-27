@@ -97,14 +97,6 @@ internal fun AudiobookOverlay(
                 state = audiobookState,
                 onEvent = audiobookModel::onEvent,
                 tools = audiobookTools,
-                onTool = audiobookModel::tool,
-                onRead = { id ->
-                    audiobookModel.tool(com.byteflipper.everbook.ui.audiobook.AudioToolAction.Read)
-                    onExpanded(false)
-                    com.byteflipper.everbook.ui.history.HistoryScreen.insertHistoryChannel.trySend(id)
-                    navigator.push(com.byteflipper.everbook.ui.reader.ReaderScreen(id))
-                },
-                onManage = audiobookModel::manage,
                 onChangeSteps = audiobookModel::steps,
                 onNavigateToBookInfo = {
                     onExpanded(false)

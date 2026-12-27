@@ -91,7 +91,6 @@ internal fun AudiobookPlayerHeader(
     showChaptersTab: Boolean,
     compact: Boolean,
     onSelectCenterMode: (AudiobookCenterMode) -> Unit,
-    onFiles: () -> Unit,
     onOpenBookInfo: () -> Unit,
     onNavigateBack: () -> Unit
 ) {
@@ -115,7 +114,6 @@ internal fun AudiobookPlayerHeader(
                         tint = MaterialTheme.colorScheme.onSurface
                     )
                 }
-                AudioFilesButton(onFiles)
             }
             Column(
                 modifier = Modifier
@@ -179,11 +177,9 @@ internal fun AudiobookLandscapeHeader(
     bookTitle: String,
     authorText: String,
     compact: Boolean,
-    onFiles: () -> Unit,
     onOpenBookInfo: () -> Unit
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        AudioFilesButton(onFiles)
         Column(
             modifier = Modifier
                 .fillMaxWidth()

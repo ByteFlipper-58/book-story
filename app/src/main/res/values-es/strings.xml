@@ -30,7 +30,6 @@
     <string name="enable_check_for_updates">¿Activar comprobación de actualizaciones?</string>
 
     <!-- Dialog Descriptions -->
-    <string name="add_books_description">Puedes elegir qué libros quieres añadir.\nPodrás editar el título y la imagen de portada del libro más adelante.\nEl proceso de carga puede tardar varios minutos.</string>
     <string name="move_books_description">Elige la categoría a la que quieres mover todos los libros seleccionados(%1$s).\nTodos los libros seleccionados serán movidos a la categoría seleccionada.</string>
     <string name="delete_books_description">Esto borrará todos los libros seleccionados(%1$s) de la base de datos.\nNo borrará los libros seleccionados de tu dispositivo.</string>
     <string name="delete_book_description">Esto borrará este libro de la base de datos.\nNo borrará este libro de tu dispositivo.</string>
@@ -80,7 +79,6 @@
     <string name="translate">Traducir</string>
     <string name="dictionary">Diccionario</string>
     <string name="next">Siguiente</string>
-    <string name="yes_go_to_help">Sí, ir a la Ayuda</string>
     <string name="no">No</string>
     <string name="done">Hecho</string>
     <string name="enable">Activar</string>
@@ -411,7 +409,6 @@
     <string name="start_privacy_policy_accept">Acepto la política de privacidad</string>
     <string name="privacy_policy_icon_content_desc">Icono de política de privacidad</string>
     <string name="start_done">¡Todo listo!</string>
-    <string name="start_done_desc">Has completado correctamente la configuración básica de la app.\n¿Te gustaría aprender a usar la app leyendo la pantalla de Ayuda?</string>
 
     <!-- History -->
     <string name="today">Hoy</string>

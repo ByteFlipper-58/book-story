@@ -14,9 +14,7 @@ import com.google.accompanist.permissions.PermissionState
 
 interface PermissionRepository {
 
-    suspend fun grantPersistableUriPermission(
-        uri: Uri
-    )
+    suspend fun grantPersistableUriPermission(uri: Uri): Boolean
 
     suspend fun releasePersistableUriPermission(
         uri: Uri

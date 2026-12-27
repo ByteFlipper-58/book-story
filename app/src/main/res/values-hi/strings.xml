@@ -30,7 +30,6 @@
     <string name="enable_check_for_updates">अपडेट की जांच सक्षम करें?</string>
 
     <!-- Dialog Descriptions -->
-    <string name="add_books_description">आप चुन सकते हैं कि आप कौन सी पुस्तकें जोड़ना चाहते हैं।\nआप बाद में पुस्तक का शीर्षक और कवर छवि संपादित कर सकते हैं।\nलोड होने की प्रक्रिया में कुछ मिनट तक लग सकते हैं.</string>
     <string name="move_books_description">उस श्रेणी को चुनें जिसमें आप सभी चयनित पुस्तकों (%1$s) को ले जाना चाहते हैं।\nसभी चयनित पुस्तकें चयनित श्रेणी में ले जाई जाएँगी।</string>
     <string name="delete_books_description">यह सभी चयनित पुस्तकों (%1$s) को डेटाबेस से मिटा देगा।\nयह आपके डिवाइस से चयनित पुस्तकों को नहीं मिटाएगा।</string>
     <string name="delete_book_description">यह इस पुस्तक को डेटाबेस से मिटा देगा।\nयह आपके डिवाइस से इस पुस्तक को नहीं मिटाएगा।</string>
@@ -80,7 +79,6 @@
     <string name="translate">अनुवाद करें</string>
     <string name="dictionary">शब्दकोश</string>
     <string name="next">अगला</string>
-    <string name="yes_go_to_help">हाँ, मदद पर जाएँ</string>
     <string name="no">नहीं</string>
     <string name="done">हो गया</string>
     <string name="enable">सक्षम करें</string>
@@ -409,7 +407,6 @@
     <string name="start_privacy_policy_accept">मैं गोपनीयता नीति स्वीकार करता/करती हूँ</string>
     <string name="privacy_policy_icon_content_desc">गोपनीयता नीति का आइकन</string>
     <string name="start_done">सब कुछ हो गया!</string>
-    <string name="start_done_desc">आपने ऐप की बुनियादी सेटिंग सफलतापूर्वक कर ली है।\nक्या आप मदद स्क्रीन को पढ़कर ऐप का उपयोग करना सीखना चाहेंगे?</string>
 
     <!-- History -->
     <string name="today">आज</string>

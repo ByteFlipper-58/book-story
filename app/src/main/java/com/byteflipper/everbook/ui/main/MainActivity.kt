@@ -402,8 +402,7 @@ class MainActivity : AppCompatActivity() {
 
                         if (externalImportState.showAddDialog) {
                             BrowseAddDialog(
-                                loadingAddDialog = externalImportState.loadingAddDialog,
-                                selectedBooksAddDialog = externalImportState.booksAddDialog,
+                                bookImport = externalImportState.bookImport,
                                 dismissAddDialog = {
                                     externalImportModel.onEvent(
                                         ExternalImportEvent.OnDismissAddDialog

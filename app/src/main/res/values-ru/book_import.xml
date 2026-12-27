@@ -1,0 +1,8 @@
+<resources>
+    <string name="add_books">Добавление книг</string>
+    <string name="import_selection">Выбрано %1$d из %2$d</string>
+    <string name="import_preparing">Подготавливаем книги…</string>
+    <string name="import_saving">Добавляем в библиотеку…</string>
+    <string name="import_drag_hint">Потяните за значок справа, чтобы поменять порядок треков</string>
+    <string name="import_drag_handle">Переместить трек</string>
+</resources>

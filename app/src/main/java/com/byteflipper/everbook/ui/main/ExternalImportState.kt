@@ -8,11 +8,10 @@
 package com.byteflipper.everbook.ui.main
 
 import androidx.compose.runtime.Immutable
-import com.byteflipper.everbook.domain.library.book.SelectableNullableBook
+import com.byteflipper.everbook.ui.browse.BookImportState
 
 @Immutable
 data class ExternalImportState(
     val showAddDialog: Boolean = false,
-    val loadingAddDialog: Boolean = false,
-    val booksAddDialog: List<SelectableNullableBook> = emptyList()
+    val bookImport: BookImportState = BookImportState()
 )

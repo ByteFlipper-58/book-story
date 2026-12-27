@@ -30,7 +30,6 @@
     <string name="enable_check_for_updates">启用检查更新？</string>
 
     <!-- Dialog Descriptions -->
-    <string name="add_books_description">您可以选择要添加的书籍。\n您可以在稍后编辑书的标题和封面图像。\n加载过程可能需要几分钟。</string>
     <string name="move_books_description">选择要将所有选定书籍（%1$s）移动到的类别。\n所有选定的书籍将移动到选定的类别。</string>
     <string name="delete_books_description">它将从数据库中删除所有选定的书籍（%1$s）。\n它不会从您的设备中删除选定的书籍。</string>
     <string name="delete_book_description">它将从数据库中删除这本书。\n它不会从您的设备中删除这本书。</string>
@@ -80,7 +79,6 @@
     <string name="translate">翻译</string>
     <string name="dictionary">词典</string>
     <string name="next">下一个</string>
-    <string name="yes_go_to_help">是的，转到帮助</string>
     <string name="no">否</string>
     <string name="done">完成</string>
     <string name="enable">启用</string>
@@ -410,7 +408,6 @@
     <string name="start_privacy_policy_accept">我接受隐私政策</string>
     <string name="privacy_policy_icon_content_desc">隐私政策图标</string>
     <string name="start_done">一切都完成了！</string>
-    <string name="start_done_desc">您已成功完成应用程序的基本设置。\n您想通过阅读“帮助”屏幕来学习如何使用该应用程序吗？</string>
 
     <!-- History -->
     <string name="today">今天</string>

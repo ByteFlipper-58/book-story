@@ -137,7 +137,7 @@
     <string name="help_screen">Помощь</string>
 
     <!-- Dialog Labels -->
-    <string name="add_books">Добавить книги?</string>
+    <string name="add_books">Добавление книг</string>
     <string name="move_books">Переместить книги?</string>
     <string name="delete_books">Удалить книги?</string>
     <string name="delete_book">Удалить книгу?</string>
@@ -146,7 +146,6 @@
     <string name="enable_check_for_updates">Включить проверку обновлений?</string>
 
     <!-- Dialog Descriptions -->
-    <string name="add_books_description">Вы можете выбрать, какие книги вы хотите добавить.\nВы можете редактировать название и обложку книги позже.\nПроцесс загрузки может занять до нескольких минут.</string>
     <string name="move_books_description">Выберите категорию, в которую вы хотите переместить все выбранные книги(%1$s).\nВсе выбранные книги будут перемещены в выбранную категорию.</string>
     <string name="delete_books_description">Это удалит все выбранные книги(%1$s) из базы данных.\nЭто не удалит выбранные книги с вашего устройства.</string>
     <string name="delete_book_description">Это удалит эту книгу из базы данных.\nЭто не удалит эту книгу с вашего устройства.</string>
@@ -169,7 +168,7 @@
 
     <!-- Is Empty messages -->
     <string name="search_field_empty">Поиск…</string>
-    <string name="browse_empty">Расширьте коллекцию книг библиотеки с помощью ваших загрузок</string>
+    <string name="browse_empty">Книг пока не видно. Проверьте, где сохранён файл и есть ли у EverBook доступ к папке.</string>
     <string name="library_empty">Читайте свои любимые книги и сортируйте их по категориям</string>
     <string name="history_empty">Пусть ваша последняя прочитанная книга откроет страницы новой великой истории вашего читательского путешествия</string>
 
@@ -308,7 +307,6 @@
     <string name="search">Поиск</string>
     <string name="dictionary">Словарь</string>
     <string name="next">Далее</string>
-    <string name="yes_go_to_help">Да, перейти к помощи</string>
     <string name="no">Нет</string>
     <string name="done">Готово</string>
     <string name="enable">Включить</string>
@@ -734,7 +732,6 @@
     <string name="start_privacy_policy_accept">Я принимаю политику конфиденциальности</string>
     <string name="privacy_policy_icon_content_desc">Иконка политики конфиденциальности</string>
     <string name="start_done">Все готово!</string>
-    <string name="start_done_desc">Вы успешно выполнили базовую настройку приложения.\nХотите узнать, как использовать приложение, прочитав экран помощи?</string>
 
     <!-- History -->
     <string name="today">Сегодня</string>

@@ -15,19 +15,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.focus.FocusRequester
 import com.byteflipper.everbook.domain.browse.display.BrowseLayout
 import com.byteflipper.everbook.domain.browse.SelectableFile
-import com.byteflipper.everbook.domain.library.book.SelectableNullableBook
 import com.byteflipper.everbook.domain.util.BottomSheet
 import com.byteflipper.everbook.domain.util.Dialog
 import com.byteflipper.everbook.ui.browse.BrowseEvent
 import com.byteflipper.everbook.ui.main.MainEvent
+import com.byteflipper.everbook.ui.browse.BookImportState
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable
 fun BrowseContent(
     files: List<SelectableFile>,
-    selectedBooksAddDialog: List<SelectableNullableBook>,
     refreshState: PullRefreshState,
-    loadingAddDialog: Boolean,
+    bookImport: BookImportState,
     dialog: Dialog?,
     bottomSheet: BottomSheet?,
     listState: LazyListState,
@@ -67,10 +66,9 @@ fun BrowseContent(
 ) {
     BrowseDialog(
         dialog = dialog,
-        loadingAddDialog = loadingAddDialog,
+        bookImport = bookImport,
         actionAddDialog = actionAddDialog,
         dismissAddDialog = dismissAddDialog,
-        selectedBooksAddDialog = selectedBooksAddDialog,
         selectAddDialog = selectAddDialog,
         navigateToLibrary = navigateToLibrary
     )

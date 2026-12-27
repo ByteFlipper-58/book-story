@@ -8,16 +8,15 @@
 package com.byteflipper.everbook.presentation.browse
 
 import androidx.compose.runtime.Composable
-import com.byteflipper.everbook.domain.library.book.SelectableNullableBook
 import com.byteflipper.everbook.domain.util.Dialog
 import com.byteflipper.everbook.ui.browse.BrowseEvent
 import com.byteflipper.everbook.ui.browse.BrowseScreen
+import com.byteflipper.everbook.ui.browse.BookImportState
 
 @Composable
 fun BrowseDialog(
     dialog: Dialog?,
-    loadingAddDialog: Boolean,
-    selectedBooksAddDialog: List<SelectableNullableBook>,
+    bookImport: BookImportState,
     dismissAddDialog: (BrowseEvent.OnDismissAddDialog) -> Unit,
     actionAddDialog: (BrowseEvent.OnActionAddDialog) -> Unit,
     selectAddDialog: (BrowseEvent.OnSelectAddDialog) -> Unit,
@@ -26,8 +25,7 @@ fun BrowseDialog(
     when (dialog) {
         BrowseScreen.ADD_DIALOG -> {
             BrowseAddDialog(
-                loadingAddDialog = loadingAddDialog,
-                selectedBooksAddDialog = selectedBooksAddDialog,
+                bookImport = bookImport,
                 dismissAddDialog = dismissAddDialog,
                 actionAddDialog = actionAddDialog,
                 selectAddDialog = selectAddDialog,

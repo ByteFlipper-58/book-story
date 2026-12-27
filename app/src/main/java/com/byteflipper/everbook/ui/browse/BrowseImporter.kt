@@ -38,12 +38,13 @@ class BrowseImporter @Inject constructor(
     }
 
     suspend fun edit(
-        original: List<SelectableNullableBook>,
+        state: BookImportState,
         item: SelectableNullableBook,
         edit: AudioEdit
     ): List<SelectableNullableBook> {
+        val original = state.books
         val plan = item.audio ?: return original
-        val selected = original.filter { it.selected && it.audio != null && it.audio.updateId == null }
+        val selected = state.mergeable
         val replace = if (edit == AudioEdit.Merge) selected else listOf(item)
         val plans = when (edit) {
             is AudioEdit.Apply -> listOf(edit.plan)
@@ -142,5 +143,4 @@ class BrowseImporter @Inject constructor(
 
 internal object BrowsePreview {
     suspend fun cover(file: CachedFile?) = withContext(Dispatchers.IO) { file?.let(AudioSidecars::cover) }
-    suspend fun description(file: CachedFile?) = withContext(Dispatchers.IO) { file?.let(AudioSidecars::description) }
 }

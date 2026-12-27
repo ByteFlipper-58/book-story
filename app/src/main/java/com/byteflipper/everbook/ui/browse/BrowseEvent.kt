@@ -63,9 +63,8 @@ sealed class BrowseEvent {
         val context: Context,
         val navigateToLibrary: () -> Unit
     ) : BrowseEvent()
-
-    data object OnDismissDialog : BrowseEvent()
 }
+
 sealed interface AudioEdit {
     data object Merge : AudioEdit
     data object Split : AudioEdit

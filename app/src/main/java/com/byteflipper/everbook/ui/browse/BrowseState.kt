@@ -9,7 +9,6 @@ package com.byteflipper.everbook.ui.browse
 
 import androidx.compose.runtime.Immutable
 import com.byteflipper.everbook.domain.browse.SelectableFile
-import com.byteflipper.everbook.domain.library.book.SelectableNullableBook
 import com.byteflipper.everbook.domain.util.BottomSheet
 import com.byteflipper.everbook.domain.util.Dialog
 
@@ -30,6 +29,5 @@ data class BrowseState(
     val dialog: Dialog? = null,
     val bottomSheet: BottomSheet? = null,
 
-    val selectedBooksAddDialog: List<SelectableNullableBook> = emptyList(),
-    val loadingAddDialog: Boolean = false
+    val bookImport: BookImportState = BookImportState()
 )

@@ -9,7 +9,6 @@
     <string name="audio_import_update">Update existing book</string>
     <string name="audio_import_link">Link with %1$s</string>
     <string name="audio_import_cover">Cover · %1$s</string>
-    <string name="audio_import_description">Description · %1$s</string>
     <string name="audio_import_up">Move up</string>
     <string name="audio_import_down">Move down</string>
 </resources>

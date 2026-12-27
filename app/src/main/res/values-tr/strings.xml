@@ -30,7 +30,6 @@
     <string name="enable_check_for_updates">Güncellemeleri kontrol etme etkinleştirilsin mi?</string>
 
     <!-- Dialog Descriptions -->
-    <string name="add_books_description">Hangi kitapları eklemek istediğinizi seçebilirsiniz.\nKitabın Başlığını ve Kapak resmini daha sonra düzenleyebilirsiniz.\nYükleme işlemi birkaç dakika sürebilir.</string>
     <string name="move_books_description">Seçilen tüm kitapları (%1$s) taşımak istediğiniz kategoriyi seçin.\nSeçilen tüm kitaplar seçilen kategoriye taşınacaktır.</string>
     <string name="delete_books_description">Bu, seçilen tüm kitapları (%1$s) veri tabanından silecektir.\nSeçilen kitapları cihazınızdan silmeyecektir.</string>
     <string name="delete_book_description">Bu, bu kitabı veri tabanından silecektir.\nBu kitabı cihazınızdan silmeyecektir.</string>
@@ -80,7 +79,6 @@
     <string name="translate">Çevir</string>
     <string name="dictionary">Sözlük</string>
     <string name="next">İleri</string>
-    <string name="yes_go_to_help">Evet, Yardıma git</string>
     <string name="no">Hayır</string>
     <string name="done">Tamam</string>
     <string name="enable">Etkinleştir</string>
@@ -410,7 +408,6 @@
     <string name="start_privacy_policy_accept">Gizlilik politikasını kabul ediyorum</string>
     <string name="privacy_policy_icon_content_desc">Gizlilik politikası simgesi</string>
     <string name="start_done">Her şey tamamlandı!</string>
-    <string name="start_done_desc">Uygulamanın temel ayarını başarıyla yaptınız.\n   Yardım ekranını okuyarak uygulamayı nasıl kullanacağınızı öğrenmek ister misiniz?</string>
 
     <!-- History -->
     <string name="today">Bugün</string>

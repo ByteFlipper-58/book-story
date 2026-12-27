@@ -135,7 +135,7 @@
     <string name="help_screen">Help</string>
 
     <!-- Dialog Labels -->
-    <string name="add_books">Add books?</string>
+    <string name="add_books">Add books</string>
     <string name="move_books">Move books?</string>
     <string name="delete_books">Delete books?</string>
     <string name="delete_book">Delete book?</string>
@@ -146,7 +146,6 @@
     <string name="edit">Edit</string>
 
     <!-- Dialog Descriptions -->
-    <string name="add_books_description">You can choose which books you want to add.\nYou can edit Title and Cover image of the book later.\nThe loading process can take up to several minutes.</string>
     <string name="move_books_description">Choose the category to which you want to move all the selected books(%1$s).\nAll selected books will be moved to the selected category.</string>
     <string name="delete_books_description">It will delete all selected books(%1$s) from the database.\nIt will not delete selected books from your device.</string>
     <string name="delete_book_description">It will delete this book from the database.\nIt will not delete this book from your device.</string>
@@ -172,7 +171,7 @@
 
     <!-- Is Empty messages -->
     <string name="search_field_empty">Search…</string>
-    <string name="browse_empty">Expand the library\'s book collection with your downloads</string>
+    <string name="browse_empty">No books found. Check where you saved the file and whether EverBook can access its folder.</string>
     <string name="library_empty">Read your favorite books and sort them between categories</string>
     <string name="history_empty">Let your last book you read open the pages of a new great story of your reading journey</string>
 
@@ -310,7 +309,6 @@
     <string name="search">Search</string>
     <string name="dictionary">Dictionary</string>
     <string name="next">Next</string>
-    <string name="yes_go_to_help">Yes, go to Help</string>
     <string name="no">No</string>
     <string name="done">Done</string>
     <string name="enable">Enable</string>
@@ -814,7 +812,6 @@
     <string name="start_privacy_policy_accept">I accept the privacy policy</string>
     <string name="privacy_policy_icon_content_desc">Privacy policy icon</string>
     <string name="start_done">Everything\'s done!</string>
-    <string name="start_done_desc">You\'re successfully done basic setting of the app.\nWould you like to learn how to use the app by reading Help screen?</string>
 
     <!-- History -->
     <string name="today">Today</string>

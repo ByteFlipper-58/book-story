@@ -29,6 +29,8 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import com.byteflipper.everbook.ui.browse.BookImportState
+import com.byteflipper.everbook.ui.browse.ImportPhase
 
 @HiltViewModel
 class ExternalImportModel @Inject constructor(
@@ -61,13 +63,16 @@ class ExternalImportModel @Inject constructor(
                         ExternalImportEvent.OnDismissAddDialog -> finish()
                         ExternalImportEvent.OnActionAddDialog -> commit(single = false)
                         is ExternalImportEvent.OnSelectAddDialog -> {
-                            if (event.edit == null) selectAddDialog(event.book)
-                            else {
-                                val state = _state.value
-                                _state.value = state.copy(loadingAddDialog = true)
-                                _state.value = state.copy(booksAddDialog =
-                                    importer.edit(state.booksAddDialog, event.book, event.edit))
+                            val state = _state.value
+                            val current = state.bookImport
+                            if (!state.showAddDialog || event.book !in current.books) return@withLock
+                            val updated = if (event.edit == null) {
+                                current.toggle(event.book)
+                            } else {
+                                _state.value = state.copy(bookImport = current.copy(phase = ImportPhase.PREPARING))
+                                BookImportState(importer.edit(current, event.book, event.edit))
                             }
+                            _state.value = state.copy(bookImport = updated)
                         }
                     }
                 } catch (e: kotlinx.coroutines.CancellationException) {
@@ -91,7 +96,7 @@ class ExternalImportModel @Inject constructor(
             return
         }
         val single = uris.size == 1
-        if (!single) _state.value = ExternalImportState(showAddDialog = true, loadingAddDialog = true)
+        if (!single) _state.value = ExternalImportState(showAddDialog = true, bookImport = BookImportState(phase = ImportPhase.PREPARING))
         val files = mutableListOf<CachedFile>()
         val books = mutableListOf<SelectableNullableBook>()
         for (uri in pending) {
@@ -109,18 +114,18 @@ class ExternalImportModel @Inject constructor(
             files += file
         }
         for (item in parser.discovery.selection(files)) books += importer.prepare(item)
-        _state.value = ExternalImportState(showAddDialog = !single, booksAddDialog = books)
+        _state.value = ExternalImportState(showAddDialog = !single, bookImport = BookImportState(books))
         if (single) commit(single = true)
     }
 
     private suspend fun commit(single: Boolean) {
-        val selected = _state.value.booksAddDialog.filter { it.selected && it.data is NullableBook.NotNull }
+        val selected = _state.value.bookImport.selected
         if (selected.isEmpty()) {
             if (single) importFailedChannel.trySend(Unit)
             finish()
             return
         }
-        _state.value = _state.value.copy(loadingAddDialog = true)
+        _state.value = _state.value.copy(bookImport = _state.value.bookImport.copy(phase = ImportPhase.SAVING))
         var opened: Pair<Int, Boolean>? = null
         val large = importer.importBooks(selected) { parsed, id ->
             val paths = parsed.audiobookTracks.map { it.filePath }.ifEmpty { listOf(parsed.book.filePath) }
@@ -138,20 +143,5 @@ class ExternalImportModel @Inject constructor(
         temporary.clear()
         sources.clear()
         _state.value = ExternalImportState()
-    }
-
-    private fun selectAddDialog(book: SelectableNullableBook) {
-        val books = _state.value.booksAddDialog
-        val index = books.indexOf(book)
-        if (index == -1) return
-
-        val editedBooks = books.toMutableList()
-        editedBooks[index] = book.copy(selected = !book.selected)
-
-        if (!editedBooks.filter { it.data is NullableBook.NotNull }.any { it.selected }) {
-            return
-        }
-
-        _state.value = _state.value.copy(booksAddDialog = editedBooks)
     }
 }

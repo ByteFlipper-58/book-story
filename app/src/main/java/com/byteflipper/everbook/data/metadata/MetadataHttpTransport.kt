@@ -7,6 +7,7 @@
 
 package com.byteflipper.everbook.data.metadata
 
+import com.byteflipper.everbook.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -36,8 +37,8 @@ private const val METADATA_CONNECT_TIMEOUT_MS = 10_000
 private const val METADATA_READ_TIMEOUT_MS = 12_000
 private const val MAX_JSON_BYTES = 4 * 1024 * 1024
 private const val MAX_REDIRECTS = 4
-private const val METADATA_USER_AGENT =
-    "EverBook/1.7 (Android; +https://github.com/ByteFlipper-58/book-story)"
+private val METADATA_USER_AGENT =
+    "EverBook/${BuildConfig.VERSION_NAME} (Android; +https://github.com/ByteFlipper-58/book-story)"
 
 @Singleton
 class HttpUrlMetadataTransport @Inject constructor() : MetadataHttpTransport {

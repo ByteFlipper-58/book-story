@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 16,
-    "identityHash": "a4128cb0f85b22f47d80a07178f61b0e",
+    "identityHash": "77fe849e9dffaa3f9a40efdca39e28d3",
     "entities": [
       {
         "tableName": "BookEntity",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `author` TEXT, `description` TEXT, `filePath` TEXT NOT NULL, `scrollIndex` INTEGER NOT NULL, `scrollOffset` INTEGER NOT NULL, `progress` REAL NOT NULL, `image` TEXT, `categoryId` INTEGER NOT NULL, `pdfReadingMode` TEXT NOT NULL, `pdfTextModeAvailable` INTEGER NOT NULL, `pdfPageIndex` INTEGER NOT NULL, `pdfPageOffset` INTEGER NOT NULL, `mediaType` TEXT NOT NULL, `audioTrackIndex` INTEGER NOT NULL, `audioPositionMs` INTEGER NOT NULL, `audioDurationMs` INTEGER NOT NULL, `audioPlaybackSpeed` REAL NOT NULL, `audioSkipSilence` INTEGER NOT NULL, `audioBoostDb` INTEGER NOT NULL)",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `title` TEXT NOT NULL, `author` TEXT, `description` TEXT, `filePath` TEXT NOT NULL, `scrollIndex` INTEGER NOT NULL, `scrollOffset` INTEGER NOT NULL, `progress` REAL NOT NULL, `image` TEXT, `categoryId` INTEGER NOT NULL, `pdfReadingMode` TEXT NOT NULL, `pdfTextModeAvailable` INTEGER NOT NULL, `pdfPageIndex` INTEGER NOT NULL, `pdfPageOffset` INTEGER NOT NULL, `mediaType` TEXT NOT NULL, `audioTrackIndex` INTEGER NOT NULL, `audioPositionMs` INTEGER NOT NULL, `audioDurationMs` INTEGER NOT NULL, `audioPlaybackSpeed` REAL NOT NULL, `audioSkipSilence` INTEGER NOT NULL, `audioBoostDb` INTEGER NOT NULL, `series` TEXT, `seriesNumber` TEXT)",
         "fields": [
           {
             "fieldPath": "id",
@@ -130,6 +130,16 @@
             "columnName": "audioBoostDb",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "series",
+            "columnName": "series",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "seriesNumber",
+            "columnName": "seriesNumber",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -1018,7 +1028,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a4128cb0f85b22f47d80a07178f61b0e')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '77fe849e9dffaa3f9a40efdca39e28d3')"
     ]
   }
 }

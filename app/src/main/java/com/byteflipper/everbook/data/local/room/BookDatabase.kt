@@ -46,7 +46,7 @@ import java.io.File
         AudiobookChapterEntity::class,
         AudiobookBookmarkEntity::class,
     ],
-    version = 17,
+    version = 16,
     autoMigrations = [
         AutoMigration(1, 2),
         AutoMigration(2, 3),
@@ -408,7 +408,7 @@ object DatabaseHelper {
     /**
      * Migration from version 15 to 16.
      *
-     * Adds audiobook metadata columns to BookEntity and creates track, chapter,
+     * Adds series and audiobook metadata columns to BookEntity and creates track, chapter,
      * and timestamped audio bookmark tables.
      */
     val MIGRATION_15_16 = object : Migration(15, 16) {
@@ -433,6 +433,12 @@ object DatabaseHelper {
             )
             db.execSQL(
                 "ALTER TABLE BookEntity ADD COLUMN `audioBoostDb` INTEGER NOT NULL DEFAULT 0"
+            )
+            db.execSQL(
+                "ALTER TABLE BookEntity ADD COLUMN `series` TEXT DEFAULT NULL"
+            )
+            db.execSQL(
+                "ALTER TABLE BookEntity ADD COLUMN `seriesNumber` TEXT DEFAULT NULL"
             )
             db.execSQL(
                 "CREATE TABLE IF NOT EXISTS `AudiobookTrackEntity` (" +
@@ -493,22 +499,6 @@ object DatabaseHelper {
     }
 
     /**
-     * Migration from version 16 to 17.
-     *
-     * Adds optional book series name and volume/order number columns to BookEntity.
-     */
-    val MIGRATION_16_17 = object : Migration(16, 17) {
-        override fun migrate(db: SupportSQLiteDatabase) {
-            db.execSQL(
-                "ALTER TABLE BookEntity ADD COLUMN `series` TEXT DEFAULT NULL"
-            )
-            db.execSQL(
-                "ALTER TABLE BookEntity ADD COLUMN `seriesNumber` TEXT DEFAULT NULL"
-            )
-        }
-    }
-
-    /**
      * Callback, который вызывается при создании базы данных (fresh install).
      * Заполняет таблицу `CategoryEntity` четырьмя стандартными категориями, если она пуста.
      */
@@ -554,7 +544,6 @@ object DatabaseHelper {
             .addMigrations(MIGRATION_13_14)
             .addMigrations(MIGRATION_14_15)
             .addMigrations(MIGRATION_15_16)
-            .addMigrations(MIGRATION_16_17)
             .build()
     }
 }

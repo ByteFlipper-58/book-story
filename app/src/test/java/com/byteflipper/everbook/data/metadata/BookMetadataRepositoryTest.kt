@@ -13,8 +13,8 @@ import android.graphics.Bitmap
 import android.net.Uri
 import androidx.room.Room
 import com.byteflipper.everbook.data.repository.BookCoverFiles
+import com.byteflipper.everbook.data.local.dto.BookEntity
 import com.byteflipper.everbook.data.local.room.BookDatabase
-import com.byteflipper.everbook.data.local.room.DatabaseHelper
 import com.byteflipper.everbook.domain.library.book.Book
 import com.byteflipper.everbook.domain.library.book.BookMediaType
 import com.byteflipper.everbook.domain.library.book.BookWithCover
@@ -28,7 +28,6 @@ import com.byteflipper.everbook.domain.ui.UIText
 import com.byteflipper.everbook.domain.use_case.metadata.AppliedMetadataField
 import com.byteflipper.everbook.domain.use_case.metadata.ApplyBookMetadata
 import com.byteflipper.everbook.domain.util.CoverImage
-import com.google.gson.JsonParser
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -393,46 +392,39 @@ class BookMetadataRepositoryTest {
     }
 
     @Test
-    fun roomMigration16To17PreservesBooksAndStoresSeriesForEbooksAndAudiobooks() = runBlocking {
+    fun updatingSeriesPreservesAudiobookProgress() = runBlocking {
         val app = RuntimeEnvironment.getApplication()
-        val name = "metadata-migration-16-17.db"
-        app.deleteDatabase(name)
-        val schema = File("schemas/com.byteflipper.everbook.data.local.room.BookDatabase/16.json")
-        val entities = JsonParser.parseString(schema.readText())
-            .asJsonObject["database"].asJsonObject["entities"].asJsonArray
-
-        app.openOrCreateDatabase(name, 0, null).use { db ->
-            entities.forEach { el ->
-                val entity = el.asJsonObject
-                val table = entity["tableName"].asString
-                db.execSQL(entity["createSql"].asString.replace("\${TABLE_NAME}", table))
-                entity.getAsJsonArray("indices")?.forEach { idx ->
-                    db.execSQL(idx.asJsonObject["createSql"].asString.replace("\${TABLE_NAME}", table))
-                }
-            }
-            db.execSQL(
-                "INSERT INTO BookEntity VALUES " +
-                    "(1,'Dune','Frank Herbert',NULL,'dune.txt',0,0,0.0,NULL,0,'PARSED_TEXT',1,0,0,'AUDIOBOOK',0,5000,10000,1.0,0,0)"
-            )
-            db.version = 16
-        }
-
-        val db = Room.databaseBuilder(app, BookDatabase::class.java, name)
-            .addMigrations(DatabaseHelper.MIGRATION_16_17)
+        val db = Room.inMemoryDatabaseBuilder(app, BookDatabase::class.java)
             .allowMainThreadQueries()
             .build()
         try {
-            val migrated = db.dao.findBookById(1)
-            assertNull(migrated.series)
-            assertNull(migrated.seriesNumber)
-            assertEquals(5000L, migrated.audioPositionMs)
+            db.dao.insertBook(
+                BookEntity(
+                    id = 1,
+                    title = "Dune",
+                    author = "Frank Herbert",
+                    description = null,
+                    filePath = "dune.m4b",
+                    scrollIndex = 0,
+                    scrollOffset = 0,
+                    progress = 0f,
+                    categoryId = 0,
+                    mediaType = "AUDIOBOOK",
+                    audioPositionMs = 5000,
+                    audioDurationMs = 10000
+                )
+            )
+            val original = db.dao.findBookById(1)
+            assertNull(original.series)
+            assertNull(original.seriesNumber)
+            assertEquals(5000L, original.audioPositionMs)
 
             db.dao.updateBookDetails(
                 bookId = 1,
                 title = "Dune",
                 author = "Frank Herbert",
                 description = "Desert planet Arrakis",
-                filePath = "dune.txt",
+                filePath = "dune.m4b",
                 series = "Dune Chronicles",
                 seriesNumber = "1"
             )
@@ -475,7 +467,6 @@ class BookMetadataRepositoryTest {
             }
         } finally {
             db.close()
-            app.deleteDatabase(name)
         }
     }
 

@@ -102,7 +102,7 @@ class AudiobookRoomTest {
             db.version = 15
         }
         fun open() = Room.databaseBuilder(app, BookDatabase::class.java, name)
-            .addMigrations(DatabaseHelper.MIGRATION_15_16, DatabaseHelper.MIGRATION_16_17).build()
+            .addMigrations(DatabaseHelper.MIGRATION_15_16).build()
 
         suspend fun <T> withDatabase(block: suspend (BookDatabase) -> T): T {
             val db = open()
@@ -114,8 +114,16 @@ class AudiobookRoomTest {
         }
 
         val id = withDatabase { db ->
-            assertEquals(7, db.dao.findBookById(1).scrollIndex)
-            assertEquals("EBOOK", db.dao.findBookById(1).mediaType)
+            val original = db.dao.findBookById(1)
+            assertEquals(16, db.openHelper.readableDatabase.version)
+            assertEquals(7, original.scrollIndex)
+            assertEquals(0.5f, original.progress, 0f)
+            assertEquals("EBOOK", original.mediaType)
+            assertEquals(0L, original.audioPositionMs)
+            assertNull(original.series)
+            assertNull(original.seriesNumber)
+            db.dao.updateMetadata(1, null, null, null, "Old series", "2")
+            assertEquals(original.copy(series = "Old series", seriesNumber = "2"), db.dao.findBookById(1))
             val id = db.dao.insertBook(BookEntity(
                 title = "Audio", author = null, description = null, filePath = "book",
                 scrollIndex = 0, scrollOffset = 0, progress = 0f, categoryId = 0,
@@ -151,6 +159,10 @@ class AudiobookRoomTest {
             id
         }
         withDatabase { db ->
+            val reopened = db.dao.findBookById(1)
+            assertEquals("Old series", reopened.series)
+            assertEquals("2", reopened.seriesNumber)
+            assertEquals(7, reopened.scrollIndex)
             val repo = AudiobookRepositoryImpl(db.audiobookDao, db.dao)
             val files = AudiobookFiles(app, db, repo, AudiobookFileParser(app), AudiobookPlaybackStore(DataStoreImpl(app)))
             assertEquals(2000L, db.dao.findBookById(id).audioDurationMs)

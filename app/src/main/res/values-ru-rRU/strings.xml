@@ -13,7 +13,7 @@
     <string name="tts_provider_system">Системный TTS</string>
     <string name="tts_provider_fish_audio">Fish Audio</string>
     <string name="tts_fish_api_key_option">API-ключ Fish Audio</string>
-    <string name="tts_fish_api_key_option_desc">Ваш личный ключ с fish.audio — хранится только на этом устройстве</string>
+    <string name="tts_fish_api_key_option_desc">Ключ хранится на устройстве и передаётся Fish Audio для подтверждения запросов.</string>
     <string name="tts_fish_api_key_placeholder">Вставьте API-ключ</string>
     <string name="tts_fish_api_key_help_title">Где взять API-ключ?</string>
     <string name="fish_start_title">1. Войдите в Fish Audio</string>

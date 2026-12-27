@@ -34,34 +34,39 @@
 <body>
     <h1>Privacy Policy</h1>
 
-    <p><em>Last updated: June&nbsp;2026</em></p>
+    <p><em>Last updated: December&nbsp;2026</em></p>
 
     <p>
         This Privacy Policy explains how <strong>EverBook</strong> ("the App", "we", "our") handles your
         information when you use the RuStore distribution of the App.
-        We respect your privacy and design the App to work <strong>entirely offline</strong> whenever possible.
+        You can read local books offline. Some features and background services use the Internet.
         The App is <a href="https://github.com/byteflipper-58/book-story" target="_blank">open-source software</a>
         distributed under the GPL-3.0 license, so anyone can audit the source code.
     </p>
 
-    <h2>1. Information We Do <em>Not</em> Collect</h2>
+    <h2>1. Your library and account</h2>
     <p>
-        * We do <strong>not</strong> require you to create an account.<br/>
-        * We do <strong>not</strong> collect or upload personal identifiers such as name, email, address or
-           contact list.<br/>
-        * All books, reading progress and settings remain <strong>inside your device storage</strong> and are never
-           copied to our servers.
+        * We do <strong>not</strong> require an EverBook account to read local books.<br/>
+        * The App does not request your contacts, name, postal address or email to open a book.<br/>
+        * We store your library, reading progress and preferences on your device. When you use optional features,
+           external providers may receive text and settings as described below.
     </p>
 
     <h2>2. Information Collected Automatically</h2>
     <p>
-        The standalone App does <strong>not</strong> include Google Firebase Analytics, Firebase Crashlytics,
-        Firebase Cloud Messaging, Google Play Billing, or other Google service SDKs.
+        The RuStore App does <strong>not</strong> include Google Firebase Analytics, Firebase Crashlytics,
+        Firebase Cloud Messaging or Google Play Billing.
     </p>
     <p>
         We do not operate our own user account database or receive Firebase Analytics, Crashlytics, or Firebase
         installation data from this distribution. However, the advertising SDKs described below may process
         advertising identifiers, device and network information, ad interactions, and consent signals.
+    </p>
+
+    <p>
+        RuStore Remote Config can fetch settings at startup, including whether ads are enabled
+        and how often they appear. RuStore services may receive app version, device and network
+        information when checking for updates, loading configuration or opening the review form.
     </p>
 
     <h2>3. Advertising and Consent</h2>
@@ -89,35 +94,93 @@
         partners.
     </p>
 
-    <h2>4. Optional Network Connections</h2>
-    <p>The App can access the Internet only in the cases listed below:</p>
+    <h2>4. Network connections and optional features</h2>
+    <p>The App may use the Internet for the following features:</p>
     <ul>
-        <li>Checking for App updates on GitHub if you enable "Check for updates" in Settings</li>
+        <li>Checking for updates and requesting an in-app review through RuStore.
+            If you submit a rating or review, the store handles it under its own policies.</li>
         <li>Opening external links you tap (e.g. Help articles or project homepage)</li>
         <li>Downloading cover images through the built-in image loader (<code>coil-compose</code>)</li>
+        <li>Downloading translation models and sending Google ML Kit diagnostics</li>
+        <li>Finding and previewing Fish Audio voices and generating speech online</li>
         <li>Translating selected text or full books with Google Translate online if you choose that translation provider</li>
+        <li>Fetching configuration from RuStore Remote Config</li>
         <li>Loading and measuring advertising when advertising is enabled</li>
     </ul>
+    <h3>Book details, covers and lookups</h3>
     <p>
-        The standalone distribution does not include Google ML Kit offline translation. If you choose
-        Google Translate as the translation provider, the selected text or full-book text you translate is
-        sent to Google for online translation. Google handles that text in accordance with Google's
-        <a href="https://policies.google.com/privacy" target="_blank">Privacy Policy</a>.
+        A search for book details or covers may send your query, title, author or ISBN to several
+        catalogues at once, or to the source you select. Sources include Open Library, Apple iTunes,
+        Audible, FantLab and Internet Archive. Debug builds can also query Google Books.
+        Loading a cover sends an image request to its host. Search terms and image addresses
+        may reveal which book you are reading. A catalogue search does not upload the book file.
+    </p>
+    <p>
+        When you ask to look up a word, search the web, copy or share a passage, the selected text
+        goes to the dictionary, search provider, system clipboard or receiving app, as applicable.
+        A dictionary lookup may open OneLook in your browser. Web queries may remain in browser
+        or search history. Online providers receive connection data such as your IP address.
+    </p>
+    <h3>Read aloud</h3>
+    <p>
+        <strong>System text-to-speech.</strong> EverBook passes passages to the Android speech engine
+        you select. Some voices work offline. Others may send text to the engine provider for processing.
+        To keep speech synthesis on your device, choose an offline voice in your system settings.
+    </p>
+    <p>
+        <strong>Fish Audio.</strong> Both Free and Pro use an online service. EverBook saves your API key
+        on this device and sends it directly to Fish Audio over HTTPS to authenticate requests.
+        When you browse voices, Fish Audio may receive your search terms and voice IDs.
+        A preview may download a sample or request speech for a sample phrase. For synthesis,
+        Fish Audio receives the text, model, voice and speech settings. Paid requests may use your API credit.
+        EverBook may request upcoming passages before you hear them to avoid pauses.
+        See the <a href="https://fish.audio/privacy/" target="_blank">Fish Audio Privacy Policy</a>.
+    </p>
+    <p>
+        To stop using Fish Audio, stop playback and select the system engine in Read aloud settings.
+        You can clear the key field in EverBook or revoke the key in your Fish Audio account.
+    </p>
+    <h3>Translation</h3>
+    <p>
+        <strong>On-device translation.</strong> Google ML Kit identifies languages and translates text
+        on your device. It does not send the input text or translation to Google. The App downloads
+        language models from Google as needed. You can restrict downloads to Wi-Fi in translation settings.
+        ML Kit sends Google device and app information, language settings, usage and performance metrics
+        for diagnostics. See <a href="https://developers.google.com/ml-kit/terms" target="_blank">ML Kit privacy terms</a>.
+    </p>
+    <p>
+        <strong>Google Translate online.</strong> EverBook sends Google the text you request,
+        the source language or automatic detection setting, and the target language over HTTPS.
+        A full-book translation sends the book text in sections, which together may include the
+        entire text. Stopping a translation does not recall sections already sent.
+        See the <a href="https://policies.google.com/privacy" target="_blank">Google Privacy Policy</a>.
+    </p>
+    <p>
+        <strong>External translator.</strong> EverBook shares the selected text with the translator app
+        you choose. That app may use its own servers. If no translator is available, a web search
+        may send the passage to your search provider. Their privacy policies apply.
     </p>
 
     <h2>5. Permissions Explained</h2>
     <ul>
-        <li><strong>Storage / File Access</strong> - to let you pick local ebook files and keep reading progress.</li>
-        <li><strong>Post Notifications</strong> - optional; used for local update reminders.</li>
-        <li><strong>Internet</strong> - used for optional update checks, external links, image loading, Google Translate requests you choose, and advertising when enabled.</li>
+        <li><strong>Files and folders.</strong> Android grants access to the files and folders you
+            select. EverBook can retain folder access to scan for books and audiobooks later.
+            Review your folder choices in the scan settings.</li>
+        <li><strong>Notifications and foreground services.</strong> Android can show update reminders,
+            playback controls and background task status. Book titles and other playback details
+            may appear on the lock screen. You can adjust notification visibility in Android settings.</li>
+        <li><strong>Internet and network status.</strong> Used for the connections described above
+            and to check connectivity.</li>
+        <li><strong>Vibration.</strong> Used for tactile feedback.</li>
     </ul>
 
     <h2>6. Third-Party Libraries and Services</h2>
-    <p>The App relies on the following open-source libraries, all of which work with local App data unless you request network content such as external links, images, or online translation:</p>
+    <p>EverBook uses the following libraries. Network features are described above.</p>
     <ul>
         <li><a href="https://developer.android.com/jetpack/compose" target="_blank">AndroidX Jetpack Compose &amp; Material&nbsp;3</a> - UI framework</li>
         <li><a href="https://developer.android.com/topic/libraries/architecture/room" target="_blank">Room</a> &amp; <a href="https://developer.android.com/topic/libraries/architecture/datastore" target="_blank">DataStore</a> - local storage</li>
         <li><a href="https://github.com/Kotlin/kotlinx.coroutines" target="_blank">kotlinx.coroutines</a> &amp; <a href="https://github.com/Kotlin/kotlinx.serialization" target="_blank">kotlinx.serialization</a></li>
+        <li><a href="https://developers.google.com/ml-kit/language/translation" target="_blank">Google ML Kit</a> - on-device translation and language identification</li>
         <li><a href="https://github.com/TomRoush/PdfBox-Android" target="_blank">PDFBox-Android</a> &amp; <a href="https://jsoup.org/" target="_blank">jsoup</a> - file parsers</li>
         <li><a href="https://github.com/coil-kt/coil" target="_blank">Coil</a> - image loading</li>
         <li><a href="https://github.com/calvinshmh/compose-reorderable" target="_blank">compose-reorderable</a> - drag-and-drop</li>
@@ -128,13 +191,30 @@
 
     <h2>7. Data Retention &amp; Deletion</h2>
     <p>
-        Locally stored data (books, settings, reading history) stays on your device until you delete it or
+        EverBook stores book translations, bookmarks, notes, highlights and playback progress locally.
+        Removing app data does not delete original files or copies saved outside the App.
+        Removing a folder from the scan list does not erase its contents.
+        EverBook may cache generated audio
+        and timing data for replay. Clearing the Android app cache removes cached audio.
+        Clearing app storage also removes saved translations, preferences and the local API key.
+        This does not revoke the key or erase data already received by external providers.
+        Contact the relevant provider about retention or deletion of that data.
+    </p>
+    <p>
+        Internal app data (library records, settings, reading history) stays on your device until you delete it or
         uninstall the App. Advertising data is retained by Google, Unity, Yandex, and their partners under their
         respective retention policies. You can reset or delete your Android Advertising ID in Android's privacy
         or ads settings and change available consent choices from Settings &gt; Privacy.
     </p>
 
     <h2>8. Legal Basis for Processing (GDPR)</h2>
+    <p>
+        Where the GDPR applies and processing is necessary to perform a contract with you,
+        we rely on that basis to deliver the requested service. Optional online features
+        such as translation, catalogue searches and speech synthesis involve external providers. Where consent is required, you may withdraw it without
+        affecting the lawfulness of processing before withdrawal. External providers explain
+        their own processing and legal bases in their privacy notices.
+    </p>
     <p>
         If you are located in the European Economic Area, local App data is processed on your device only as
         necessary to provide the reader features you request. Advertising-related processing is based on consent
@@ -144,13 +224,26 @@
 
     <h2>9. Your Rights</h2>
     <p>
-        You can erase or rectify local data at any time by deleting books inside the App, clearing the App's
-        storage, or uninstalling it. You can withdraw or change available advertising consent choices in
-        Settings &gt; Privacy and contact Google, Unity, or Yandex regarding data processed by their services.
-        If you make a Data Subject Access Request, we will normally have no user-identifiable App data to provide.
+        To request access, correction, deletion, restriction or portability, or to object to processing,
+        email us using the contact details below. These rights depend on applicable law.
+        You can also lodge a complaint with a data protection authority. We have no EverBook account
+        database and may need more information to identify a record. Never send an API key.
+    </p>
+    <p>
+        You can manage local data in the App or clear its storage in Android settings.
+        To manage data held independently by a speech, translation or search provider,
+        contact that provider directly.
+    </p>
+    <p>
+        You can change available advertising consent choices in Settings &gt; Privacy and manage
+        the advertising ID in Android settings. For data held by advertising partners, contact
+        Google, Unity or Yandex.
     </p>
 
     <h2>10. International Data Transfers</h2>
+    <p>Online services, including speech, translation, catalogue and update providers, may
+        process requests outside your country. Their privacy notices explain where they process
+        data and which safeguards they use. Contact us for details about transfers we control.</p>
     <p>
         The App does not transfer analytics, crash reports, or push-notification data to Firebase or to our
         servers. Advertising partners may process advertising data on servers located in countries other than
@@ -162,22 +255,25 @@
 
     <h2>12. Your Consent</h2>
     <p>
-        By checking the "I accept the privacy policy" box in the App you acknowledge that you have
-        read and understood this Privacy Policy.
+        The onboarding checkbox acknowledges this notice. It does not grant blanket permission
+        for advertising, analytics or sharing text. You can read local books without selecting
+        an online translator or Fish Audio. Review the destination before sending sensitive text.
     </p>
 
     <h2>13. Changes to This Policy</h2>
     <p>
-        We may update this policy from time to time. New versions will be published within the App and
-        on the project GitHub page. Continued use of the App constitutes acceptance of the revised policy.
+        We will publish revisions in the App and update the date above. If a change requires
+        a new consent choice, continuing to use the App alone does not provide that consent.
     </p>
 
     <h2>14. Contact</h2>
     <p>
-        For questions or concerns, please open an issue on our
-        <a href="https://github.com/byteflipper-58/book-story" target="_blank">GitHub repository</a>,
-        visit our website at <a href="https://byteflipper.com" target="_blank">byteflipper.com</a>,
-        or email us at <a href="mailto:byteflipper.business@gmail.com">byteflipper.business@gmail.com</a>.
+        For privacy questions or requests, email the EverBook developer, ByteFlipper, at
+        <a href="mailto:byteflipper.business@gmail.com">byteflipper.business@gmail.com</a>.
+        We receive your email address and any details you include to handle your request.
+        Keep private information out of public
+        <a href="https://github.com/byteflipper-58/book-story/issues" target="_blank">GitHub issues</a>.
+        Project website: <a href="https://byteflipper.com" target="_blank">byteflipper.com</a>.
     </p>
 </body>
 </html>

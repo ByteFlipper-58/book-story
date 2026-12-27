@@ -15,7 +15,7 @@
     <string name="tts_provider_system">Device TTS</string>
     <string name="tts_provider_fish_audio">Fish Audio</string>
     <string name="tts_fish_api_key_option">Fish Audio API key</string>
-    <string name="tts_fish_api_key_option_desc">Your personal key from fish.audio — stored only on this device</string>
+    <string name="tts_fish_api_key_option_desc">Saved on this device and sent to Fish Audio to authenticate requests.</string>
     <string name="tts_fish_api_key_placeholder">Paste API key</string>
     <string name="tts_fish_api_key_help_title">Where do I get an API key?</string>
     <string name="fish_start_title">1. Sign in to Fish Audio</string>

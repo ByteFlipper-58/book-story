@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_guide_label">Guide</string>
+    <string name="book_guide_title">Comment ajouter un livre</string>
+    <string name="book_guide_welcome">Envie de lire ou d\'écouter ? Découvrez comment ajouter un livre depuis votre téléphone dans votre bibliothèque.</string>
+    <string name="book_guide_browse">Aller dans Parcourir</string>
+    <string name="book_guide_choose">Choisir un dossier</string>
+    <string name="book_guide_another">Ajouter un autre dossier</string>
+    <string name="book_guide_access_error">Impossible de connecter le dossier. Sélectionnez-le à nouveau et autorisez l\'accès.</string>
+    <string name="guide_books">Livres</string>
+    <string name="guide_audio">Livres audio</string>
+    <string name="guide_format">Comment votre livre audio est-il enregistré ?</string>
+    <string name="guide_single">Un seul fichier</string>
+    <string name="guide_tracks">Dossier de chapitres</string>
+    <string name="guide_discs">Plusieurs disques</string>
+    <string name="guide_find">Où se trouve votre livre ?</string>
+    <string name="guide_prepare">Préparez votre livre audio</string>
+    <string name="guide_book_intro">Vous venez de télécharger un livre ? Regardez dans « Téléchargements » et déplacez le fichier dans un dossier « Livres » sur votre téléphone.\nVous avez déjà un dossier pour vos livres ? Utilisez-le.</string>
+    <string name="guide_single_intro">Toute l\'histoire dans un seul fichier ? Inutile de le découper en chapitres.\nCréez un dossier du nom du livre et déplacez-y le fichier audio depuis « Téléchargements ».</string>
+    <string name="guide_tracks_intro">Placez tous les chapitres d\'un même livre dans un dossier dédié.\nNumérotez les fichiers comme ci-dessous pour conserver l\'ordre d\'écoute.</string>
+    <string name="guide_discs_intro">Chaque disque a une piste 1 ? Rangez-les dans deux dossiers séparés « CD1 » et « CD2 ».\nPlacez ces deux dossiers dans un même dossier portant le nom du livre.</string>
+    <string name="guide_connect">Indiquez le dossier à EverBook</string>
+    <string name="guide_connect_body">Appuyez sur « Choisir un dossier » et ouvrez le dossier contenant tout le livre.\nAppuyez sur « Utiliser ce dossier » et autorisez l\'accès.</string>
+    <string name="guide_ready">Un dossier est déjà connecté</string>
+    <string name="guide_ready_body">Votre livre se trouve dans un dossier connecté ou l\'un de ses sous-dossiers ? Tout est prêt.\nS\'il est ailleurs, ajoutez le dossier qui le contient.</string>
+    <string name="guide_read">Prêt à lire</string>
+    <string name="guide_listen">Avant de lancer la lecture</string>
+    <string name="guide_book_finish">Dans « Parcourir », appuyez sur le fichier puis sur la coche en haut à droite.\nAppuyez sur « Ajouter ». Ouvrez la « Bibliothèque » et touchez la couverture pour commencer à lire.</string>
+    <string name="guide_single_finish">Dans « Parcourir », sélectionnez le fichier audio et appuyez sur la coche en haut à droite.\nVérifiez le titre et la durée. Appuyez sur « Ajouter » et ouvrez le livre dans la « Bibliothèque ».</string>
+    <string name="guide_tracks_finish">Dans « Parcourir », sélectionnez le livre et appuyez sur la coche en haut à droite.\nOuvrez « Aperçu ». Tous les chapitres sont-ils là ? Faites glisser la poignée à droite pour déplacer une piste.\nAppuyez sur « Appliquer », puis sur « Ajouter ».</string>
+    <string name="guide_discs_finish">Dans « Parcourir », sélectionnez le livre et appuyez sur la coche en haut à droite.\nOuvrez « Aperçu ». Vérifiez que la première piste de « CD2 » suit bien la dernière piste de « CD1 ». Faites glisser la poignée à droite pour déplacer une piste.\nAppuyez sur « Appliquer », puis sur « Ajouter ».</string>
+    <string name="guide_merge">Les parties apparaissent séparément ? Sélectionnez-les toutes dans « Parcourir », appuyez sur la coche et choisissez « %1$s » avant de vérifier l\'ordre.</string>
+    <string name="guide_sample_title">L\'Île au trésor</string>
+    <string name="guide_sample">Exemple</string>
+    <string name="guide_formats">Formats pris en charge</string>
+    <string name="guide_extras">Couverture et description</string>
+    <string name="guide_extras_folder">Vous souhaitez une couverture et un résumé dans votre bibliothèque ? Enregistrez ces fichiers à côté de l\'audio. Les deux sont facultatifs.</string>
+    <string name="guide_extras_discs">Enregistrez la couverture et la description dans le dossier principal du livre, à côté de « CD1 » et « CD2 ». Les deux fichiers sont facultatifs.</string>
+    <string name="guide_cover">Utilisez une image JPG, JPEG, PNG ou GIF. Sans image séparée, EverBook recherche une illustration dans le fichier audio.</string>
+    <string name="guide_description">Enregistrez le résumé en texte brut. Vous pouvez aussi le nommer annotation.txt. Moins de 64 Ko. La bibliothèque utilise les 4 000 premiers caractères.</string>
+    <string name="guide_extras_choice">Plusieurs couvertures trouvées ? Ouvrez « Aperçu » et appuyez sur le nom du fichier jusqu\'à voir la couverture souhaitée. Appuyez sur « Appliquer ». La description est importée automatiquement.</string>
+</resources>

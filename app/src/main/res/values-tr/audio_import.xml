@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_import_summary">%1$d parça · %2$d bölüm · %3$s</string>
+    <string name="audio_import_tracks">Parçalar · %1$d</string>
+    <string name="audio_import_open">Önizleme</string>
+    <string name="audio_import_split">Kitaplara ayır</string>
+    <string name="audio_import_merge">Seçili sesleri birleştir</string>
+    <string name="audio_import_apply">Uygula</string>
+    <string name="audio_import_review">Gruplandırmayı kontrol et</string>
+    <string name="audio_import_update">Mevcut kitabı güncelle</string>
+    <string name="audio_import_link">%1$s ile bağla</string>
+    <string name="audio_import_cover">Kapak · %1$s</string>
+    <string name="audio_import_up">Yukarı taşı</string>
+    <string name="audio_import_down">Aşağı taşı</string>
+</resources>

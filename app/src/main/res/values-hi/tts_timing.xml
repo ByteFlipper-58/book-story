@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tts_timing_approximate">अनुमानित शब्द सिंक्रनाइज़ेशन</string>
+    <string name="tts_timing_provider">प्रदाता आधारित शब्द सिंक्रनाइज़ेशन</string>
+</resources>

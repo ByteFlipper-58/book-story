@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_tts_fish_api_key_required">Fish Audio API anahtarı gerekli</string>
+    <string name="error_tts_fish_invalid_api_key">Geçersiz Fish Audio API anahtarı</string>
+    <string name="error_tts_fish_no_credit">Fish Audio: %1$s modeli için bakiye yetersiz</string>
+    <string name="error_tts_fish_rate_limit">Fish Audio istek sınırı — daha sonra tekrar deneyin</string>
+    <string name="error_tts_fish_http">Fish Audio hatası %1$d: %2$s</string>
+    <string name="error_tts_fish_unexpected_timestamps">Fish Audio beklenmeyen bir zaman damgası yanıtı döndürdü</string>
+    <string name="error_tts_enqueue_failed">Okuma sırasına eklenemedi</string>
+    <string name="error_tts_no_speakable_text">Okunabilir metin yok</string>
+    <string name="error_tts_missing_language_data">Eksik dil verisi: %1$s</string>
+    <string name="error_tts_generic">TTS hatası</string>
+    <string name="error_tts_load_voices_failed">Sesler yüklenemedi</string>
+    <string name="error_tts_load_system_voices_failed">Sistem sesleri yüklenemedi</string>
+    <string name="error_tts_load_more_voices_failed">Daha fazla ses yüklenemedi</string>
+    <string name="error_tts_preview_failed">Önizleme başarısız oldu</string>
+    <string name="error_translation_book_text_changed">Kitap metni değişti. Lütfen yeniden çevirin.</string>
+    <string name="error_translation_no_text">Bu kitapta çevrilecek metin yok.</string>
+    <string name="error_translation_provider_unavailable">Seçilen çeviri sağlayıcısı kullanılamıyor.</string>
+    <string name="error_translation_rate_limit_paused">Çeviri, sağlayıcının istek sınırı nedeniyle duraklatıldı. Otomatik olarak devam edecek.</string>
+    <string name="error_translation_failed_items">%1$d metin öğesi çevrilemedi.</string>
+    <string name="error_translation_book_failed">Kitap çevrilemedi.</string>
+    <string name="error_translation_text_failed">Metin çevrilemedi.</string>
+    <string name="error_translation_unsupported_language">Desteklenmeyen çeviri dili.</string>
+    <string name="error_translation_offline_unavailable">Çevrimdışı çeviri modelleri bu sürümde kullanılamıyor.</string>
+    <string name="error_translation_update_model_failed">Çeviri modeli güncellenemedi.</string>
+    <string name="error_translation_in_app_unavailable">Uygulama içi çeviri bu sürümde kullanılamıyor.</string>
+    <string name="error_translation_google_unavailable">Google Çeviri bu sürümde kullanılamıyor.</string>
+    <string name="error_translation_external_apps">Harici çeviri yüklü uygulamaları kullanır.</string>
+</resources>

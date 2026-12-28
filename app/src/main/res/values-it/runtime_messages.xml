@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_tts_fish_api_key_required">È necessaria una chiave API Fish Audio</string>
+    <string name="error_tts_fish_invalid_api_key">Chiave API Fish Audio non valida</string>
+    <string name="error_tts_fish_no_credit">Fish Audio: credito insufficiente per il modello %1$s</string>
+    <string name="error_tts_fish_rate_limit">Limite di richieste Fish Audio — riprova più tardi</string>
+    <string name="error_tts_fish_http">Errore Fish Audio %1$d: %2$s</string>
+    <string name="error_tts_fish_unexpected_timestamps">Fish Audio ha restituito una risposta di timestamp imprevista</string>
+    <string name="error_tts_enqueue_failed">Impossibile mettere in coda la frase</string>
+    <string name="error_tts_no_speakable_text">Nessun testo da leggere</string>
+    <string name="error_tts_missing_language_data">Dati della lingua mancanti: %1$s</string>
+    <string name="error_tts_generic">Errore TTS</string>
+    <string name="error_tts_load_voices_failed">Impossibile caricare le voci</string>
+    <string name="error_tts_load_system_voices_failed">Impossibile caricare le voci di sistema</string>
+    <string name="error_tts_load_more_voices_failed">Impossibile caricare altre voci</string>
+    <string name="error_tts_preview_failed">Anteprima non riuscita</string>
+    <string name="error_translation_book_text_changed">Il testo del libro è cambiato. Traducilo di nuovo.</string>
+    <string name="error_translation_no_text">Questo libro non contiene testo da tradurre.</string>
+    <string name="error_translation_provider_unavailable">Il fornitore di traduzione selezionato non è disponibile.</string>
+    <string name="error_translation_rate_limit_paused">Traduzione in pausa per il limite di richieste del fornitore. Riprenderà automaticamente.</string>
+    <string name="error_translation_failed_items">Impossibile tradurre %1$d elementi di testo.</string>
+    <string name="error_translation_book_failed">Impossibile tradurre il libro.</string>
+    <string name="error_translation_text_failed">Impossibile tradurre il testo.</string>
+    <string name="error_translation_unsupported_language">Lingua di traduzione non supportata.</string>
+    <string name="error_translation_offline_unavailable">I modelli di traduzione offline non sono disponibili in questa versione.</string>
+    <string name="error_translation_update_model_failed">Impossibile aggiornare il modello di traduzione.</string>
+    <string name="error_translation_in_app_unavailable">La traduzione integrata non è disponibile in questa versione.</string>
+    <string name="error_translation_google_unavailable">Google Traduttore non è disponibile in questa versione.</string>
+    <string name="error_translation_external_apps">La traduzione esterna utilizza le app installate.</string>
+</resources>

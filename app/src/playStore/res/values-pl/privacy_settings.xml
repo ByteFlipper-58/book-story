@@ -1,5 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="refresh">Odśwież</string>
+    <string name="privacy_settings">Reklamy i prywatność</string>
+    <string name="privacy_settings_desc">Zgoda na reklamy, opcje prywatności</string>
+    <string name="privacy_ads_subcategory">Prywatność reklam</string>
+    <string name="privacy_ads_consent_title">Zgoda na reklamy</string>
+    <string name="privacy_ads_consent_desc_ready">Reklamy mogą być żądane przy bieżącym stanie zgody.</string>
+    <string name="privacy_ads_consent_desc_limited">Reklamy są ograniczone do momentu uzyskania lub aktualizacji zgody.</string>
+    <string name="privacy_options_manage">Opcje prywatności</string>
+    <string name="privacy_options_updated">Zaktualizowano opcje prywatności.</string>
+    <string name="privacy_options_required_note">Google wymaga opcji prywatności w tym regionie. Użyj tego przycisku, aby zmienić lub wycofać zgodę na reklamy.</string>
+    <string name="privacy_options_not_required_note">Google nie wymaga formularza opcji prywatności dla bieżącego regionu lub stanu zgody.</string>
+    <string name="ad_inspector_open">Otwórz Ad Inspector</string>
+    <string name="app_open_ads_title">Reklamy przy otwarciu aplikacji</string>
+    <string name="app_open_ads_desc">Pokazuj reklamę po powrocie do aplikacji. Domyślnie wyłączone.</string>
     <string name="privacy_policy_subcategory">Polityka prywatności</string>
     <string name="privacy_policy_title">Polityka prywatności</string>
     <string name="privacy_policy_desc">Sprawdź, jak EverBook obsługuje dane lokalne, reklamy, analitykę i zgodę.</string>
+    <string name="native_ad_label">Reklama</string>
 </resources>

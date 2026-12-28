@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_guide_label">دليل</string>
+    <string name="book_guide_title">كيفية إضافة كتاب</string>
+    <string name="book_guide_welcome">هل أنت مستعد للقراءة أو الاستماع؟ تعرّف على كيفية إضافة كتاب من هاتفك إلى مكتبتك.</string>
+    <string name="book_guide_browse">الانتقال إلى «تصفح»</string>
+    <string name="book_guide_choose">اختر مجلدًا</string>
+    <string name="book_guide_another">إضافة مجلد آخر</string>
+    <string name="book_guide_access_error">تعذّر ربط المجلد. اختره مرة أخرى واسمح بالوصول.</string>
+    <string name="guide_books">الكتب</string>
+    <string name="guide_audio">الكتب الصوتية</string>
+    <string name="guide_format">كيف تم حفظ كتابك الصوتي؟</string>
+    <string name="guide_single">ملف واحد</string>
+    <string name="guide_tracks">مجلد فصول</string>
+    <string name="guide_discs">عدة أقراص</string>
+    <string name="guide_find">أين يوجد كتابك؟</string>
+    <string name="guide_prepare">تجهيز الكتاب الصوتي</string>
+    <string name="guide_book_intro">هل نزّلت كتابًا للتو؟ ابحث في «التنزيلات» وانقل الملف إلى مجلد «الكتب» على هاتفك.\nهل لديك مجلد مخصص للكتب بالفعل؟ يمكنك استخدامه.</string>
+    <string name="guide_single_intro">هل القصة بأكملها في ملف واحد؟ لا حاجة لتقسيمه إلى فصول.\nأنشئ مجلدًا باسم الكتاب وانقل الملف الصوتي إليه من «التنزيلات».</string>
+    <string name="guide_tracks_intro">ضع جميع فصول الكتاب الواحد في مجلد خاص بها.\nرقّم الملفات كما في المثال أدناه للحفاظ على ترتيب الاستماع.</string>
+    <string name="guide_discs_intro">هل يحتوي كل قرص على مقطع أول؟ احتفظ بهما في مجلدين منفصلين باسم «CD1» و«CD2».\nضع المجلدين داخل مجلد واحد باسم الكتاب.</string>
+    <string name="guide_connect">أرشِد EverBook إلى المجلد</string>
+    <string name="guide_connect_body">اضغط على «اختر مجلدًا» وافتح المجلد الذي يحتوي على الكتاب بالكامل.\nاضغط على «استخدام هذا المجلد» واسمح بالوصول.</string>
+    <string name="guide_ready">المجلد مربوط بالفعل</string>
+    <string name="guide_ready_body">هل كتابك داخل مجلد مربوط أو أحد مجلداته الفرعية؟ إذن كل شيء جاهز.\nإذا كان في مكان آخر، فأضف المجلد الذي يحتوي عليه.</string>
+    <string name="guide_read">حان وقت القراءة</string>
+    <string name="guide_listen">قبل بدء التشغيل</string>
+    <string name="guide_book_finish">في «تصفح»، اضغط على ملف الكتاب ثم على علامة الصح أعلى اليمين.\nاضغط على «إضافة». افتح «المكتبة» واضغط على الغلاف لبدء القراءة.</string>
+    <string name="guide_single_finish">في «تصفح»، حدد الملف الصوتي واضغط على علامة الصح أعلى اليمين.\nتحقق من العنوان والمدة. اضغط على «إضافة» وافتح الكتاب في «المكتبة».</string>
+    <string name="guide_tracks_finish">في «تصفح»، حدد الكتاب واضغط على علامة الصح أعلى اليمين.\nافتح «معاينة». هل جميع الفصول موجودة؟ اسحب المقبض الموجود على الجانب لنقل مقطع.\nاضغط على «تطبيق»، ثم «إضافة».</string>
+    <string name="guide_discs_finish">في «تصفح»، حدد الكتاب واضغط على علامة الصح أعلى اليمين.\nافتح «معاينة». تأكد من أن المقطع الأول في «CD2» يأتي بعد المقطع الأخير في «CD1». اسحب المقبض الموجود على الجانب لنقل مقطع.\nاضغط على «تطبيق»، ثم «إضافة».</string>
+    <string name="guide_merge">هل تظهر الأجزاء منفصلة؟ حددها جميعًا في «تصفح»، واضغط على علامة الصح، واختر «%1$s» قبل التحقق من الترتيب.</string>
+    <string name="guide_sample_title">جزيرة الكنز</string>
+    <string name="guide_sample">مثال</string>
+    <string name="guide_formats">التنسيقات المدعومة</string>
+    <string name="guide_extras">الغلاف والوصف</string>
+    <string name="guide_extras_folder">هل تريد غلافًا وملخصًا في مكتبتك؟ احفظ هذين الملفين بجانب الملفات الصوتية. كلاهما اختياري.</string>
+    <string name="guide_extras_discs">احفظ الغلاف والوصف في المجلد الرئيسي للكتاب، بجانب «CD1» و«CD2». كلاهما اختياري.</string>
+    <string name="guide_cover">استخدم صورة بصيغة JPG أو JPEG أو PNG أو GIF. وإذا لم تتوفر صورة منفصلة، فسيبحث EverBook عن الغلاف داخل الملف الصوتي.</string>
+    <string name="guide_description">احفظ الملخص كنص عادي. يمكنك أيضًا تسميته annotation.txt. اجعل حجمه أقل من 64 كيلوبايت. تستخدم المكتبة أول 4,000 حرف.</string>
+    <string name="guide_extras_choice">هل عُثر على عدة أغلفة؟ افتح «معاينة» واضغط على اسم الملف حتى يظهر الغلاف الذي تريده. اضغط على «تطبيق». سيُستورد الوصف تلقائيًا.</string>
+</resources>

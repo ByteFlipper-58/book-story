@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_import_summary">المقاطع: %1$d · الفصول: %2$d · %3$s</string>
+    <string name="audio_import_tracks">المقاطع · %1$d</string>
+    <string name="audio_import_open">معاينة</string>
+    <string name="audio_import_split">تقسيم إلى كتب</string>
+    <string name="audio_import_merge">دمج الصوتيات المحددة</string>
+    <string name="audio_import_apply">تطبيق</string>
+    <string name="audio_import_review">تحقق من التجميع</string>
+    <string name="audio_import_update">تحديث الكتاب الحالي</string>
+    <string name="audio_import_link">ربط مع %1$s</string>
+    <string name="audio_import_cover">الغلاف · %1$s</string>
+    <string name="audio_import_up">نقل للأعلى</string>
+    <string name="audio_import_down">نقل للأسفل</string>
+</resources>

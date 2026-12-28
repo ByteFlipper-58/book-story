@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tts_timing_approximate">Sincronização aproximada de palavras</string>
+    <string name="tts_timing_provider">Sincronização de palavras do provedor</string>
+</resources>

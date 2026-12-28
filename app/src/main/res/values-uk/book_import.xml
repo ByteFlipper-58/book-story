@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_selection">Вибрано %1$d із %2$d</string>
+    <string name="import_preparing">Підготовка книг…</string>
+    <string name="import_saving">Додаємо до бібліотеки…</string>
+    <string name="import_drag_hint">Потягніть за маркер, щоб змінити порядок треків</string>
+    <string name="import_drag_handle">Перемістити трек</string>
+</resources>

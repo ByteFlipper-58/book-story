@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_metadata_action">Метадані</string>
+    <string name="find_cover_online">Знайти обкладинку й метадані онлайн</string>
+    <string name="find_cover_online_desc">Пошук HD-обкладинок і даних у Google Books, OpenLibrary, iTunes, Audible, FantLab і Archive.org</string>
+    <string name="series">Серія</string>
+    <string name="series_not_set">Не вказано</string>
+    <string name="series_name_label">Назва серії</string>
+    <string name="series_name_hint">напр., Хроніки Дюни</string>
+    <string name="series_number_label">Номер книги</string>
+    <string name="series_number_hint">напр., 1 або 2.5</string>
+    <string name="series_changed">Серію оновлено.</string>
+    <string name="metadata_overline_ebook">Онлайн-каталог · Книга</string>
+    <string name="metadata_overline_audiobook">Онлайн-каталог · Аудіокнига</string>
+    <string name="metadata_search_title">Знайти метадані</string>
+    <string name="metadata_search_title_hint">Назва книги або ISBN</string>
+    <string name="metadata_author_hint">Автор (необов\'язково)</string>
+    <string name="metadata_search_action">Знайти</string>
+    <string name="metadata_clear_query_content_desc">Очистити назву</string>
+    <string name="metadata_clear_author_content_desc">Очистити автора</string>
+    <string name="metadata_source_all">Усі</string>
+    <string name="metadata_field_cover">HD-обкладинка</string>
+    <string name="metadata_field_title">Назва</string>
+    <string name="metadata_field_author">Автор</string>
+    <string name="metadata_field_description">Опис</string>
+    <string name="metadata_field_series">Серія</string>
+    <string name="metadata_best_match">Найкращий збіг</string>
+    <string name="metadata_more_matches">Інші результати</string>
+    <string name="metadata_apply_button">Застосувати</string>
+    <string name="metadata_searching">Шукаємо в 6 онлайн-каталогах книг і аудіокниг…</string>
+    <string name="metadata_applying">Застосовуємо метадані…</string>
+    <string name="metadata_error_title">Не вдалося завантажити метадані</string>
+    <string name="metadata_error_desc">Перевірте підключення до інтернету й спробуйте знову.</string>
+    <string name="metadata_google_rate_limit_desc">Google Books тимчасово обмежив запити. Спробуйте трохи пізніше або виберіть інший каталог нижче.</string>
+    <string name="metadata_empty_title">Нічого не знайдено</string>
+    <string name="metadata_empty_desc">Спробуйте скоротити назву або пошукати без автора.</string>
+    <string name="metadata_search_without_author">Без автора</string>
+    <string name="metadata_retry">Повторити</string>
+    <string name="metadata_partial_failure">Деякі джерела не відповіли: %1$s</string>
+    <string name="metadata_openlibrary_desc_on_apply">Повний опис завантажиться після вибору</string>
+    <string name="metadata_applied">Метадані оновлено.</string>
+    <string name="metadata_applied_without_cover">Метадані оновлено, але обкладинку не вдалося завантажити.</string>
+    <string name="metadata_nothing_to_apply">У вибраному результаті немає даних для позначених полів.</string>
+    <string name="metadata_select_at_least_one_field">Виберіть принаймні одне поле для заповнення.</string>
+</resources>

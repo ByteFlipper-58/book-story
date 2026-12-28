@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_selection">%1$d de %2$d seleccionados</string>
+    <string name="import_preparing">Preparando libros…</string>
+    <string name="import_saving">Añadiendo a la biblioteca…</string>
+    <string name="import_drag_hint">Arrastra el tirador para reordenar las pistas</string>
+    <string name="import_drag_handle">Reordenar pista</string>
+</resources>

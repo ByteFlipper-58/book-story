@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_metadata_action">البيانات الوصفية</string>
+    <string name="find_cover_online">البحث عن غلاف وبيانات وصفية</string>
+    <string name="find_cover_online_desc">ابحث عن أغلفة HD وتفاصيل الكتب عبر Google Books، OpenLibrary، iTunes، Audible، FantLab، Archive.org</string>
+    <string name="series">السلسلة</string>
+    <string name="series_not_set">غير محددة</string>
+    <string name="series_name_label">اسم السلسلة</string>
+    <string name="series_name_hint">مثلًا: سجلات كثيب</string>
+    <string name="series_number_label">رقم الكتاب</string>
+    <string name="series_number_hint">مثلًا: 1 أو 2.5</string>
+    <string name="series_changed">تم تحديث السلسلة.</string>
+    <string name="metadata_overline_ebook">فهرس عبر الإنترنت · كتاب إلكتروني</string>
+    <string name="metadata_overline_audiobook">فهرس عبر الإنترنت · كتاب صوتي</string>
+    <string name="metadata_search_title">البحث عن البيانات الوصفية</string>
+    <string name="metadata_search_title_hint">عنوان الكتاب أو ISBN</string>
+    <string name="metadata_author_hint">المؤلف (اختياري)</string>
+    <string name="metadata_search_action">بحث</string>
+    <string name="metadata_clear_query_content_desc">مسح العنوان</string>
+    <string name="metadata_clear_author_content_desc">مسح المؤلف</string>
+    <string name="metadata_source_all">الكل</string>
+    <string name="metadata_field_cover">غلاف HD</string>
+    <string name="metadata_field_title">العنوان</string>
+    <string name="metadata_field_author">المؤلف</string>
+    <string name="metadata_field_description">الوصف</string>
+    <string name="metadata_field_series">السلسلة</string>
+    <string name="metadata_best_match">أفضل تطابق</string>
+    <string name="metadata_more_matches">نتائج أخرى</string>
+    <string name="metadata_apply_button">تطبيق</string>
+    <string name="metadata_searching">جارٍ البحث في 6 فهارس للكتب والكتب الصوتية عبر الإنترنت…</string>
+    <string name="metadata_applying">جارٍ تطبيق البيانات الوصفية…</string>
+    <string name="metadata_error_title">تعذّر تحميل البيانات الوصفية</string>
+    <string name="metadata_error_desc">تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</string>
+    <string name="metadata_google_rate_limit_desc">قيّد Google Books الطلبات مؤقتًا. حاول مرة أخرى بعد قليل أو اختر فهرسًا آخر أدناه.</string>
+    <string name="metadata_empty_title">لم يتم العثور على نتائج</string>
+    <string name="metadata_empty_desc">جرّب تقصير العنوان أو البحث بدون اسم المؤلف.</string>
+    <string name="metadata_search_without_author">بدون المؤلف</string>
+    <string name="metadata_retry">إعادة المحاولة</string>
+    <string name="metadata_partial_failure">لم تستجب بعض المصادر: %1$s</string>
+    <string name="metadata_openlibrary_desc_on_apply">سيتم تحميل الوصف الكامل عند الاختيار</string>
+    <string name="metadata_applied">تم تحديث البيانات الوصفية.</string>
+    <string name="metadata_applied_without_cover">تم تحديث البيانات الوصفية، ولكن تعذّر تنزيل الغلاف.</string>
+    <string name="metadata_nothing_to_apply">لا يحتوي التطابق المحدد على بيانات للحقول المختارة.</string>
+    <string name="metadata_select_at_least_one_field">حدد حقلًا واحدًا على الأقل لتعبئته.</string>
+</resources>

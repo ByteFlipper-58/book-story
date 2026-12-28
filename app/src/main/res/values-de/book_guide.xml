@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_guide_label">Anleitung</string>
+    <string name="book_guide_title">So fügen Sie ein Buch hinzu</string>
+    <string name="book_guide_welcome">Möchten Sie lesen oder hören? Erfahren Sie, wie Sie ein Buch von Ihrem Smartphone zur Bibliothek hinzufügen.</string>
+    <string name="book_guide_browse">Zu „Durchsuchen“</string>
+    <string name="book_guide_choose">Ordner wählen</string>
+    <string name="book_guide_another">Weiteren Ordner hinzufügen</string>
+    <string name="book_guide_access_error">Der Ordner konnte nicht verbunden werden. Wählen Sie ihn erneut aus und erlauben Sie den Zugriff.</string>
+    <string name="guide_books">Bücher</string>
+    <string name="guide_audio">Hörbücher</string>
+    <string name="guide_format">Wie ist Ihr Hörbuch gespeichert?</string>
+    <string name="guide_single">Eine Datei</string>
+    <string name="guide_tracks">Ordner mit Kapiteln</string>
+    <string name="guide_discs">Mehrere Discs</string>
+    <string name="guide_find">Wo befindet sich Ihr Buch?</string>
+    <string name="guide_prepare">Hörbuch vorbereiten</string>
+    <string name="guide_book_intro">Haben Sie gerade ein Buch heruntergeladen? Schauen Sie in „Downloads“ nach und verschieben Sie die Datei in einen Ordner „Bücher“ auf Ihrem Smartphone.\nSie haben bereits einen Bücherordner? Verwenden Sie einfach diesen.</string>
+    <string name="guide_single_intro">Die ganze Geschichte in einer Datei? Sie müssen sie nicht in Kapitel aufteilen.\nErstellen Sie einen Ordner mit dem Buchtitel und verschieben Sie die Audiodatei aus „Downloads“ dorthin.</string>
+    <string name="guide_tracks_intro">Legen Sie alle Kapitel eines Buches in einen eigenen Ordner.\nNummerieren Sie die Dateien wie unten gezeigt, damit die Reihenfolge beim Hören stimmt.</string>
+    <string name="guide_discs_intro">Hat jede Disc einen ersten Titel? Bewahren Sie beide in getrennten Ordnern „CD1“ und „CD2“ auf.\nLegen Sie beide Ordner in einen gemeinsamen Ordner mit dem Buchtitel.</string>
+    <string name="guide_connect">Zeigen Sie EverBook den Ordner</string>
+    <string name="guide_connect_body">Tippen Sie auf „Ordner wählen“ und öffnen Sie den Ordner, der das ganze Buch enthält.\nTippen Sie auf „Diesen Ordner verwenden“ und erlauben Sie den Zugriff.</string>
+    <string name="guide_ready">Ein Ordner ist bereits verbunden</string>
+    <string name="guide_ready_body">Liegt Ihr Buch in einem verbundenen Ordner oder einem seiner Unterordner? Dann ist alles bereit.\nBefindet es sich woanders, fügen Sie den entsprechenden Ordner hinzu.</string>
+    <string name="guide_read">Zeit zum Lesen</string>
+    <string name="guide_listen">Bevor Sie auf Wiedergabe tippen</string>
+    <string name="guide_book_finish">Tippen Sie unter „Durchsuchen“ auf die Datei und dann oben rechts auf das Häkchen.\nTippen Sie auf „Hinzufügen“. Öffnen Sie die „Bibliothek“ und tippen Sie auf das Cover, um loszulesen.</string>
+    <string name="guide_single_finish">Wählen Sie unter „Durchsuchen“ die Audiodatei aus und tippen Sie oben rechts auf das Häkchen.\nPrüfen Sie Titel und Dauer. Tippen Sie auf „Hinzufügen“ und öffnen Sie das Buch in der „Bibliothek“.</string>
+    <string name="guide_tracks_finish">Wählen Sie unter „Durchsuchen“ das Buch aus und tippen Sie oben rechts auf das Häkchen.\nÖffnen Sie „Vorschau“. Sind alle Kapitel vorhanden? Ziehen Sie am Griff rechts, um einen Titel zu verschieben.\nTippen Sie auf „Anwenden“ und dann auf „Hinzufügen“.</string>
+    <string name="guide_discs_finish">Wählen Sie unter „Durchsuchen“ das Buch aus und tippen Sie oben rechts auf das Häkchen.\nÖffnen Sie „Vorschau“. Prüfen Sie, ob der erste Titel von „CD2“ direkt nach dem letzten Titel von „CD1“ kommt. Ziehen Sie am Griff rechts, um einen Titel zu verschieben.\nTippen Sie auf „Anwenden“ und dann auf „Hinzufügen“.</string>
+    <string name="guide_merge">Werden Teile getrennt angezeigt? Wählen Sie alle unter „Durchsuchen“ aus, tippen Sie auf das Häkchen und wählen Sie „%1$s“, bevor Sie die Reihenfolge prüfen.</string>
+    <string name="guide_sample_title">Die Schatzinsel</string>
+    <string name="guide_sample">Beispiel</string>
+    <string name="guide_formats">Unterstützte Formate</string>
+    <string name="guide_extras">Cover und Beschreibung</string>
+    <string name="guide_extras_folder">Möchten Sie ein Cover und eine Zusammenfassung in Ihrer Bibliothek sehen? Speichern Sie diese Dateien neben dem Audio. Beide sind optional.</string>
+    <string name="guide_extras_discs">Speichern Sie Cover und Beschreibung im Hauptordner des Buches neben „CD1“ und „CD2“. Beide Dateien sind optional.</string>
+    <string name="guide_cover">Verwenden Sie ein JPG-, JPEG-, PNG- oder GIF-Bild. Ohne separates Bild sucht EverBook nach einem Cover in der Audiodatei.</string>
+    <string name="guide_description">Speichern Sie die Zusammenfassung als reinen Text. Sie können die Datei auch annotation.txt nennen. Maximal 64 KB. In der Bibliothek werden die ersten 4.000 Zeichen verwendet.</string>
+    <string name="guide_extras_choice">Mehrere Cover gefunden? Öffnen Sie „Vorschau“ und tippen Sie auf den Dateinamen, bis das gewünschte Cover erscheint. Tippen Sie auf „Anwenden“. Die Beschreibung wird automatisch importiert.</string>
+</resources>

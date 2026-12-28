@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_guide_label">गाइड</string>
+    <string name="book_guide_title">पुस्तक कैसे जोड़ें</string>
+    <string name="book_guide_welcome">पढ़ने या सुनने के लिए तैयार हैं? देखें कि अपने फ़ोन से पुस्तकालय में पुस्तक कैसे जोड़ें।</string>
+    <string name="book_guide_browse">ब्राउज़ करें पर जाएँ</string>
+    <string name="book_guide_choose">फ़ोल्डर चुनें</string>
+    <string name="book_guide_another">एक और फ़ोल्डर जोड़ें</string>
+    <string name="book_guide_access_error">फ़ोल्डर कनेक्ट नहीं हो सका। इसे फिर से चुनें और एक्सेस की अनुमति दें।</string>
+    <string name="guide_books">पुस्तकें</string>
+    <string name="guide_audio">ऑडियोबुक</string>
+    <string name="guide_format">आपकी ऑडियोबुक किस रूप में सहेजी गई है?</string>
+    <string name="guide_single">एक फ़ाइल</string>
+    <string name="guide_tracks">अध्यायों वाला फ़ोल्डर</string>
+    <string name="guide_discs">कई डिस्क</string>
+    <string name="guide_find">आपकी पुस्तक कहाँ है?</string>
+    <string name="guide_prepare">अपनी ऑडियोबुक तैयार करें</string>
+    <string name="guide_book_intro">अभी कोई पुस्तक डाउनलोड की है? “डाउनलोड” फ़ोल्डर में देखें और फ़ाइल को अपने फ़ोन के “पुस्तकें” फ़ोल्डर में ले जाएँ।\nक्या आपके पास पहले से पुस्तकों का कोई फ़ोल्डर है? उसी का उपयोग करें।</string>
+    <string name="guide_single_intro">पूरी कहानी एक ही फ़ाइल में है? इसे अध्यायों में बाँटने की ज़रूरत नहीं है।\nपुस्तक के नाम से एक फ़ोल्डर बनाएँ और “डाउनलोड” से ऑडियो फ़ाइल वहाँ ले जाएँ।</string>
+    <string name="guide_tracks_intro">एक पुस्तक के सभी अध्यायों को उनके अलग फ़ोल्डर में रखें।\nउन्हें सही क्रम में सुनने के लिए नीचे दिखाए अनुसार फ़ाइलों को नंबर दें।</string>
+    <string name="guide_discs_intro">क्या हर डिस्क में ट्रैक 1 है? दोनों को अलग-अलग “CD1” और “CD2” फ़ोल्डर में रखें।\nदोनों फ़ोल्डरों को पुस्तक के नाम वाले एक मुख्य फ़ोल्डर में डालें।</string>
+    <string name="guide_connect">EverBook को फ़ोल्डर दिखाएँ</string>
+    <string name="guide_connect_body">“फ़ोल्डर चुनें” पर टैप करें और वह फ़ोल्डर खोलें जिसमें पूरी पुस्तक है।\n“इस फ़ोल्डर का उपयोग करें” पर टैप करें और एक्सेस की अनुमति दें।</string>
+    <string name="guide_ready">एक फ़ोल्डर पहले से कनेक्ट है</string>
+    <string name="guide_ready_body">क्या आपकी पुस्तक किसी कनेक्ट किए गए फ़ोल्डर या उसके किसी उप-फ़ोल्डर में है? तो सब तैयार है।\nयदि वह कहीं और है, तो उस वाले फ़ोल्डर को जोड़ें।</string>
+    <string name="guide_read">पढ़ने का समय</string>
+    <string name="guide_listen">चलाने से पहले जाँच लें</string>
+    <string name="guide_book_finish">“ब्राउज़ करें” में फ़ाइल पर टैप करें, फिर ऊपर दाईं ओर सही के निशान पर टैप करें।\n“जोड़ें” पर टैप करें। “पुस्तकालय” खोलें और पढ़ना शुरू करने के लिए कवर पर टैप करें।</string>
+    <string name="guide_single_finish">“ब्राउज़ करें” में ऑडियो फ़ाइल चुनें और ऊपर दाईं ओर सही के निशान पर टैप करें।\nशीर्षक और अवधि जाँचें। “जोड़ें” पर टैप करें और “पुस्तकालय” में पुस्तक खोलें।</string>
+    <string name="guide_tracks_finish">“ब्राउज़ करें” में पुस्तक चुनें और ऊपर दाईं ओर सही के निशान पर टैप करें।\n“पूर्वावलोकन” खोलें। क्या सभी अध्याय मौजूद हैं? किसी ट्रैक को ले जाने के लिए दाईं ओर का हैंडल खींचें।\n“लागू करें”, फिर “जोड़ें” पर टैप करें।</string>
+    <string name="guide_discs_finish">“ब्राउज़ करें” में पुस्तक चुनें और ऊपर दाईं ओर सही के निशान पर टैप करें।\n“पूर्वावलोकन” खोलें। जाँचें कि “CD1” के अंतिम ट्रैक के बाद “CD2” का पहला ट्रैक आता है। किसी ट्रैक को ले जाने के लिए दाईं ओर का हैंडल खींचें।\n“लागू करें”, फिर “जोड़ें” पर टैप करें।</string>
+    <string name="guide_merge">क्या भाग अलग-अलग दिख रहे हैं? “ब्राउज़ करें” में उन सभी को चुनें, सही के निशान पर टैप करें और क्रम जाँचने से पहले “%1$s” चुनें।</string>
+    <string name="guide_sample_title">ट्रेज़र आइलैंड</string>
+    <string name="guide_sample">उदाहरण</string>
+    <string name="guide_formats">समर्थित फ़ॉर्मेट</string>
+    <string name="guide_extras">कवर और विवरण</string>
+    <string name="guide_extras_folder">क्या आप पुस्तकालय में कवर और सारांश चाहते हैं? इन फ़ाइलों को ऑडियो के साथ सहेजें। दोनों वैकल्पिक हैं।</string>
+    <string name="guide_extras_discs">कवर और विवरण को मुख्य पुस्तक फ़ोल्डर में “CD1” और “CD2” के साथ सहेजें। दोनों फ़ाइलें वैकल्पिक हैं।</string>
+    <string name="guide_cover">JPG, JPEG, PNG या GIF छवि का उपयोग करें। अलग छवि न होने पर, EverBook ऑडियो फ़ाइल के अंदर कवर ढूँढता है।</string>
+    <string name="guide_description">सारांश को सादे टेक्स्ट के रूप में सहेजें। आप इसे annotation.txt नाम भी दे सकते हैं। फ़ाइल का आकार 64 KB से कम रखें। पुस्तकालय पहले 4,000 अक्षरों का उपयोग करता है।</string>
+    <string name="guide_extras_choice">क्या कई कवर मिले? “पूर्वावलोकन” खोलें और फ़ाइल नाम पर तब तक टैप करें जब तक मनचाहा कवर न दिख जाए। फिर “लागू करें” पर टैप करें। विवरण अपने आप आयात हो जाएगा।</string>
+</resources>

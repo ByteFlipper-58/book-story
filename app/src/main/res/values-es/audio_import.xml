@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_import_summary">%1$d pistas · %2$d capítulos · %3$s</string>
+    <string name="audio_import_tracks">Pistas · %1$d</string>
+    <string name="audio_import_open">Vista previa</string>
+    <string name="audio_import_split">Dividir en libros</string>
+    <string name="audio_import_merge">Combinar audio seleccionado</string>
+    <string name="audio_import_apply">Aplicar</string>
+    <string name="audio_import_review">Revisar agrupación</string>
+    <string name="audio_import_update">Actualizar libro existente</string>
+    <string name="audio_import_link">Vincular con %1$s</string>
+    <string name="audio_import_cover">Portada · %1$s</string>
+    <string name="audio_import_up">Mover arriba</string>
+    <string name="audio_import_down">Mover abajo</string>
+</resources>

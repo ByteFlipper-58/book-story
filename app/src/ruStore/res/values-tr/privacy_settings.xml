@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings">Reklam ve gizlilik</string>
+    <string name="refresh">Yenile</string>
+    <string name="privacy_settings_desc">Reklam izni, gizlilik seçenekleri</string>
+    <string name="privacy_ads_subcategory">Reklam gizliliği</string>
+    <string name="privacy_ads_consent_title">Reklam izni</string>
+    <string name="privacy_ads_consent_desc_ready">Mevcut izin durumuyla reklam istenebilir.</string>
+    <string name="privacy_ads_consent_desc_limited">İzin verilene veya güncellenene kadar reklamlar kısıtlanır.</string>
+    <string name="privacy_options_manage">Gizlilik seçenekleri</string>
+    <string name="privacy_options_updated">Gizlilik seçenekleri güncellendi.</string>
+    <string name="privacy_options_required_note">Google bu bölge için gizlilik seçeneklerini zorunlu kılıyor. Reklam iznini değiştirmek veya geri çekmek için bu düğmeyi kullanın.</string>
+    <string name="privacy_options_not_required_note">Google mevcut bölge veya izin durumu için gizlilik seçenekleri formu gerektirmiyor.</string>
+    <string name="ad_inspector_open">Ad Inspector\'ı aç</string>
+    <string name="app_open_ads_title">Uygulama açılış reklamları</string>
+    <string name="app_open_ads_desc">Uygulamaya geri döndüğünüzde bir reklam göster. Varsayılan olarak kapalıdır.</string>
+    <string name="privacy_policy_subcategory">Gizlilik Politikası</string>
+    <string name="privacy_policy_title">Gizlilik Politikası</string>
+    <string name="privacy_policy_desc">EverBook\'un yerel verileri, reklamları, analizleri ve onayı nasıl işlediğini inceleyin.</string>
+    <string name="native_ad_label">Reklam</string>
+</resources>

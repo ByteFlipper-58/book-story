@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_metadata_action">Meta veriler</string>
+    <string name="find_cover_online">Çevrimiçi kapak ve meta veri bul</string>
+    <string name="find_cover_online_desc">Google Books, OpenLibrary, iTunes, Audible, FantLab ve Archive.org üzerinde HD kapak ve bilgi arayın</string>
+    <string name="series">Seri</string>
+    <string name="series_not_set">Belirtilmedi</string>
+    <string name="series_name_label">Seri adı</string>
+    <string name="series_name_hint">ör. Dune Günlükleri</string>
+    <string name="series_number_label">Kitap numarası</string>
+    <string name="series_number_hint">ör. 1 veya 2.5</string>
+    <string name="series_changed">Seri güncellendi.</string>
+    <string name="metadata_overline_ebook">Çevrimiçi katalog · E-kitap</string>
+    <string name="metadata_overline_audiobook">Çevrimiçi katalog · Sesli kitap</string>
+    <string name="metadata_search_title">Meta veri bul</string>
+    <string name="metadata_search_title_hint">Kitap adı veya ISBN</string>
+    <string name="metadata_author_hint">Yazar (isteğe bağlı)</string>
+    <string name="metadata_search_action">Ara</string>
+    <string name="metadata_clear_query_content_desc">Başlığı temizle</string>
+    <string name="metadata_clear_author_content_desc">Yazarı temizle</string>
+    <string name="metadata_source_all">Tümü</string>
+    <string name="metadata_field_cover">HD kapak</string>
+    <string name="metadata_field_title">Başlık</string>
+    <string name="metadata_field_author">Yazar</string>
+    <string name="metadata_field_description">Açıklama</string>
+    <string name="metadata_field_series">Seri</string>
+    <string name="metadata_best_match">En iyi eşleşme</string>
+    <string name="metadata_more_matches">Diğer eşleşmeler</string>
+    <string name="metadata_apply_button">Uygula</string>
+    <string name="metadata_searching">6 çevrimiçi kitap ve sesli kitap kataloğunda aranıyor…</string>
+    <string name="metadata_applying">Meta veriler uygulanıyor…</string>
+    <string name="metadata_error_title">Meta veriler yüklenemedi</string>
+    <string name="metadata_error_desc">İnternet bağlantınızı kontrol edin ve tekrar deneyin.</string>
+    <string name="metadata_google_rate_limit_desc">Google Books istekleri geçici olarak sınırladı. Kısa bir süre sonra tekrar deneyin veya aşağıdan başka bir katalog seçin.</string>
+    <string name="metadata_empty_title">Eşleşme bulunamadı</string>
+    <string name="metadata_empty_desc">Başlığı kısaltmayı veya yazar olmadan aramayı deneyin.</string>
+    <string name="metadata_search_without_author">Yazar olmadan</string>
+    <string name="metadata_retry">Tekrar dene</string>
+    <string name="metadata_partial_failure">Bazı kaynaklar yanıt vermedi: %1$s</string>
+    <string name="metadata_openlibrary_desc_on_apply">Tam açıklama seçildiğinde yüklenir</string>
+    <string name="metadata_applied">Meta veriler güncellendi.</string>
+    <string name="metadata_applied_without_cover">Meta veriler güncellendi, ancak kapak indirilemedi.</string>
+    <string name="metadata_nothing_to_apply">Seçilen eşleşmede işaretli alanlar için veri yoktu.</string>
+    <string name="metadata_select_at_least_one_field">Doldurmak için en az bir alan seçin.</string>
+</resources>

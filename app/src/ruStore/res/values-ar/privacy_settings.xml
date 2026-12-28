@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings">الإعلانات والخصوصية</string>
+    <string name="refresh">تحديث</string>
+    <string name="privacy_settings_desc">الموافقة على الإعلانات، خيارات الخصوصية</string>
+    <string name="privacy_ads_subcategory">خصوصية الإعلانات</string>
+    <string name="privacy_ads_consent_title">الموافقة على الإعلانات</string>
+    <string name="privacy_ads_consent_desc_ready">يمكن طلب الإعلانات بحالة الموافقة الحالية.</string>
+    <string name="privacy_ads_consent_desc_limited">تكون الإعلانات محدودة حتى تتوفر الموافقة أو يتم تحديثها.</string>
+    <string name="privacy_options_manage">خيارات الخصوصية</string>
+    <string name="privacy_options_updated">تم تحديث خيارات الخصوصية.</string>
+    <string name="privacy_options_required_note">تتطلب Google خيارات الخصوصية لهذه المنطقة. استخدم هذا الزر لتغيير الموافقة على الإعلانات أو سحبها.</string>
+    <string name="privacy_options_not_required_note">لا تتطلب Google نموذج خيارات خصوصية للمنطقة أو حالة الموافقة الحالية.</string>
+    <string name="ad_inspector_open">فتح Ad Inspector</string>
+    <string name="app_open_ads_title">إعلانات فتح التطبيق</string>
+    <string name="app_open_ads_desc">عرض إعلان عند عودتك إلى التطبيق. معطّل افتراضيًا.</string>
+    <string name="privacy_policy_subcategory">سياسة الخصوصية</string>
+    <string name="privacy_policy_title">سياسة الخصوصية</string>
+    <string name="privacy_policy_desc">راجع كيف يتعامل EverBook مع البيانات المحلية والإعلانات والتحليلات والموافقة.</string>
+    <string name="native_ad_label">إعلان</string>
+</resources>

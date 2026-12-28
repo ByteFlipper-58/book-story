@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_import_summary">%1$d ट्रैक · %2$d अध्याय · %3$s</string>
+    <string name="audio_import_tracks">ट्रैक · %1$d</string>
+    <string name="audio_import_open">पूर्वावलोकन</string>
+    <string name="audio_import_split">पुस्तकों में विभाजित करें</string>
+    <string name="audio_import_merge">चयनित ऑडियो मर्ज करें</string>
+    <string name="audio_import_apply">लागू करें</string>
+    <string name="audio_import_review">समूहन जाँचें</string>
+    <string name="audio_import_update">मौजूदा पुस्तक अपडेट करें</string>
+    <string name="audio_import_link">%1$s से लिंक करें</string>
+    <string name="audio_import_cover">कवर · %1$s</string>
+    <string name="audio_import_up">ऊपर ले जाएँ</string>
+    <string name="audio_import_down">नीचे ले जाएँ</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_metadata_action">Metadados</string>
+    <string name="find_cover_online">Buscar capa e metadados online</string>
+    <string name="find_cover_online_desc">Busque capas HD e detalhes em Google Books, OpenLibrary, iTunes, Audible, FantLab e Archive.org</string>
+    <string name="series">Série</string>
+    <string name="series_not_set">Não definida</string>
+    <string name="series_name_label">Nome da série</string>
+    <string name="series_name_hint">ex.: Crônicas de Duna</string>
+    <string name="series_number_label">Número do livro</string>
+    <string name="series_number_hint">ex.: 1 ou 2.5</string>
+    <string name="series_changed">Série atualizada.</string>
+    <string name="metadata_overline_ebook">Catálogo online · eBook</string>
+    <string name="metadata_overline_audiobook">Catálogo online · Audiolivro</string>
+    <string name="metadata_search_title">Buscar metadados</string>
+    <string name="metadata_search_title_hint">Título do livro ou ISBN</string>
+    <string name="metadata_author_hint">Autor (opcional)</string>
+    <string name="metadata_search_action">Buscar</string>
+    <string name="metadata_clear_query_content_desc">Limpar título</string>
+    <string name="metadata_clear_author_content_desc">Limpar autor</string>
+    <string name="metadata_source_all">Todos</string>
+    <string name="metadata_field_cover">Capa HD</string>
+    <string name="metadata_field_title">Título</string>
+    <string name="metadata_field_author">Autor</string>
+    <string name="metadata_field_description">Descrição</string>
+    <string name="metadata_field_series">Série</string>
+    <string name="metadata_best_match">Melhor resultado</string>
+    <string name="metadata_more_matches">Mais resultados</string>
+    <string name="metadata_apply_button">Aplicar</string>
+    <string name="metadata_searching">Buscando em 6 catálogos online de livros e audiolivros…</string>
+    <string name="metadata_applying">Aplicando metadados…</string>
+    <string name="metadata_error_title">Não foi possível carregar os metadados</string>
+    <string name="metadata_error_desc">Verifique sua conexão com a internet e tente novamente.</string>
+    <string name="metadata_google_rate_limit_desc">O Google Books limitou temporariamente as solicitações. Tente novamente em breve ou escolha outro catálogo abaixo.</string>
+    <string name="metadata_empty_title">Nenhum resultado encontrado</string>
+    <string name="metadata_empty_desc">Tente encurtar o título ou buscar sem o autor.</string>
+    <string name="metadata_search_without_author">Sem autor</string>
+    <string name="metadata_retry">Tentar novamente</string>
+    <string name="metadata_partial_failure">Algumas fontes não responderam: %1$s</string>
+    <string name="metadata_openlibrary_desc_on_apply">A descrição completa é carregada ao selecionar</string>
+    <string name="metadata_applied">Metadados atualizados.</string>
+    <string name="metadata_applied_without_cover">Metadados atualizados, mas não foi possível baixar a capa.</string>
+    <string name="metadata_nothing_to_apply">O resultado selecionado não tinha dados para os campos escolhidos.</string>
+    <string name="metadata_select_at_least_one_field">Selecione pelo menos um campo para preencher.</string>
+</resources>

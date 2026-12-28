@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_selection">تم تحديد %1$d من %2$d</string>
+    <string name="import_preparing">جارٍ تجهيز الكتب…</string>
+    <string name="import_saving">جارٍ الإضافة إلى المكتبة…</string>
+    <string name="import_drag_hint">اسحب المقبض لإعادة ترتيب المقاطع</string>
+    <string name="import_drag_handle">إعادة ترتيب المقطع</string>
+</resources>

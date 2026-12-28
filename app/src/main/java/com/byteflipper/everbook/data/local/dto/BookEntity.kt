@@ -25,5 +25,14 @@ data class BookEntity(
     val pdfReadingMode: String = "PARSED_TEXT",
     val pdfTextModeAvailable: Boolean = true,
     val pdfPageIndex: Int = 0,
-    val pdfPageOffset: Int = 0
+    val pdfPageOffset: Int = 0,
+    val mediaType: String = "EBOOK",
+    val audioTrackIndex: Int = 0,
+    val audioPositionMs: Long = 0L,
+    val audioDurationMs: Long = 0L,
+    val audioPlaybackSpeed: Float = 1.0f,
+    val audioSkipSilence: Boolean = false,
+    val audioBoostDb: Int = 0,
+    val series: String? = null,
+    val seriesNumber: String? = null
 )

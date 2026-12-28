@@ -27,22 +27,30 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
 
+enum class BookInfoActionPosition {
+    START,
+    MIDDLE,
+    END
+}
+
 @Composable
 fun BookInfoLayoutActionsItem(
     modifier: Modifier = Modifier,
-    alignmentStart: Boolean,
+    position: BookInfoActionPosition,
     title: String,
     @androidx.annotation.DrawableRes icon: Int,
     onClick: () -> Unit
 ) {
-    val shape = remember(alignmentStart) {
-        when (alignmentStart) {
-            true -> RoundedCornerShape(
+    val shape = remember(position) {
+        when (position) {
+            BookInfoActionPosition.START -> RoundedCornerShape(
                 topEnd = 4.dp,
                 bottomEnd = 4.dp
             )
 
-            false -> RoundedCornerShape(
+            BookInfoActionPosition.MIDDLE -> RoundedCornerShape(4.dp)
+
+            BookInfoActionPosition.END -> RoundedCornerShape(
                 topStart = 4.dp,
                 bottomStart = 4.dp
             )
@@ -54,7 +62,7 @@ fun BookInfoLayoutActionsItem(
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable { onClick() }
-            .padding(vertical = 18.dp),
+            .padding(vertical = 18.dp, horizontal = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -68,7 +76,8 @@ fun BookInfoLayoutActionsItem(
             text = title,
             style = MaterialTheme.typography.labelMedium.copy(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            ),
+            maxLines = 1
         )
     }
 }

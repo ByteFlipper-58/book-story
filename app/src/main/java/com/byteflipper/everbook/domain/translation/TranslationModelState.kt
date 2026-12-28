@@ -13,5 +13,6 @@ import androidx.compose.runtime.Immutable
 data class TranslationModelState(
     val language: TranslationLanguage,
     val downloaded: Boolean,
-    val supported: Boolean
+    val supported: Boolean,
+    val builtIn: Boolean = false
 )

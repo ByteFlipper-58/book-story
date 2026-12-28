@@ -1,0 +1,4 @@
+<resources>
+    <string name="tts_timing_approximate">Approximate word synchronization</string>
+    <string name="tts_timing_provider">Provider word synchronization</string>
+</resources>

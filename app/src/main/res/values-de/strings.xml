@@ -31,7 +31,6 @@
     <string name="edit">Bearbeiten</string>
 
     <!-- Dialog Descriptions -->
-    <string name="add_books_description">Sie können auswählen, welche Bücher Sie hinzufügen möchten.\nSie können den Titel und das Coverbild des Buches später bearbeiten.\nDer Ladevorgang kann bis zu einigen Minuten dauern.</string>
     <string name="move_books_description">Wählen Sie die Kategorie aus, in die Sie alle ausgewählten Bücher(%1$s) verschieben möchten.\nAlle ausgewählten Bücher werden in die ausgewählte Kategorie verschoben.</string>
     <string name="delete_books_description">Alle ausgewählten Bücher(%1$s) werden aus der Datenbank gelöscht.\nDie ausgewählten Bücher werden nicht von Ihrem Gerät gelöscht.</string>
     <string name="delete_book_description">Dieses Buch wird aus der Datenbank gelöscht.\nDieses Buch wird nicht von Ihrem Gerät gelöscht.</string>
@@ -82,7 +81,6 @@
     <string name="translate">Übersetzen</string>
     <string name="dictionary">Wörterbuch</string>
     <string name="next">Weiter</string>
-    <string name="yes_go_to_help">Ja, gehe zur Hilfe</string>
     <string name="no">Nein</string>
     <string name="done">Fertig</string>
     <string name="enable">Aktivieren</string>
@@ -453,7 +451,6 @@
     <string name="start_privacy_policy_accept">Ich akzeptiere die Datenschutzerklärung</string>
     <string name="privacy_policy_icon_content_desc">Symbol der Datenschutzerklärung</string>
     <string name="start_done">Alles erledigt!</string>
-    <string name="start_done_desc">Du hast die Grundeinstellungen der App erfolgreich abgeschlossen.\nMöchtest du lernen, wie man die App benutzt, indem du den Hilfebildschirm liest?</string>
 
     <!-- History -->
     <string name="today">Heute</string>

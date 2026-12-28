@@ -39,6 +39,9 @@ object SettingsScreen : Screen, Parcelable {
             navigateToReaderSettings = {
                 navigator.push(ReaderSettingsScreen)
             },
+            navigateToTtsSettings = {
+                navigator.push(TtsSettingsScreen)
+            },
             navigateToBrowseSettings = {
                 navigator.push(BrowseSettingsScreen)
             },

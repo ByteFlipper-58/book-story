@@ -11,26 +11,36 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.byteflipper.everbook.presentation.browse.AddBookGuide
 
 @Composable
 fun StartDoneScaffold(
     navigateToBrowse: () -> Unit,
     navigateToHelp: () -> Unit
 ) {
+    var showGuide by rememberSaveable { mutableStateOf(false) }
+    if (showGuide) {
+        AddBookGuide(onDismiss = { showGuide = false })
+    }
     Scaffold(
         modifier = Modifier
             .fillMaxSize(),
         bottomBar = {
             StartDoneBottomBar(
                 navigateToBrowse = navigateToBrowse,
-                navigateToHelp = navigateToHelp
+                openGuide = { showGuide = true }
             )
         },
         containerColor = MaterialTheme.colorScheme.surface
     ) {
         StartDoneLayout(
-            paddingValues = it
+            paddingValues = it,
+            navigateToHelp = navigateToHelp
         )
     }
 }

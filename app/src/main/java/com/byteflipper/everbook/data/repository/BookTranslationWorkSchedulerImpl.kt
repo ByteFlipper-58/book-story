@@ -43,12 +43,8 @@ class BookTranslationWorkSchedulerImpl @Inject constructor(
 
         val requiredNetworkType = when (translation.providerMode) {
             TranslationProviderMode.GOOGLE_TRANSLATE -> NetworkType.CONNECTED
-            TranslationProviderMode.IN_APP -> if (translation.requireWifi) {
-                NetworkType.UNMETERED
-            } else {
-                NetworkType.NOT_REQUIRED
-            }
-
+            // Wi-Fi only applies to missing models. Installed models work offline.
+            TranslationProviderMode.IN_APP,
             TranslationProviderMode.EXTERNAL -> NetworkType.NOT_REQUIRED
         }
         val request = OneTimeWorkRequestBuilder<BookTranslationWorker>()

@@ -8,7 +8,7 @@
 package com.byteflipper.everbook.presentation.pdf_reader
 
 import android.graphics.Bitmap
-import android.view.View
+import com.byteflipper.everbook.domain.distribution.ReaderInlineViewFactory
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
@@ -43,7 +43,7 @@ fun PdfReaderContent(
     pinchZoom: Boolean,
     fullscreenMode: Boolean,
     inlineContentPlacements: List<ReaderInlineContentPlacement>,
-    createInlineContentView: (Long) -> View?,
+    createInlineContentView: ReaderInlineViewFactory,
     renderPage: suspend (pageIndex: Int, targetWidth: Int) -> Bitmap?,
     menuVisibility: (PdfReaderEvent.OnMenuVisibility) -> Unit,
     scrollToPage: (PdfReaderEvent.OnScrollToPage) -> Unit,

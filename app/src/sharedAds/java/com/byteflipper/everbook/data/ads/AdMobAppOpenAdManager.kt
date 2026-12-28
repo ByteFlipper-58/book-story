@@ -27,7 +27,6 @@ import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
-import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.appopen.AppOpenAd
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -64,7 +63,7 @@ class AdMobAppOpenAdManager @Inject constructor(
     private var adLoadTime = 0L
     private var isLoading = false
     private var isShowing = false
-    private var isMobileAdsInitialized = false
+    private var generation = 0L
     private var isStarted = false
 
     fun start() {
@@ -118,7 +117,8 @@ class AdMobAppOpenAdManager @Inject constructor(
         privacyConsentManager.requestConsentIfNeeded(activity) {
             if (!canServeAds() || !privacyConsentManager.canRequestAds(activity)) return@requestConsentIfNeeded
 
-            initializeAndLoad(activity)
+            if (currentActivity !== activity || activity.isFinishing || activity.isDestroyed) return@requestConsentIfNeeded
+            AdMobInitializer.whenReady(activity, this) { loadAdIfNeeded() }
             showAdIfAvailable(activity)
         }
     }
@@ -138,19 +138,12 @@ class AdMobAppOpenAdManager @Inject constructor(
         if (currentActivity === activity) currentActivity = null
     }
 
-    private fun initializeAndLoad(activity: ComponentActivity) {
-        if (isMobileAdsInitialized) {
-            loadAdIfNeeded()
-            return
-        }
-
-        isMobileAdsInitialized = true
-        MobileAds.initialize(activity) { loadAdIfNeeded() }
-    }
-
     private fun loadAdIfNeeded() {
-        if (!isMobileAdsInitialized || !canServeAds() || isLoading || isAdAvailable()) return
+        if (!AdMobInitializer.ready || !canServeAds() || isLoading || isAdAvailable()) return
 
+        val activity = currentActivity ?: return
+        if (activity.isDestroyed || activity.isFinishing || !privacyConsentManager.canRequestAds(activity)) return
+        val request = generation
         isLoading = true
         AppOpenAd.load(
             application,
@@ -158,12 +151,14 @@ class AdMobAppOpenAdManager @Inject constructor(
             AdRequest.Builder().build(),
             object : AppOpenAd.AppOpenAdLoadCallback() {
                 override fun onAdLoaded(ad: AppOpenAd) {
+                    if (request != generation) return
                     isLoading = false
                     appOpenAd = ad
                     adLoadTime = Date().time
                 }
 
                 override fun onAdFailedToLoad(error: LoadAdError) {
+                    if (request != generation) return
                     isLoading = false
                     appOpenAd = null
                     Log.w(TAG, "App Open ad failed to load: ${error.code} ${error.message}")
@@ -206,6 +201,8 @@ class AdMobAppOpenAdManager @Inject constructor(
     }
 
     private fun clearAd() {
+        generation++
+        AdMobInitializer.cancel(this)
         appOpenAd = null
         adLoadTime = 0L
         isLoading = false

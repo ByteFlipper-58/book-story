@@ -21,11 +21,13 @@ import com.byteflipper.everbook.domain.util.ID
 @Immutable
 sealed class SettingsEvent {
     data class OnGrantPersistableUriPermission(
-        val uri: Uri
+        val uri: Uri,
+        val onComplete: (Boolean) -> Unit
     ) : SettingsEvent()
 
     data class OnReleasePersistableUriPermission(
-        val uri: Uri
+        val uri: Uri,
+        val onComplete: () -> Unit
     ) : SettingsEvent()
 
     data class OnSelectColorPreset(

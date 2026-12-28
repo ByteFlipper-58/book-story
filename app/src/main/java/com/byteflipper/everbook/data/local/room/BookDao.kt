@@ -54,11 +54,89 @@ interface BookDao {
     @Query("UPDATE bookentity SET categoryId = :categoryId WHERE id IN (:bookIds)")
     suspend fun updateCategoryForBooks(bookIds: List<Int>, categoryId: Int)
 
+    @Query("UPDATE bookentity SET image = :image WHERE id = :bookId")
+    suspend fun updateCover(bookId: Int, image: String?)
+
+    @androidx.room.Transaction
+    suspend fun replaceMetadata(
+        bookId: Int,
+        title: String?,
+        author: String?,
+        description: String?,
+        series: String?,
+        seriesNumber: String?,
+        image: String?
+    ): String? {
+        val oldImage = if (image != null) findBookById(bookId).image else null
+        check(updateMetadata(bookId, title, author, description, series, seriesNumber, image) == 1)
+        return oldImage
+    }
+
+    @Query("""
+        UPDATE bookentity SET image = COALESCE(:image, image), title = COALESCE(:title, title),
+            author = COALESCE(:author, author),
+            description = COALESCE(:description, description),
+            series = COALESCE(:series, series),
+            seriesNumber = CASE WHEN :series IS NULL THEN seriesNumber ELSE :seriesNumber END
+        WHERE id = :bookId
+    """)
+    suspend fun updateMetadata(
+        bookId: Int,
+        title: String?,
+        author: String?,
+        description: String?,
+        series: String?,
+        seriesNumber: String?,
+        image: String? = null
+    ): Int
+
+    @Query("""
+        UPDATE bookentity SET title = :title, author = :author, description = :description,
+            filePath = :filePath, series = :series, seriesNumber = :seriesNumber WHERE id = :bookId
+    """)
+    suspend fun updateBookDetails(
+        bookId: Int,
+        title: String,
+        author: String?,
+        description: String?,
+        filePath: String,
+        series: String? = null,
+        seriesNumber: String? = null
+    )
+
     @Delete
     suspend fun deleteBooks(books: List<BookEntity>)
 
     @Update
     suspend fun updateBooks(books: List<BookEntity>)
+
+    @Query("UPDATE bookentity SET scrollIndex = :readerIndex, scrollOffset = 0, progress = :progress WHERE id = :bookId")
+    suspend fun updateReadingPosition(bookId: Int, readerIndex: Int, progress: Float)
+
+    @Query("UPDATE bookentity SET categoryId = :next WHERE id = :bookId AND categoryId = :expected")
+    suspend fun updateCategoryIfUnchanged(bookId: Int, expected: Int, next: Int)
+
+    @Query(
+        "UPDATE bookentity SET audioTrackIndex = :trackIndex, audioPositionMs = :positionMs, " +
+            "progress = :progress WHERE id = :bookId"
+    )
+    suspend fun updateAudioPlaybackPosition(
+        bookId: Int,
+        trackIndex: Int,
+        positionMs: Long,
+        progress: Float
+    )
+
+    @Query(
+        "UPDATE bookentity SET audioPlaybackSpeed = :speed, audioSkipSilence = :skipSilence, " +
+            "audioBoostDb = :boostDb WHERE id = :bookId"
+    )
+    suspend fun updateAudioSettings(
+        bookId: Int,
+        speed: Float,
+        skipSilence: Boolean,
+        boostDb: Int
+    )
     /* - - - - - - - - - - - - - - - - - - - - - - */
 
 

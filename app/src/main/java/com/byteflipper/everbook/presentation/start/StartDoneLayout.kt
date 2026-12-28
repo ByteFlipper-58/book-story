@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,14 +32,15 @@ import com.byteflipper.everbook.presentation.core.components.common.StyledText
 
 @Composable
 fun StartDoneLayout(
-    paddingValues: PaddingValues
+    paddingValues: PaddingValues,
+    navigateToHelp: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(paddingValues)
-            .padding(48.dp),
+            .padding(horizontal = 32.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -58,11 +60,15 @@ fun StartDoneLayout(
         )
         Spacer(modifier = Modifier.height(4.dp))
         StyledText(
-            text = stringResource(id = R.string.start_done_desc),
+            text = stringResource(id = R.string.book_guide_welcome),
             style = MaterialTheme.typography.bodyMedium.copy(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
         )
+
+        TextButton(onClick = navigateToHelp) {
+            StyledText(text = stringResource(R.string.help_screen))
+        }
     }
 }

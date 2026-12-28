@@ -65,6 +65,16 @@ class Navigator @AssistedInject constructor(
         items.add(targetScreen)
     }
 
+    /** Return in a single transition, without briefly composing intermediate screens. */
+    fun popTo(fallback: Screen, matches: (Screen) -> Boolean) {
+        val stack = items.value
+        val index = stack.indexOfLast(matches)
+        if (index >= 0 && index == stack.lastIndex) return
+        changeStackEvent(StackEvent.Pop)
+        savedStateHandle["items"] = if (index < 0) mutableListOf(fallback)
+            else stack.take(index + 1).toMutableList()
+    }
+
     fun pop(popping: Boolean = true) {
         if (items.value.count() > 1) {
             changeStackEvent(

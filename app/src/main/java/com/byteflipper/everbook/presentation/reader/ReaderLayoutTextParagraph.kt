@@ -10,6 +10,7 @@ package com.byteflipper.everbook.presentation.reader
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,10 +22,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -68,12 +71,28 @@ private fun AnnotatedString.withAnnotations(
     focusedBookmarkId: Int?,
     noteColor: Color,
     focusColor: Color,
-    focusIntensity: Float
+    focusIntensity: Float,
+    ttsCharRange: IntRange? = null,
+    ttsWordHighlightColor: Color = Color.Unspecified
 ): AnnotatedString {
-    if (annotations.isEmpty()) return this
+    if (annotations.isEmpty() && ttsCharRange == null) return this
     val length = this.length
     return buildAnnotatedString {
         append(this@withAnnotations)
+        if (ttsCharRange != null && ttsWordHighlightColor != Color.Unspecified) {
+            val ttsStart = ttsCharRange.first.coerceIn(0, length)
+            val ttsEnd = (ttsCharRange.last + 1).coerceIn(ttsStart, length)
+            if (ttsEnd > ttsStart) {
+                addStyle(
+                    SpanStyle(
+                        background = ttsWordHighlightColor.copy(alpha = 0.28f),
+                        fontWeight = FontWeight.Medium
+                    ),
+                    ttsStart,
+                    ttsEnd
+                )
+            }
+        }
         annotations.forEach { annotation ->
             val start = annotation.charStart.coerceIn(0, length)
             val end = annotation.charEnd.coerceIn(start, length)
@@ -153,6 +172,9 @@ fun LazyItemScope.ReaderLayoutTextParagraph(
     toggleTranslationOriginal: (ReaderEvent.OnToggleTranslationOriginal) -> Unit,
     menuVisibility: (ReaderEvent.OnMenuVisibility) -> Unit
 ) {
+    val ttsHighlight = LocalTtsHighlightReaderIndex.current == readerIndex
+    val ttsCharRange = if (ttsHighlight) LocalTtsHighlightCharRange.current else null
+    val onTtsSeek = LocalTtsOnSeekToReaderIndex.current
     val rawText = paragraph.line.text
     val paragraphTextStyle = TextStyle(
         fontFamily = fontFamily.font,
@@ -203,14 +225,27 @@ fun LazyItemScope.ReaderLayoutTextParagraph(
         return
     }
 
-    val matches = INLINE_REGEX.findAll(rawText).toList()
+    val mathEnabled = com.byteflipper.everbook.math.MathConfig.enabled
+    val matches = remember(rawText, mathEnabled) {
+        if (mathEnabled && '$' in rawText) INLINE_REGEX.findAll(rawText).toList() else emptyList()
+    }
 
     // Если формул нет или рендер выключен – используем прежний вывод
-    if (matches.isEmpty() || !com.byteflipper.everbook.math.MathConfig.enabled) {
+    if (matches.isEmpty()) {
         val focused = highlights.any { it.id == focusedBookmarkId }
         val focusIntensity = remember { Animatable(0f) }
         var textPositionInRoot by remember { mutableStateOf(Offset.Zero) }
         var textLayoutResult by remember { mutableStateOf<TextLayoutResult?>(null) }
+        if (ttsCharRange != null) {
+            val report = LocalTtsLineCenter.current
+            val layout = textLayoutResult
+            val offset = layout?.let { annotationOffset(ttsCharRange.first, it.layoutInput.text.length) }
+            if (layout != null && offset != null && report != null) {
+                val line = layout.getLineForOffset(offset)
+                val center = (layout.getLineTop(line) + layout.getLineBottom(line)) / 2f
+                SideEffect { report(center) }
+            }
+        }
         LaunchedEffect(focused) {
             if (focused) {
                 focusIntensity.snapTo(0f)
@@ -225,6 +260,16 @@ fun LazyItemScope.ReaderLayoutTextParagraph(
             modifier = Modifier
                 .animateItem(fadeInSpec = null, fadeOutSpec = null)
                 .fillMaxWidth()
+                .then(
+                    if (ttsHighlight) {
+                        Modifier.background(
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                            shape = RoundedCornerShape(6.dp)
+                        )
+                    } else {
+                        Modifier
+                    }
+                )
         ) {
         Column(
             modifier = Modifier
@@ -241,14 +286,17 @@ fun LazyItemScope.ReaderLayoutTextParagraph(
                 focusedBookmarkId,
                     noteColor,
                     focusColor,
-                    focusIntensity.value
+                    focusIntensity.value,
+                    ttsCharRange
                 ) {
                 paragraph.line.withAnnotations(
                     annotations = highlights,
                     focusedBookmarkId = focusedBookmarkId,
                     noteColor = noteColor,
                     focusColor = focusColor,
-                    focusIntensity = focusIntensity.value
+                    focusIntensity = focusIntensity.value,
+                    ttsCharRange = ttsCharRange,
+                    ttsWordHighlightColor = noteColor
                 )
             }
             StyledText(
@@ -256,7 +304,7 @@ fun LazyItemScope.ReaderLayoutTextParagraph(
                 modifier = Modifier
                     .onGloballyPositioned { textPositionInRoot = it.positionInRoot() }
                     .doubleTapPriorityGestures(
-                    enabled = toolbarHidden && (doubleClickTranslation || highlights.isNotEmpty()),
+                    enabled = toolbarHidden && (onTtsSeek != null || doubleClickTranslation || highlights.isNotEmpty()),
                     onTap = { tapPosition ->
                         val tappedOffset = textLayoutResult?.getOffsetForPosition(tapPosition)
                         val annotation = tappedOffset?.let { offset ->
@@ -287,7 +335,9 @@ fun LazyItemScope.ReaderLayoutTextParagraph(
                         }
                     },
                     onDoubleTap = {
-                        if (doubleClickTranslation && TranslationFeature.INLINE_TRANSLATION_ENABLED) {
+                        if (onTtsSeek != null) {
+                            onTtsSeek(readerIndex)
+                        } else if (doubleClickTranslation && TranslationFeature.INLINE_TRANSLATION_ENABLED) {
                             translateText(
                                 ReaderEvent.OnTranslateText(
                                     textToTranslate = paragraph.line.text,
@@ -318,7 +368,8 @@ fun LazyItemScope.ReaderLayoutTextParagraph(
                     { layoutResult ->
                         textLayoutResult = layoutResult
                         highlights.forEach { annotation ->
-                            val offset = annotation.charStart.coerceIn(0, rawText.length)
+                            val offset = annotationOffset(annotation.charStart, layoutResult.layoutInput.text.length)
+                                ?: return@forEach
                             onAnnotationTextLayout(
                                 annotation.id,
                                 layoutResult.getBoundingBox(offset).top

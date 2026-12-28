@@ -7,7 +7,7 @@
 
 package com.byteflipper.everbook.presentation.core.constants
 
-fun provideExtensions() = listOf(
+fun provideEbookExtensions() = listOf(
     ".epub",
     ".pdf",
     ".fb2",
@@ -17,9 +17,37 @@ fun provideExtensions() = listOf(
     ".md"
 )
 
+fun provideAudioExtensions() = listOf(
+    ".m4b",
+    ".m4a",
+    ".mp3",
+    ".opus",
+    ".ogg",
+    ".flac",
+    ".aac",
+    ".wav"
+)
+
+fun provideExtensions() = provideEbookExtensions() + provideAudioExtensions()
+
 fun provideImageExtensions() = listOf(
     ".png",
     ".jpg",
     ".jpeg",
     ".gif"
 )
+
+fun String.isAudioFileName(): Boolean {
+    val lower = lowercase().trim()
+    return provideAudioExtensions().any { lower.endsWith(it) }
+}
+
+fun String.isEbookFileName(): Boolean {
+    val lower = lowercase().trim()
+    return provideEbookExtensions().any { lower.endsWith(it) }
+}
+
+fun String.isMp4AudioFileName(): Boolean {
+    val lower = lowercase().trim()
+    return lower.endsWith(".m4b") || lower.endsWith(".m4a") || lower.endsWith(".mp4")
+}

@@ -5,63 +5,69 @@
  * SPDX-License-Identifier: GPL-3.0-only
  */
 
-@file:OptIn(
-    androidx.compose.foundation.ExperimentalFoundationApi::class,
-    androidx.compose.foundation.layout.ExperimentalLayoutApi::class
-)
-
 package com.byteflipper.everbook.presentation.settings.translator.models
-import androidx.compose.ui.res.painterResource
-import androidx.annotation.DrawableRes
 
 import android.util.Log
-import androidx.compose.ui.platform.LocalContext
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.byteflipper.everbook.R
-import com.byteflipper.everbook.domain.translation.TranslationModelState
 import com.byteflipper.everbook.data.translation.isConnectedToValidatedWifi
+import com.byteflipper.everbook.domain.translation.TranslationModelState
+import com.byteflipper.everbook.presentation.core.components.common.FloatingIslandOption
+import com.byteflipper.everbook.presentation.core.components.common.FloatingSearchBar
+import com.byteflipper.everbook.presentation.core.components.common.FloatingSegmentedIsland
 import com.byteflipper.everbook.presentation.core.components.common.LazyColumnWithScrollbar
-import com.byteflipper.everbook.presentation.core.components.common.SearchTextField
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
 import com.byteflipper.everbook.presentation.settings.components.SettingsSubcategoryNote
-import com.byteflipper.everbook.ui.main.MainModel
-import com.byteflipper.everbook.ui.main.MainEvent
 import com.byteflipper.everbook.presentation.translation.TranslationWifiRequiredBottomSheet
+import com.byteflipper.everbook.ui.main.MainEvent
+import com.byteflipper.everbook.ui.main.MainModel
 import com.byteflipper.everbook.ui.settings.TranslationModelFilter
 import com.byteflipper.everbook.ui.settings.TranslatorSettingsEvent
 import com.byteflipper.everbook.ui.settings.TranslatorSettingsModel
@@ -78,7 +84,40 @@ fun TranslationModelsSettingsLayout(
     val state = model.state.collectAsStateWithLifecycle()
     val mainState = mainModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val density = LocalDensity.current
     var pendingWifiDownloadCode by remember { mutableStateOf<String?>(null) }
+    var topOverlayHeightPx by remember { mutableIntStateOf(0) }
+    var bottomOverlayHeightPx by remember { mutableIntStateOf(0) }
+    var previousFilter by remember { mutableStateOf(state.value.filter) }
+
+    LaunchedEffect(state.value.filter) {
+        if (previousFilter != state.value.filter) {
+            previousFilter = state.value.filter
+            listState.scrollToItem(0)
+        }
+    }
+
+    val horizontalSafeInsets = WindowInsets.navigationBars
+        .union(WindowInsets.displayCutout)
+        .only(WindowInsetsSides.Horizontal)
+    val bottomSafeInsets = WindowInsets.navigationBars
+        .union(WindowInsets.ime)
+        .union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+
+    val topContentPadding = if (!state.value.modelManagerAvailable) {
+        0.dp
+    } else if (topOverlayHeightPx > 0) {
+        with(density) { topOverlayHeightPx.toDp() } + 4.dp
+    } else {
+        68.dp
+    }
+    val bottomContentPadding = if (!state.value.modelManagerAvailable) {
+        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
+    } else if (bottomOverlayHeightPx > 0) {
+        with(density) { bottomOverlayHeightPx.toDp() } + 8.dp
+    } else {
+        96.dp
+    }
 
     pendingWifiDownloadCode?.let { languageCode ->
         TranslationWifiRequiredBottomSheet(
@@ -99,187 +138,136 @@ fun TranslationModelsSettingsLayout(
         )
     }
 
-    LazyColumnWithScrollbar(
-        Modifier
+    Box(
+        modifier = Modifier
             .fillMaxSize()
-            .padding(top = paddingValues.calculateTopPadding()),
-        state = listState,
-        contentPadding = PaddingValues(bottom = 16.dp)
+            .padding(top = paddingValues.calculateTopPadding())
     ) {
-        if (state.value.modelManagerAvailable) {
-            stickyHeader {
-                TranslationModelsStickyControls(
-                    query = state.value.query,
-                    selectedFilter = state.value.filter,
-                    onQueryChange = {
-                        model.onEvent(TranslatorSettingsEvent.OnChangeModelSearchQuery(it))
-                    },
-                    onFilterChange = {
-                        model.onEvent(TranslatorSettingsEvent.OnChangeModelFilter(it))
-                    }
-                )
-            }
-        }
-
-        state.value.errorMessage?.let { error ->
-            item {
-                TranslationModelsError(
-                    error = error,
-                    onRetry = {
-                        model.onEvent(TranslatorSettingsEvent.OnRefreshModels)
-                    },
-                    onDismiss = {
-                        model.onEvent(TranslatorSettingsEvent.OnDismissModelError)
-                    }
-                )
-            }
-        }
-
-        if (state.value.modelManagerAvailable) {
-            item {
-                SettingsSubcategoryNote(
-                    text = stringResource(id = R.string.translation_model_download_help),
-                    verticalPadding = 12.dp
-                )
-            }
-            if (state.value.filteredModels.isEmpty() && !state.value.isLoadingModels) {
+        LazyColumnWithScrollbar(
+            parentModifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = PaddingValues(
+                top = topContentPadding,
+                bottom = bottomContentPadding
+            )
+        ) {
+            state.value.errorMessage?.let { error ->
                 item {
-                    TranslationModelsEmpty()
+                    TranslationModelsError(
+                        error = error,
+                        onRetry = {
+                            model.onEvent(TranslatorSettingsEvent.OnRefreshModels)
+                        },
+                        onDismiss = {
+                            model.onEvent(TranslatorSettingsEvent.OnDismissModelError)
+                        }
+                    )
                 }
             }
 
-            items(
-                items = state.value.filteredModels,
-                key = { it.language.code }
-            ) { translationModel ->
-                TranslationModelItem(
-                    model = translationModel,
-                    busy = translationModel.language.code in state.value.busyLanguageCodes,
-                    requireWifi = mainState.value.translationWifiOnly,
-                    onDownload = {
-                        if (mainState.value.translationWifiOnly &&
-                            !context.isConnectedToValidatedWifi()
-                        ) {
-                            pendingWifiDownloadCode = translationModel.language.code
-                        } else {
+            if (state.value.modelManagerAvailable) {
+                item {
+                    SettingsSubcategoryNote(
+                        text = stringResource(id = R.string.translation_model_download_help),
+                        verticalPadding = 12.dp
+                    )
+                }
+                if (state.value.filteredModels.isEmpty() && !state.value.isLoadingModels) {
+                    item {
+                        TranslationModelsEmpty()
+                    }
+                }
+
+                items(
+                    items = state.value.filteredModels,
+                    key = { it.language.code }
+                ) { translationModel ->
+                    TranslationModelItem(
+                        model = translationModel,
+                        busy = translationModel.language.code in state.value.busyLanguageCodes,
+                        requireWifi = mainState.value.translationWifiOnly,
+                        onDownload = {
+                            if (mainState.value.translationWifiOnly &&
+                                !context.isConnectedToValidatedWifi()
+                            ) {
+                                pendingWifiDownloadCode = translationModel.language.code
+                            } else {
+                                model.onEvent(
+                                    TranslatorSettingsEvent.OnDownloadModel(
+                                        languageCode = translationModel.language.code,
+                                        requireWifi = mainState.value.translationWifiOnly
+                                    )
+                                )
+                            }
+                        },
+                        onDelete = {
                             model.onEvent(
-                                TranslatorSettingsEvent.OnDownloadModel(
-                                    languageCode = translationModel.language.code,
-                                    requireWifi = mainState.value.translationWifiOnly
+                                TranslatorSettingsEvent.OnDeleteModel(
+                                    languageCode = translationModel.language.code
                                 )
                             )
                         }
-                    },
-                    onDelete = {
-                        model.onEvent(
-                            TranslatorSettingsEvent.OnDeleteModel(
-                                languageCode = translationModel.language.code
-                            )
-                        )
+                    )
+                }
+            } else {
+                item {
+                    SettingsSubcategoryNote(
+                        text = stringResource(id = R.string.translation_offline_models_unavailable),
+                        verticalPadding = 12.dp
+                    )
+                }
+            }
+        }
+
+        if (state.value.modelManagerAvailable) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .onSizeChanged { topOverlayHeightPx = it.height }
+                    .windowInsetsPadding(horizontalSafeInsets)
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp)
+            ) {
+                FloatingSearchBar(
+                    query = state.value.query,
+                    onQueryChange = {
+                        model.onEvent(TranslatorSettingsEvent.OnChangeModelSearchQuery(it))
                     }
                 )
             }
-        } else {
-            item {
-                SettingsSubcategoryNote(
-                    text = stringResource(id = R.string.translation_offline_models_unavailable),
-                    verticalPadding = 12.dp
+
+            val filterOptions = listOf(
+                FloatingIslandOption(
+                    value = TranslationModelFilter.ALL,
+                    label = stringResource(id = R.string.translation_models_filter_all)
+                ),
+                FloatingIslandOption(
+                    value = TranslationModelFilter.DOWNLOADED,
+                    label = stringResource(id = R.string.translation_models_filter_downloaded)
+                ),
+                FloatingIslandOption(
+                    value = TranslationModelFilter.NOT_DOWNLOADED,
+                    label = stringResource(id = R.string.translation_models_filter_not_downloaded)
+                )
+            )
+
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .onSizeChanged { bottomOverlayHeightPx = it.height }
+                    .windowInsetsPadding(bottomSafeInsets)
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp)
+            ) {
+                FloatingSegmentedIsland(
+                    options = filterOptions,
+                    selectedValue = state.value.filter,
+                    onSelect = { filter ->
+                        model.onEvent(TranslatorSettingsEvent.OnChangeModelFilter(filter))
+                    },
+                    equalWidth = false
                 )
             }
-        }
-    }
-}
-@Composable
-private fun TranslationModelsStickyControls(
-    query: String,
-    selectedFilter: TranslationModelFilter,
-    onQueryChange: (String) -> Unit,
-    onFilterChange: (TranslationModelFilter) -> Unit
-) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surface
-    ) {
-        Column {
-            TranslationModelsSearch(
-                query = query,
-                onQueryChange = onQueryChange
-            )
-            TranslationModelsFilters(
-                selectedFilter = selectedFilter,
-                onFilterChange = onFilterChange
-            )
-        }
-    }
-}
-
-@Composable
-private fun TranslationModelsSearch(
-    query: String,
-    onQueryChange: (String) -> Unit
-) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 8.dp),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_search_rounded_24px),
-                contentDescription = null,
-                modifier = Modifier.size(22.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            SearchTextField(
-                modifier = Modifier.weight(1f),
-                initialQuery = query,
-                onQueryChange = onQueryChange,
-                onSearch = {}
-            )
-        }
-    }
-}
-
-@Composable
-private fun TranslationModelsFilters(
-    selectedFilter: TranslationModelFilter,
-    onFilterChange: (TranslationModelFilter) -> Unit
-) {
-    FlowRow(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        TranslationModelFilter.entries.forEach { filter ->
-            FilterChip(
-                selected = filter == selectedFilter,
-                onClick = { onFilterChange(filter) },
-                label = {
-                    StyledText(
-                        text = stringResource(
-                            id = when (filter) {
-                                TranslationModelFilter.ALL ->
-                                    R.string.translation_models_filter_all
-
-                                TranslationModelFilter.DOWNLOADED ->
-                                    R.string.translation_models_filter_downloaded
-
-                                TranslationModelFilter.NOT_DOWNLOADED ->
-                                    R.string.translation_models_filter_not_downloaded
-                            }
-                        ),
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
-            )
         }
     }
 }
@@ -420,11 +408,11 @@ private fun TranslationModelActionIcon(
 
 @Composable
 private fun TranslationModelIcon(
-    @androidx.annotation.DrawableRes icon: Int,
-    tint: androidx.compose.ui.graphics.Color
+    @DrawableRes icon: Int,
+    tint: Color
 ) {
     Icon(
-        painter = androidx.compose.ui.res.painterResource(id = icon),
+        painter = painterResource(id = icon),
         contentDescription = null,
         modifier = Modifier.size(22.dp),
         tint = tint

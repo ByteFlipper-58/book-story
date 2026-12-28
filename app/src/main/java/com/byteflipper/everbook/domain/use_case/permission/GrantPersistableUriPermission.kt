@@ -15,7 +15,5 @@ class GrantPersistableUriPermission @Inject constructor(
     private val repository: PermissionRepository
 ) {
 
-    suspend fun execute(uri: Uri) {
-        repository.grantPersistableUriPermission(uri)
-    }
+    suspend fun execute(uri: Uri): Boolean = repository.grantPersistableUriPermission(uri)
 }

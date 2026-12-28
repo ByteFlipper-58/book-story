@@ -8,6 +8,7 @@
 package com.byteflipper.everbook.data.parser
 
 import android.util.Log
+import com.byteflipper.everbook.data.parser.audiobook.AudiobookFileParser
 import com.byteflipper.everbook.data.parser.epub.EpubFileParser
 import com.byteflipper.everbook.data.parser.fb2.Fb2FileParser
 import com.byteflipper.everbook.data.parser.html.HtmlFileParser
@@ -15,6 +16,7 @@ import com.byteflipper.everbook.data.parser.pdf.PdfFileParser
 import com.byteflipper.everbook.data.parser.txt.TxtFileParser
 import com.byteflipper.everbook.domain.file.CachedFile
 import com.byteflipper.everbook.domain.library.book.BookWithCover
+import com.byteflipper.everbook.presentation.core.constants.isAudioFileName
 import javax.inject.Inject
 
 private const val FILE_PARSER = "File Parser"
@@ -25,12 +27,17 @@ class FileParserImpl @Inject constructor(
     private val epubFileParser: EpubFileParser,
     private val fb2FileParser: Fb2FileParser,
     private val htmlFileParser: HtmlFileParser,
+    private val audiobookFileParser: AudiobookFileParser,
 ) : FileParser {
 
     override suspend fun parse(cachedFile: CachedFile): BookWithCover? {
         if (!cachedFile.canAccess()) {
             Log.e(FILE_PARSER, "File does not exist or no read access is granted.")
             return null
+        }
+
+        if (cachedFile.isDirectory || cachedFile.name.isAudioFileName()) {
+            return audiobookFileParser.parse(cachedFile)
         }
 
         val fileFormat = ".${cachedFile.name.substringAfterLast(".")}".lowercase().trim()

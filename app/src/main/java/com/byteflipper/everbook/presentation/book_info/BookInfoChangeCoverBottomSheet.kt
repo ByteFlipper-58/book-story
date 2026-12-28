@@ -29,6 +29,7 @@ import com.byteflipper.everbook.ui.book_info.BookInfoEvent
 fun BookInfoChangeCoverBottomSheet(
     book: Book,
     canResetCover: Boolean,
+    showMetadataSearchBottomSheet: (BookInfoEvent.OnShowMetadataSearchBottomSheet) -> Unit,
     changeCover: (BookInfoEvent.OnChangeCover) -> Unit,
     resetCover: (BookInfoEvent.OnResetCover) -> Unit,
     deleteCover: (BookInfoEvent.OnDeleteCover) -> Unit,
@@ -75,6 +76,16 @@ fun BookInfoChangeCoverBottomSheet(
                             )
                         )
                     }
+                }
+            }
+
+            item {
+                BookInfoChangeCoverBottomSheetItem(
+                    icon = R.drawable.ic_cloud_download_rounded_24px,
+                    text = stringResource(id = R.string.find_cover_online),
+                    description = stringResource(id = R.string.find_cover_online_desc)
+                ) {
+                    showMetadataSearchBottomSheet(BookInfoEvent.OnShowMetadataSearchBottomSheet)
                 }
             }
 

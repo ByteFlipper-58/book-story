@@ -31,7 +31,6 @@
     <string name="edit">تعديل</string>
 
     <!-- Dialog Descriptions -->
-    <string name="add_books_description">يمكنك اختيار الكتب التي تريد إضافتها.\nيمكنك تعديل عنوان وصورة غلاف الكتاب لاحقًا.\nقد تستغرق عملية التحميل عدة دقائق.</string>
     <string name="move_books_description">اختر الفئة التي تريد نقل جميع الكتب المحددة (%1$s) إليها.\nسيتم نقل جميع الكتب المحددة إلى الفئة المحددة.</string>
     <string name="delete_books_description">سيؤدي ذلك إلى حذف جميع الكتب المحددة (%1$s) من قاعدة البيانات.\nلن يؤدي ذلك إلى حذف الكتب المحددة من جهازك.</string>
     <string name="delete_book_description">سيؤدي ذلك إلى حذف هذا الكتاب من قاعدة البيانات.\nلن يؤدي ذلك إلى حذف هذا الكتاب من جهازك.</string>
@@ -86,7 +85,6 @@
     <string name="translate">ترجمة</string>
     <string name="dictionary">قاموس</string>
     <string name="next">التالي</string>
-    <string name="yes_go_to_help">نعم، اذهب إلى المساعدة</string>
     <string name="no">لا</string>
     <string name="done">تم</string>
     <string name="enable">تمكين</string>
@@ -455,7 +453,6 @@
     <string name="privacy_policy_icon_content_desc">رمز سياسة الخصوصية</string>
 
     <string name="start_done">تم كل شيء!</string>
-    <string name="start_done_desc">لقد انتهيت بنجاح من الإعداد الأساسي للتطبيق.\nهل ترغب في معرفة كيفية استخدام التطبيق من خلال قراءة شاشة التعليمات؟</string>
 
     <!-- History -->
     <string name="today">اليوم</string>

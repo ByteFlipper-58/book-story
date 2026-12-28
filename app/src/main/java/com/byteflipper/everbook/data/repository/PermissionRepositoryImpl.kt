@@ -34,31 +34,28 @@ class PermissionRepositoryImpl @Inject constructor(
     private val application: Application
 ) : PermissionRepository {
 
-    override suspend fun grantPersistableUriPermission(uri: Uri) {
-        Log.i(GRANT_URI, "Granting persistable uri permission to \"${uri.path}\" URI.");
-
-        try {
-            application.contentResolver.takePersistableUriPermission(
+    override suspend fun grantPersistableUriPermission(uri: Uri): Boolean {
+        val resolver = application.contentResolver
+        return try {
+            resolver.takePersistableUriPermission(
                 uri,
                 Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-            );
-        } catch (e: Exception) {
-            e.printStackTrace();
-            Log.e(GRANT_URI, "Could not grant URI permission.");
+            )
+            resolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
+        } catch (e: SecurityException) {
+            Log.w(GRANT_URI, "Cannot persist folder access", e)
+            false
         }
     }
 
     override suspend fun releasePersistableUriPermission(uri: Uri) {
-        Log.i(RELEASE_URI, "Releasing persistable uri permission from \"${uri.path}\" URI.");
-
         try {
             application.contentResolver.releasePersistableUriPermission(
                 uri,
                 Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-            );
-        } catch (e: Exception) {
-            e.printStackTrace();
-            Log.w(RELEASE_URI, "No granted URI permission found.");
+            )
+        } catch (e: SecurityException) {
+            Log.w(RELEASE_URI, "Cannot release folder access", e)
         }
     }
 

@@ -11,6 +11,9 @@ import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.Immutable
 import com.byteflipper.everbook.domain.library.category.Category
+import com.byteflipper.everbook.domain.metadata.BookMetadataApplyOptions
+import com.byteflipper.everbook.domain.metadata.BookMetadataCandidate
+import com.byteflipper.everbook.domain.metadata.BookMetadataSource
 import com.byteflipper.everbook.domain.ui.UIText
 
 @Immutable
@@ -86,5 +89,42 @@ sealed class BookInfoEvent {
 
     data class OnActionSetCategoriesDialog(
         val categoryIds: List<Int>
+    ) : BookInfoEvent()
+
+    data object OnShowSeriesDialog : BookInfoEvent()
+
+    data class OnActionSeriesDialog(
+        val series: String?,
+        val seriesNumber: String?,
+        val context: Context
+    ) : BookInfoEvent()
+
+    sealed class MetadataSearch : BookInfoEvent()
+
+    data object OnShowMetadataSearchBottomSheet : MetadataSearch()
+
+    data class OnMetadataSearchQueryChange(
+        val query: String
+    ) : MetadataSearch()
+
+    data class OnMetadataAuthorQueryChange(
+        val author: String
+    ) : MetadataSearch()
+
+    data object OnMetadataClearAuthor : MetadataSearch()
+
+    data class OnMetadataSearchSourceFilterChange(
+        val source: BookMetadataSource?
+    ) : MetadataSearch()
+
+    data object OnMetadataSearchSubmit : MetadataSearch()
+
+    data class OnMetadataApplyOptionsChange(
+        val options: BookMetadataApplyOptions
+    ) : MetadataSearch()
+
+    data class OnApplyMetadataCandidate(
+        val candidate: BookMetadataCandidate,
+        val context: Context
     ) : BookInfoEvent()
 }

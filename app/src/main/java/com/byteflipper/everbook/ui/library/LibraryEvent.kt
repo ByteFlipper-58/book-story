@@ -12,6 +12,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.focus.FocusRequester
 import com.byteflipper.everbook.domain.library.category.Category
 import com.byteflipper.everbook.domain.library.category.CategoryWithBooks
+import com.byteflipper.everbook.domain.library.display.LibraryMediaFilter
 
 @Immutable
 sealed class LibraryEvent {
@@ -66,4 +67,8 @@ sealed class LibraryEvent {
     data object OnShowFilterBottomSheet : LibraryEvent()
 
     data object OnDismissBottomSheet : LibraryEvent()
+
+    data class OnChangeMediaFilter(
+        val filter: LibraryMediaFilter
+    ) : LibraryEvent()
 }

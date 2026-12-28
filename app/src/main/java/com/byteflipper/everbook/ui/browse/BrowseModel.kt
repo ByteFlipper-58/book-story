@@ -18,32 +18,24 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.browse.display.BrowseSortOrder
 import com.byteflipper.everbook.domain.browse.SelectableFile
-import com.byteflipper.everbook.domain.library.book.NullableBook
 import com.byteflipper.everbook.domain.library.book.SelectableNullableBook
-import com.byteflipper.everbook.domain.use_case.book.InsertBook
-import com.byteflipper.everbook.domain.use_case.data_store.GetAllSettings
-import com.byteflipper.everbook.domain.use_case.file_system.GetBookFromFile
 import com.byteflipper.everbook.domain.use_case.file_system.GetFiles
+import com.byteflipper.everbook.presentation.core.constants.provideAudioExtensions
 import com.byteflipper.everbook.presentation.core.util.showToast
 import com.byteflipper.everbook.ui.library.LibraryScreen
 import javax.inject.Inject
 
 @HiltViewModel
 class BrowseModel @Inject constructor(
-    private val getFiles: GetFiles,
-    private val getBookFromFile: GetBookFromFile,
-    private val insertBook: InsertBook,
-    private val getAllSettings: GetAllSettings
+    private val importer: BrowseImporter,
+    private val getFiles: GetFiles
 ) : ViewModel() {
-
-    private val mutex = Mutex()
 
     private val _state = MutableStateFlow(BrowseState())
     val state = _state.asStateFlow()
@@ -184,11 +176,15 @@ class BrowseModel @Inject constructor(
                     val editedList = _state.value.files.map { file ->
                         if (
                             event.files.any {
-                                file.data.path.startsWith(it.data.path)
+                                file.data.path == it.data.path
                             } && event.includedFileFormats.run {
                                 if (isEmpty()) return@run true
-                                any {
-                                    file.data.path.endsWith(it, ignoreCase = true)
+                                if (file.data.isDirectory) {
+                                    any { it in provideAudioExtensions() }
+                                } else {
+                                    any {
+                                        file.data.path.endsWith(it, ignoreCase = true)
+                                    }
                                 }
                             }
                         ) {
@@ -265,101 +261,43 @@ class BrowseModel @Inject constructor(
             }
 
             is BrowseEvent.OnShowAddDialog -> {
-                viewModelScope.launch {
-                    _state.update {
-                        it.copy(
-                            dialog = BrowseScreen.ADD_DIALOG,
-                            selectedBooksAddDialog = emptyList()
-                        )
-                    }
-
-                    getAddDialogBooksJob = launch(Dispatchers.IO) {
-                        _state.update {
-                            it.copy(
-                                loadingAddDialog = true
-                            )
-                        }
-
+                val files = _state.value.files.filter { it.selected }
+                if (files.isEmpty() || _state.value.dialog != null) return
+                prepareImport {
+                    files.flatMap { file ->
                         yield()
-
-                        val books = mutableListOf<NullableBook>()
-                        _state.value.files
-                            .filter { it.selected }
-                            .ifEmpty {
-                                _state.update {
-                                    it.copy(
-                                        loadingAddDialog = false,
-                                        dialog = null
-                                    )
-                                }
-                                return@launch
-                            }
-                            .forEach {
-                                yield()
-                                books.add(getBookFromFile.execute(it.data))
-                            }
-
-                        yield()
-
-                        _state.update {
-                            it.copy(
-                                selectedBooksAddDialog = books.map { book ->
-                                    SelectableNullableBook(
-                                        data = book,
-                                        selected = true
-                                    )
-                                },
-                                loadingAddDialog = false
-                            )
-                        }
+                        importer.prepare(file)
                     }
                 }
             }
 
             is BrowseEvent.OnDismissAddDialog -> {
-                viewModelScope.launch {
-                    _state.update {
-                        it.copy(
-                            dialog = null
-                        )
-                    }
-                    getAddDialogBooksJob?.cancel()
-                }
+                if (_state.value.bookImport.phase == ImportPhase.SAVING) return
+                getAddDialogBooksJob?.cancel()
+                _state.update { it.copy(dialog = null, bookImport = BookImportState()) }
             }
 
             is BrowseEvent.OnActionAddDialog -> {
                 viewModelScope.launch {
-                    val booksToInsert = _state.value.selectedBooksAddDialog.mapNotNull {
-                        if (it.data is NullableBook.NotNull && it.selected) {
-                            return@mapNotNull it.data
+                    val current = _state.value.bookImport
+                    if (!current.canSave) return@launch
+                    val booksToInsert = current.selected
+                    _state.update { it.copy(bookImport = current.copy(phase = ImportPhase.SAVING)) }
+                    val importedLargePdf =
+                        try {
+                            withContext(Dispatchers.IO) { importer.importBooks(booksToInsert) }
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            android.util.Log.e("Browse", "Import failed", e)
+                            _state.update { it.copy(bookImport = BookImportState(), dialog = null) }
+                            event.context
+                                .getString(R.string.error_something_went_wrong)
+                                .showToast(context = event.context)
+                            LibraryScreen.refreshListChannel.trySend(0)
+                            onEvent(BrowseEvent.OnRefreshList(loading = false, hideSearch = false))
+                            return@launch
                         }
-                        return@mapNotNull null
-                    }.ifEmpty { return@launch }
-
-                    val settings = getAllSettings.execute()
-                    var importedLargePdf = false
-                    for (book in booksToInsert) {
-                        val bookWithCover = book.bookWithCover!!
-                        val isPdf = bookWithCover.book.filePath
-                            .endsWith(".pdf", ignoreCase = true)
-                        val resolvedBookWithCover = if (
-                            isPdf && bookWithCover.book.pdfTextModeAvailable
-                        ) {
-                            // Only text-capable PDFs follow the user's default mode. Native-only
-                            // PDFs (too large for text extraction) keep the parser's ORIGINAL_PDF.
-                            bookWithCover.copy(
-                                book = bookWithCover.book.copy(
-                                    pdfReadingMode = settings.pdfDefaultReadingMode
-                                )
-                            )
-                        } else {
-                            bookWithCover
-                        }
-                        if (isPdf && !bookWithCover.book.pdfTextModeAvailable) {
-                            importedLargePdf = true
-                        }
-                        insertBook.execute(resolvedBookWithCover)
-                    }
 
                     LibraryScreen.refreshListChannel.trySend(0)
                     LibraryScreen.scrollToPageCompositionChannel.trySend(0)
@@ -378,55 +316,50 @@ class BrowseModel @Inject constructor(
                         }
                     }
 
-                    _state.update {
-                        it.copy(
-                            dialog = null
-                        )
-                    }
-                    onEvent(
-                        BrowseEvent.OnRefreshList(
-                            loading = false,
-                            hideSearch = false
-                        )
-                    )
+                    _state.update { it.copy(dialog = null, bookImport = BookImportState()) }
+                    onEvent(BrowseEvent.OnRefreshList(loading = false, hideSearch = false))
                     onEvent(BrowseEvent.OnClearSelectedFiles)
                 }
             }
 
             is BrowseEvent.OnSelectAddDialog -> {
-                viewModelScope.launch(Dispatchers.IO) {
-                    val index = _state.value.selectedBooksAddDialog.indexOf(event.book).apply {
-                        if (this == -1) {
-                            return@launch
-                        }
-                    }
-
-                    val editedList = _state.value.selectedBooksAddDialog.toMutableList()
-                    editedList[index] = editedList[index].run { copy(selected = !selected) }
-
-                    if (!editedList.filter { it.data is NullableBook.NotNull }
-                            .any { it.selected }) {
-                        return@launch
-                    }
-
-                    _state.update {
-                        it.copy(
-                            selectedBooksAddDialog = editedList
-                        )
-                    }
-                }
-            }
-
-            is BrowseEvent.OnDismissDialog -> {
-                viewModelScope.launch {
-                    _state.update {
-                        it.copy(
-                            dialog = null
-                        )
-                    }
+                val current = _state.value.bookImport
+                if (current.phase != ImportPhase.READY || event.book !in current.books) return
+                if (event.edit == null) {
+                    _state.update { it.copy(bookImport = it.bookImport.toggle(event.book)) }
+                } else {
+                    prepareImport { importer.edit(current, event.book, event.edit) }
                 }
             }
         }
+    }
+
+    private fun prepareImport(load: suspend () -> List<SelectableNullableBook>) {
+        val previous = _state.value.bookImport
+        _state.update {
+            it.copy(
+                dialog = BrowseScreen.ADD_DIALOG,
+                bookImport = previous.copy(phase = ImportPhase.PREPARING),
+            )
+        }
+        getAddDialogBooksJob =
+            viewModelScope.launch {
+                val books =
+                    try {
+                        withContext(Dispatchers.IO) { load() }
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        android.util.Log.e("Browse", "Cannot prepare books", e)
+                        previous.books
+                    }
+                _state.update {
+                    it.copy(
+                        dialog = BrowseScreen.ADD_DIALOG.takeIf { books.isNotEmpty() },
+                        bookImport = BookImportState(books),
+                    )
+                }
+            }
     }
 
     private suspend fun getFilesFromDownloads(
@@ -466,10 +399,14 @@ class BrowseModel @Inject constructor(
             }
 
             return filter { file ->
-                includedFilterItems.any {
-                    file.data.path.endsWith(
-                        it, ignoreCase = true
-                    )
+                if (file.data.isDirectory) {
+                    includedFilterItems.any { it in provideAudioExtensions() }
+                } else {
+                    includedFilterItems.any {
+                        file.data.path.endsWith(
+                            it, ignoreCase = true
+                        )
+                    }
                 }
             }
         }
@@ -480,11 +417,12 @@ class BrowseModel @Inject constructor(
                 compareByWithOrder {
                     when (sortOrder) {
                         BrowseSortOrder.NAME -> {
-                            it.data.name.trim()
+                            (it.audio?.title ?: it.data.name).trim()
                         }
 
                         BrowseSortOrder.FILE_FORMAT -> {
-                            it.data.path.substringAfterLast(".").lowercase().trimEnd()
+                            if (it.data.isDirectory) "audiobook"
+                            else it.data.path.substringAfterLast(".").lowercase().trimEnd()
                         }
 
                         BrowseSortOrder.FILE_SIZE -> {
@@ -497,12 +435,5 @@ class BrowseModel @Inject constructor(
                     }
                 }
             )
-    }
-
-    private suspend inline fun <T> MutableStateFlow<T>.update(function: (T) -> T) {
-        mutex.withLock {
-            yield()
-            this.value = function(this.value)
-        }
     }
 }

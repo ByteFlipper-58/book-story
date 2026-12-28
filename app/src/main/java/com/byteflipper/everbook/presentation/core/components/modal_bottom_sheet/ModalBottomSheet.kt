@@ -9,6 +9,7 @@ package com.byteflipper.everbook.presentation.core.components.modal_bottom_sheet
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.BottomSheetDefaults
@@ -21,6 +22,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
 
 /**
  * Bottom Sheet.
@@ -34,6 +36,8 @@ import androidx.compose.ui.graphics.Shape
  * @param onDismissRequest OnDismiss callback.
  * @param sheetGesturesEnabled Whether bottom sheet gestures are enabled.
  * @param skipPartiallyExpanded Whether the sheet should skip its compact state.
+ * @param sheetMaxWidth Maximum width of the bottom sheet container.
+ * @param contentWindowInsets System insets applied inside the sheet.
  * @param dragHandle Drag Handle, pass null to disable.
  * @param content Content inside [ModalBottomSheet].
  */
@@ -48,6 +52,8 @@ fun ModalBottomSheet(
     onDismissRequest: () -> Unit,
     sheetGesturesEnabled: Boolean,
     skipPartiallyExpanded: Boolean = true,
+    sheetMaxWidth: Dp = BottomSheetDefaults.SheetMaxWidth,
+    contentWindowInsets: @Composable () -> WindowInsets = { BottomSheetDefaults.windowInsets },
     dragHandle: @Composable (() -> Unit)? = { BottomSheetDefaults.DragHandle() },
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -55,6 +61,7 @@ fun ModalBottomSheet(
         ModalBottomSheet(
             scrimColor = scrimColor,
             dragHandle = dragHandle,
+            contentWindowInsets = contentWindowInsets,
             modifier = Modifier
                 .then(
                     if (hasFixedHeight) Modifier.align(Alignment.BottomCenter)
@@ -62,6 +69,7 @@ fun ModalBottomSheet(
                 )
                 .fillMaxWidth()
                 .then(modifier),
+            sheetMaxWidth = sheetMaxWidth,
             sheetGesturesEnabled = sheetGesturesEnabled,
             onDismissRequest = {
                 onDismissRequest()

@@ -23,6 +23,7 @@ import org.commonmark.node.HtmlBlock
 import org.commonmark.node.IndentedCodeBlock
 import org.commonmark.node.ThematicBreak
 import org.commonmark.parser.Parser
+import com.byteflipper.everbook.data.local.room.AudiobookDao
 import com.byteflipper.everbook.data.local.room.BookDao
 import com.byteflipper.everbook.data.local.room.CategoryDao
 import com.byteflipper.everbook.data.local.room.BookDatabase
@@ -81,6 +82,7 @@ object AppModule {
                 DatabaseHelper.MIGRATION_12_13,
                 DatabaseHelper.MIGRATION_13_14,
                 DatabaseHelper.MIGRATION_14_15,
+                DatabaseHelper.MIGRATION_15_16,
             )
             .addCallback(DatabaseHelper.PREPOPULATE_CATEGORIES)
             .build()
@@ -102,4 +104,9 @@ object AppModule {
     @Singleton
     fun provideBookTranslationDao(database: BookDatabase): BookTranslationDao =
         database.bookTranslationDao
+
+    @Provides
+    @Singleton
+    fun provideAudiobookDao(database: BookDatabase): AudiobookDao =
+        database.audiobookDao
 }

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="book_guide_label">Guide</string>
+  <string name="book_guide_title">How to add a book</string>
+  <string name="book_guide_welcome">Ready to read or listen? See how to add a book from your phone to your library.</string>
+  <string name="book_guide_browse">Go to Browse</string>
+  <string name="book_guide_choose">Choose folder</string>
+  <string name="book_guide_another">Add another folder</string>
+  <string name="book_guide_access_error">Couldn’t connect the folder. Select it again and allow access.</string>
+  <string name="guide_books">Books</string>
+  <string name="guide_audio">Audiobooks</string>
+  <string name="guide_format">How is your audiobook saved?</string>
+  <string name="guide_single">One file</string>
+  <string name="guide_tracks">Folder of chapters</string>
+  <string name="guide_discs">Multiple discs</string>
+  <string name="guide_find">Where’s your book?</string>
+  <string name="guide_prepare">Get your audiobook ready</string>
+  <string name="guide_book_intro">Just downloaded a book? Look in “Downloads” and move the file to a “Books” folder on your phone.\nAlready have a folder for books? Use that one.</string>
+  <string name="guide_single_intro">The whole story in one file? No need to split it into chapters.\nCreate a folder named after the book and move the audio file there from “Downloads”.</string>
+  <string name="guide_tracks_intro">Put all the chapters of one book in their own folder.\nNumber the files as shown below to keep them in listening order.</string>
+  <string name="guide_discs_intro">Does each disc have a track one? Keep both in separate “CD1” and “CD2” folders.\nPut both folders inside one folder named after the book.</string>
+  <string name="guide_connect">Show EverBook the folder</string>
+  <string name="guide_connect_body">Tap “Choose folder” and open the folder containing the whole book.\nTap “Use this folder” and allow access.</string>
+  <string name="guide_ready">A folder is already connected</string>
+  <string name="guide_ready_body">Is your book in a connected folder or one of its subfolders? You’re all set.\nIf it’s somewhere else, add the folder containing it.</string>
+  <string name="guide_read">Time to read</string>
+  <string name="guide_listen">Before you press play</string>
+  <string name="guide_book_finish">In “Browse”, tap the file, then the check mark at the top right.\nTap “Add”. Open “Library” and tap the cover to start reading.</string>
+  <string name="guide_single_finish">In “Browse”, select the audio file and tap the check mark at the top right.\nCheck the title and duration. Tap “Add” and open the book in “Library”.</string>
+  <string name="guide_tracks_finish">In “Browse”, select the book and tap the check mark at the top right.\nOpen “Preview”. Are all the chapters there? Drag the handle on the right to move a track.\nTap “Apply”, then “Add”.</string>
+  <string name="guide_discs_finish">In “Browse”, select the book and tap the check mark at the top right.\nOpen “Preview”. Check that the first track of “CD2” follows the last track of “CD1”. Drag the handle on the right to move a track.\nTap “Apply”, then “Add”.</string>
+  <string name="guide_merge">Parts listed separately? Select them all in Browse, tap the check mark and choose “%1$s” before checking the order.</string>
+  <string name="guide_sample_title">Treasure Island</string>
+  <string name="guide_sample">Example</string>
+  <string name="guide_formats">Supported formats</string>
+  <string name="guide_extras">Cover and description</string>
+  <string name="guide_extras_folder">Want a cover and a summary in your library? Save these files alongside the audio. Both are optional.</string>
+  <string name="guide_extras_discs">Save the cover and description in the main book folder, alongside “CD1” and “CD2”. Both files are optional.</string>
+  <string name="guide_cover">Use a JPG, JPEG, PNG or GIF image. Without a separate image, EverBook looks for artwork inside the audio file.</string>
+  <string name="guide_description">Save the summary as plain text. You can also name it annotation.txt. Keep it under 64 KB. The library uses the first 4,000 characters.</string>
+  <string name="guide_extras_choice">Found several covers? Open “Preview” and tap the filename until you see the cover you want. Tap “Apply”. The description is imported automatically.</string>
+</resources>

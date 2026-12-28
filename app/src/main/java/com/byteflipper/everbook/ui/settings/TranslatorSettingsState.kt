@@ -21,12 +21,13 @@ data class TranslatorSettingsState(
     val errorMessage: String? = null
 ) {
     val downloadedModelsCount: Int
-        get() = models.count { it.downloaded }
+        get() = models.count { !it.builtIn && it.downloaded }
 
     val filteredModels: List<TranslationModelState>
         get() {
             val normalizedQuery = query.trim().lowercase()
             return models.filter { model ->
+                if (model.builtIn) return@filter false
                 val matchesFilter = when (filter) {
                     TranslationModelFilter.ALL -> true
                     TranslationModelFilter.DOWNLOADED -> model.downloaded

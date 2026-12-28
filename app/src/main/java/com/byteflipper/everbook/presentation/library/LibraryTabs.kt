@@ -7,7 +7,6 @@
 
 package com.byteflipper.everbook.presentation.library
 
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -18,12 +17,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRowDefaults
-import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,26 +47,14 @@ fun LibraryTabs(
                 .fillMaxWidth(),
             color = MaterialTheme.colorScheme.surfaceContainerHighest
         )
-        ScrollableTabRow(
+        PrimaryScrollableTabRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(bottom = 0.5.dp),
             selectedTabIndex = safeIndex,
             containerColor = Color.Transparent,
             edgePadding = 0.dp,
-            divider = {},
-            indicator = { tabPositions ->
-                if (safeIndex < tabPositions.size) {
-                    val width by animateDpAsState(
-                        targetValue = tabPositions[safeIndex].contentWidth,
-                        label = ""
-                    )
-                    TabRowDefaults.PrimaryIndicator(
-                        modifier = Modifier.tabIndicatorOffset(tabPositions[safeIndex]),
-                        width = width
-                    )
-                }
-            }
+            divider = {}
         ) {
             categories.forEachIndexed { index, tabItem ->
                 Tab(

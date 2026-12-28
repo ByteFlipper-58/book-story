@@ -14,5 +14,6 @@ import com.byteflipper.everbook.domain.util.Selected
 @Immutable
 data class SelectableFile(
     val data: CachedFile,
-    val selected: Selected
+    val selected: Selected,
+    val audio: com.byteflipper.everbook.domain.audiobook.AudiobookCandidate? = null
 )

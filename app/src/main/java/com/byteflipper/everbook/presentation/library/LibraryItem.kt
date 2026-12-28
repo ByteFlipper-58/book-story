@@ -41,9 +41,11 @@ import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.library.book.SelectableBook
 import com.byteflipper.everbook.domain.library.display.LibraryLayout
 import com.byteflipper.everbook.domain.library.display.LibraryTitlePosition
+import com.byteflipper.everbook.domain.audiobook.AudiobookTimeline
 import com.byteflipper.everbook.presentation.core.components.common.AsyncCoverImage
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
 import com.byteflipper.everbook.presentation.core.util.calculateProgress
+import com.byteflipper.everbook.presentation.reader.formatTtsDuration
 
 @Composable
 fun LibraryItem(
@@ -145,16 +147,42 @@ private fun LibraryGridItem(
                 )
             } else {
                 Icon(
-                    painter = painterResource(R.drawable.ic_image_rounded_24px),
+                    painter = painterResource(
+                        if (book.data.isAudiobook) R.drawable.ic_headphones
+                        else R.drawable.ic_image_rounded_24px
+                    ),
                     contentDescription = stringResource(
                         id = R.string.cover_image_not_found_content_desc
                     ),
                     modifier = Modifier
                         .align(Alignment.Center)
-                        .fillMaxWidth(0.7f)
+                        .fillMaxWidth(if (book.data.isAudiobook) 0.45f else 0.7f)
                         .aspectRatio(1f),
-                    tint = MaterialTheme.colorScheme.surfaceContainerHigh
+                    tint = if (book.data.isAudiobook) {
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHigh
+                    }
                 )
+            }
+
+            if (book.data.isAudiobook) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(6.dp)
+                        .clip(MaterialTheme.shapes.small)
+                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f))
+                        .padding(4.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_headphones),
+                        contentDescription = stringResource(R.string.audiobook_badge_content_desc),
+                        modifier = Modifier.size(14.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
             }
 
             if (showProgress) {
@@ -289,27 +317,64 @@ private fun LibraryListItem(
                 )
             } else {
                 Icon(
-                    painter = painterResource(R.drawable.ic_image_rounded_24px),
+                    painter = painterResource(
+                        if (book.data.isAudiobook) R.drawable.ic_headphones
+                        else R.drawable.ic_image_rounded_24px
+                    ),
                     contentDescription = stringResource(id = R.string.cover_image_not_found_content_desc),
                     modifier = Modifier
                         .align(Alignment.Center)
-                        .fillMaxWidth(0.7f)
+                        .fillMaxWidth(if (book.data.isAudiobook) 0.55f else 0.7f)
                         .aspectRatio(1f),
-                    tint = MaterialTheme.colorScheme.surfaceContainerHigh
+                    tint = if (book.data.isAudiobook) {
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHigh
+                    }
                 )
             }
         }
 
         Spacer(modifier = Modifier.width(16.dp))
 
-        StyledText(
-            text = book.data.title,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodyMedium.copy(
-                color = fontColor
-            ),
-            maxLines = 2
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            StyledText(
+                text = book.data.title,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = fontColor
+                ),
+                maxLines = 2
+            )
+            if (book.data.isAudiobook && book.data.audioDurationMs > 0L) {
+                val totalMs = book.data.audioDurationMs
+                val rawRemaining = (totalMs * (1f - book.data.progress.coerceIn(0f, 1f))).toLong()
+                val durationLabel = if (book.data.progress > 0.005f && book.data.progress < 0.99f) {
+                    val adj = AudiobookTimeline.adjustedDurationMs(rawRemaining, book.data.audioPlaybackSpeed)
+                    stringResource(R.string.audiobook_time_left_short, formatTtsDuration(adj))
+                } else {
+                    formatTtsDuration(totalMs)
+                }
+                Spacer(modifier = Modifier.height(2.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_headphones),
+                        contentDescription = null,
+                        modifier = Modifier.size(13.dp),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                    StyledText(
+                        text = durationLabel,
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+                        maxLines = 1
+                    )
+                }
+            }
+        }
 
         if (showProgress) {
             Spacer(modifier = Modifier.width(8.dp))

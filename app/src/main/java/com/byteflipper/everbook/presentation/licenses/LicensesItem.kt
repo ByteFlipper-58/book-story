@@ -28,7 +28,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.mikepenz.aboutlibraries.entity.Library
-import com.mikepenz.aboutlibraries.ui.compose.m3.util.author
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
 
@@ -80,9 +79,12 @@ fun LicensesItem(
             }
         }
 
-        if (library.author.isNotBlank()) {
+        val author = library.developers.mapNotNull { it.name?.takeIf(String::isNotBlank) }
+            .joinToString(", ")
+            .ifBlank { library.organization?.name.orEmpty() }
+        if (author.isNotBlank()) {
             StyledText(
-                text = library.author,
+                text = author,
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 ),

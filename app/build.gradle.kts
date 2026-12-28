@@ -2,11 +2,10 @@ import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
     id("com.google.dagger.hilt.android")
-    id("kotlin-parcelize")
+    id("org.jetbrains.kotlin.plugin.parcelize")
     id("com.mikepenz.aboutlibraries.plugin")
     id("androidx.room")
 }
@@ -27,16 +26,15 @@ if (!isGoogleFreeOnlyBuild) {
 
 android {
     namespace = "com.byteflipper.everbook"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.byteflipper.everbook"
         minSdk = 26
         targetSdk = 36
-        versionCode = 17
-        versionName = "1.7.0"
+        versionCode = 22
+        versionName = "1.8.0"
 
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -66,11 +64,20 @@ android {
         // Contracts and on-device ML Kit translation extracted into shared source sets so the
         // ad-bearing flavors (playStore, ruStore) reuse them instead of duplicating the code.
         getByName("playStore") {
-            java.srcDirs("src/sharedAds/java", "src/mlkitTranslation/java")
+            kotlin.directories.addAll(listOf("src/sharedAds/java", "src/mlkitTranslation/java"))
         }
         getByName("ruStore") {
-            java.srcDirs("src/sharedAds/java", "src/mlkitTranslation/java")
+            kotlin.directories.addAll(listOf("src/sharedAds/java", "src/mlkitTranslation/java"))
         }
+    }
+
+    testOptions.unitTests.isIncludeAndroidResources = true
+    testOptions.unitTests.all {
+        // AboutLibraries 15 ships Java 21 bytecode, loaded directly by Robolectric.
+        it.javaLauncher.set(javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(21))
+        })
+        it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
     }
 
     room {
@@ -130,9 +137,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
     buildFeatures {
         compose = true
         buildConfig = true
@@ -150,19 +154,28 @@ android {
 }
 
 aboutLibraries {
-    registerAndroidTasks = false
-    prettyPrint = true
-    gitHubApiToken = gradleLocalProperties(rootDir, providers)["github-key"] as? String
+    collect {
+        gitHubApiToken = gradleLocalProperties(rootDir, providers)["github-key"] as? String
+    }
+    export {
+        prettyPrint = true
+        excludeFields.addAll("generated", "funding", "description")
+    }
+}
 
-    filterVariants = arrayOf(
-        "everbookDebug",
-        "everbookRelease",
-        "playStoreDebug",
-        "playStoreRelease",
-        "ruStoreDebug",
-        "ruStoreRelease"
-    )
-    excludeFields = arrayOf("generated", "funding", "description")
+// AboutLibraries 15.3 finalizes pomFiles when Gradle asks for task dependencies.
+// External Maven POMs have no producing tasks. Give Gradle that empty dependency
+// set up front and keep the original POM files as content-tracked task inputs.
+afterEvaluate {
+    tasks.withType<com.mikepenz.aboutlibraries.plugin.BaseAboutLibrariesTask>().configureEach {
+        val pomSources = pomFiles.from.toList()
+        if (pomSources.isNotEmpty()) {
+            pomFiles.setFrom(emptyList<File>())
+            inputs.files(files().elements.map { pomSources })
+                .withPropertyName("licensePoms")
+                .withPathSensitivity(PathSensitivity.NONE)
+        }
+    }
 }
 
 tasks.configureEach {
@@ -178,7 +191,7 @@ tasks.configureEach {
 dependencies {
 
     // Core
-    implementation("androidx.core:core-ktx:1.16.0")
+    implementation("androidx.core:core-ktx:1.17.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.10.0")
     implementation("androidx.lifecycle:lifecycle-process:2.10.0")
     implementation("androidx.activity:activity-compose:1.13.0")
@@ -186,8 +199,6 @@ dependencies {
     // Compose BOM — alpha
     val composeBom = platform("androidx.compose:compose-bom-alpha:2025.12.01")
     implementation(composeBom)
-    androidTestImplementation(composeBom)
-    testImplementation(composeBom)
 
     // Compose libraries
     implementation("androidx.compose.foundation:foundation")
@@ -209,8 +220,8 @@ dependencies {
     implementation("com.google.accompanist:accompanist-swiperefresh:0.36.0")
 
     // Dagger - Hilt
-    implementation("com.google.dagger:hilt-android:2.57.1")
-    ksp("com.google.dagger:hilt-android-compiler:2.57.1")
+    implementation("com.google.dagger:hilt-android:2.61")
+    ksp("com.google.dagger:hilt-android-compiler:2.61")
     ksp("androidx.hilt:hilt-compiler:1.3.0")
     implementation("androidx.hilt:hilt-work:1.3.0")
     implementation("androidx.hilt:hilt-navigation-compose:1.3.0")
@@ -233,23 +244,23 @@ dependencies {
 
     // ── shared by both ad flavors: AdMob mediation, Yandex demand, ML Kit ─────────
     listOf("playStoreImplementation", "ruStoreImplementation").forEach { config ->
-        add(config, "com.google.android.ump:user-messaging-platform:3.2.0")
-        add(config, "com.google.android.gms:play-services-ads:24.9.0")
-        add(config, "com.yandex.android:mobileads:8.2.0")
-        add(config, "com.yandex.ads.adapter:admob-mobileads:8.2.0.0")
-        add(config, "com.unity3d.ads:unity-ads:4.16.6")
-        add(config, "com.google.ads.mediation:unity:4.16.6.0")
+        add(config, "com.google.android.ump:user-messaging-platform:4.0.0")
+        add(config, "com.google.android.gms:play-services-ads:25.6.0")
+        add(config, "com.yandex.android:mobileads:8.6.0")
+        add(config, "com.yandex.ads.adapter:admob-mobileads:8.6.0.0")
+        add(config, "com.unity3d.ads:unity-ads:4.22.0")
+        add(config, "com.google.ads.mediation:unity:4.22.0.0")
         add(config, "com.google.mlkit:translate:17.0.3")
         add(config, "com.google.mlkit:language-id:17.0.6")
-        add(config, "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.1")
+        add(config, "org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
     }
 
     // Room
-    implementation("androidx.room:room-runtime:2.7.1")
-    ksp("androidx.room:room-compiler:2.7.1")
+    implementation("androidx.room:room-runtime:2.8.5")
+    ksp("androidx.room:room-compiler:2.8.5")
 
     // Kotlin Extensions and Coroutines support for Room
-    implementation("androidx.room:room-ktx:2.7.1")
+    implementation("androidx.room:room-ktx:2.8.5")
 
     // Datastore (Settings)
     implementation("androidx.datastore:datastore-preferences:1.2.1")
@@ -268,7 +279,7 @@ dependencies {
     implementation("org.jsoup:jsoup:1.22.2")
 
     // FB2 parser
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1")
 
     // Language Switcher
     implementation("androidx.appcompat:appcompat:1.7.1")
@@ -278,8 +289,7 @@ dependencies {
     implementation("io.coil-kt:coil-compose:2.7.0")
 
     // Open source libraries
-    implementation("com.mikepenz:aboutlibraries-core:11.4.0")
-    implementation("com.mikepenz:aboutlibraries-compose-m3:11.4.0")
+    implementation("com.mikepenz:aboutlibraries-core:15.3.0")
 
     // Drag & Drop
     implementation("sh.calvin.reorderable:reorderable:2.5.1")
@@ -288,8 +298,18 @@ dependencies {
     implementation("com.github.nanihadesuka:LazyColumnScrollbar:2.2.0")
 
     // Gson
-    implementation("com.google.code.gson:gson:2.11.0")
+    implementation("com.google.code.gson:gson:2.13.2")
 
     // Markdown
     implementation("org.commonmark:commonmark:0.24.0")
+
+    // Media3 — TTS MediaSession / background playback / cloud audio
+    implementation("androidx.media3:media3-session:1.5.1")
+    implementation("androidx.media3:media3-common:1.5.1")
+    implementation("androidx.media3:media3-exoplayer:1.5.1")
+
+    // Focused local regression tests for TTS orchestration and persistence.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
 }

@@ -34,7 +34,7 @@ import androidx.compose.material3.Tab
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -57,7 +57,7 @@ import com.byteflipper.everbook.presentation.core.util.calculateProgress
 import com.byteflipper.everbook.presentation.core.util.noRippleClickable
 import com.byteflipper.everbook.ui.reader.ReaderEvent
 import com.byteflipper.everbook.ui.reader.ReaderScreen
-import com.byteflipper.everbook.ui.theme.ExpandingTransition
+import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,46 +84,80 @@ fun ReaderDrawer(
         activeTab = if (drawer == ReaderScreen.BOOKMARKS_DRAWER) 1 else 0
     }
 
-    val startIndex = remember(activeTab, chapters, currentChapter) {
-        if (activeTab == 0) {
-            chapters.indexOf(currentChapter).takeIf { it != -1 } ?: 0
-        } else {
-            0
-        }
-    }
-
-    val expandableChapters = remember(show, chapters, currentChapter) {
-        mutableStateListOf<ExpandableChapter>().apply {
+    val groupedChapters = remember(chapters) {
+        buildList {
             var index = 0
             while (index < chapters.size) {
-                val chapter = chapters.getOrNull(index) ?: continue
-                when (chapter.nested) {
-                    false -> {
-                        val children = chapters.drop(index + 1).takeWhile { it.nested }
-                        add(
-                            ExpandableChapter(
-                                parent = chapter,
-                                expanded = chapter.id == currentChapter?.id ||
-                                        children.any { it.id == currentChapter?.id },
-                                chapters = children.takeIf { it.isNotEmpty() }
-                            )
-                        )
-                        index += children.size + 1
+                val chapter = chapters[index]
+                if (!chapter.nested) {
+                    var childEnd = index + 1
+                    while (childEnd < chapters.size && chapters[childEnd].nested) {
+                        childEnd++
                     }
-
-                    true -> {
-                        add(
-                            ExpandableChapter(
-                                parent = chapter.copy(nested = false),
-                                expanded = false,
-                                chapters = null
-                            )
-                        )
-                        index++
+                    val children = if (childEnd > index + 1) {
+                        chapters.subList(index + 1, childEnd).toList()
+                    } else {
+                        null
                     }
+                    add(
+                        ExpandableChapter(
+                            parent = chapter,
+                            expanded = false,
+                            chapters = children
+                        )
+                    )
+                    index = childEnd
+                } else {
+                    add(
+                        ExpandableChapter(
+                            parent = chapter.copy(nested = false),
+                            expanded = false,
+                            chapters = null
+                        )
+                    )
+                    index++
                 }
             }
         }
+    }
+    val expandedParentIds = remember(chapters) { mutableStateMapOf<UUID, Boolean>() }
+
+    LaunchedEffect(show, currentChapter?.id) {
+        if (!show) return@LaunchedEffect
+        val currentId = currentChapter?.id ?: return@LaunchedEffect
+        val parentGroup = groupedChapters.firstOrNull { group ->
+            group.parent.id == currentId || group.chapters?.any { it.id == currentId } == true
+        }
+        if (parentGroup != null && !parentGroup.chapters.isNullOrEmpty()) {
+            expandedParentIds[parentGroup.parent.id] = true
+        }
+    }
+
+    val startIndex = remember(show, activeTab, groupedChapters, currentChapter?.id) {
+        if (!show || activeTab != 0) return@remember 0
+        val currentId = currentChapter?.id ?: return@remember 0
+        var visibleIndex = 0
+        for (group in groupedChapters) {
+            if (group.parent.id == currentId) {
+                return@remember visibleIndex
+            }
+            visibleIndex++
+            val children = group.chapters
+            if (!children.isNullOrEmpty()) {
+                val childOffset = children.indexOfFirst { it.id == currentId }
+                if (childOffset != -1) {
+                    return@remember if (expandedParentIds[group.parent.id] == true) {
+                        visibleIndex + childOffset
+                    } else {
+                        (visibleIndex - 1).coerceAtLeast(0)
+                    }
+                }
+                if (expandedParentIds[group.parent.id] == true) {
+                    visibleIndex += children.size
+                }
+            }
+        }
+        0
     }
 
     ModalDrawer(
@@ -168,8 +202,14 @@ fun ReaderDrawer(
             }
     ) {
             if (activeTab == 0) {
-                expandableChapters.forEach { expandableChapter ->
-                    item {
+                groupedChapters.forEach { expandableChapter ->
+                    val children = expandableChapter.chapters
+                    val isExpanded = expandedParentIds[expandableChapter.parent.id] == true
+                    item(key = expandableChapter.parent.id) {
+                        val arrowRotation by animateFloatAsState(
+                            targetValue = if (isExpanded) 0f else -180f,
+                            label = "chapterExpandArrow"
+                        )
                         ModalDrawerSelectableItem(
                             selected = expandableChapter.parent.id == currentChapter?.id,
                             onClick = {
@@ -187,34 +227,23 @@ fun ReaderDrawer(
                                 maxLines = 1
                             )
 
-                            if (expandableChapter.parent == currentChapter) {
+                            if (expandableChapter.parent.id == currentChapter?.id) {
                                 Spacer(modifier = Modifier.width(18.dp))
                                 StyledText(text = "${currentChapterProgress.calculateProgress(0)}%")
                             }
 
-                            if (!expandableChapter.chapters.isNullOrEmpty()) {
+                            if (!children.isNullOrEmpty()) {
                                 Spacer(modifier = Modifier.width(18.dp))
                                 Icon(
                                     painter = painterResource(R.drawable.ic_arrow_drop_up_rounded_24px),
                                     modifier = Modifier
                                         .size(24.dp)
                                         .noRippleClickable {
-                                            expandableChapters.indexOf(expandableChapter)
-                                                .also { chapterIndex ->
-                                                    if (chapterIndex == -1) return@noRippleClickable
-                                                    expandableChapters[chapterIndex] =
-                                                        expandableChapter.copy(
-                                                            expanded = !expandableChapter.expanded
-                                                        )
-                                                }
+                                            expandedParentIds[expandableChapter.parent.id] = !isExpanded
                                         }
-                                        .rotate(
-                                            animateFloatAsState(
-                                                targetValue = if (expandableChapter.expanded) 0f else -180f
-                                            ).value
-                                        ),
+                                        .rotate(arrowRotation),
                                     contentDescription = stringResource(
-                                        id = if (expandableChapter.expanded) R.string.collapse_content_desc
+                                        id = if (isExpanded) R.string.collapse_content_desc
                                         else R.string.expand_content_desc
                                     )
                                 )
@@ -222,32 +251,33 @@ fun ReaderDrawer(
                         }
                     }
 
-                    if (!expandableChapter.chapters.isNullOrEmpty()) {
-                        items(expandableChapter.chapters) { chapter ->
-                            ExpandingTransition(visible = expandableChapter.expanded) {
-                                ModalDrawerSelectableItem(
-                                    selected = chapter.id == currentChapter?.id,
-                                    onClick = {
-                                        scrollToChapter(
-                                            ReaderEvent.OnScrollToChapter(
-                                                chapter = chapter
-                                            )
+                    if (!children.isNullOrEmpty() && isExpanded) {
+                        items(
+                            items = children,
+                            key = { it.id }
+                        ) { chapter ->
+                            ModalDrawerSelectableItem(
+                                selected = chapter.id == currentChapter?.id,
+                                onClick = {
+                                    scrollToChapter(
+                                        ReaderEvent.OnScrollToChapter(
+                                            chapter = chapter
                                         )
-                                        dismissDrawer(ReaderEvent.OnDismissDrawer)
-                                    }
-                                ) {
-                                    Spacer(modifier = Modifier.width(18.dp))
-
-                                    StyledText(
-                                        text = chapter.title,
-                                        modifier = Modifier.weight(1f),
-                                        maxLines = 1
                                     )
+                                    dismissDrawer(ReaderEvent.OnDismissDrawer)
+                                }
+                            ) {
+                                Spacer(modifier = Modifier.width(18.dp))
 
-                                    if (chapter == currentChapter) {
-                                        Spacer(modifier = Modifier.width(18.dp))
-                                        StyledText(text = "${currentChapterProgress.calculateProgress(0)}%")
-                                    }
+                                StyledText(
+                                    text = chapter.title,
+                                    modifier = Modifier.weight(1f),
+                                    maxLines = 1
+                                )
+
+                                if (chapter.id == currentChapter?.id) {
+                                    Spacer(modifier = Modifier.width(18.dp))
+                                    StyledText(text = "${currentChapterProgress.calculateProgress(0)}%")
                                 }
                             }
                         }

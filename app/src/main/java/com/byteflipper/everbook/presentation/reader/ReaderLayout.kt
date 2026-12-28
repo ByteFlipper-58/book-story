@@ -8,7 +8,7 @@
 package com.byteflipper.everbook.presentation.reader
 
 import android.os.Build
-import android.view.View
+import com.byteflipper.everbook.domain.distribution.ReaderInlineViewFactory
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
@@ -43,9 +43,11 @@ import com.byteflipper.everbook.R
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.withFrameMillis
-import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.MutatePriority
-import kotlin.coroutines.cancellation.CancellationException
 import com.byteflipper.everbook.domain.reader.Bookmark
 import com.byteflipper.everbook.domain.reader.FontWithName
 import com.byteflipper.everbook.domain.reader.ReaderFontThickness
@@ -121,7 +123,7 @@ fun ReaderLayout(
     fullscreenMode: Boolean,
     isLoading: Boolean,
     showMenu: Boolean,
-    createInlineContentView: (Long) -> View?,
+    createInlineContentView: ReaderInlineViewFactory,
     menuVisibility: (ReaderEvent.OnMenuVisibility) -> Unit,
     openShareApp: (ReaderEvent.OnOpenShareApp) -> Unit,
     openWebBrowser: (ReaderEvent.OnOpenWebBrowser) -> Unit,
@@ -171,65 +173,34 @@ fun ReaderLayout(
         }
     }
 
-    LaunchedEffect(isAutoScrolling, autoScrollSpeed, isAutoScrollPaused) {
-        if (isAutoScrolling) {
-            val targetSpeedDpSec = 10f + autoScrollSpeed * 15f
-            var lastFrameTime = 0L
-            var isResuming = false
-            var resumeTime = 0L
-            while (listState.canScrollForward) {
-                if (isAutoScrollPaused) {
-                    lastFrameTime = 0L
-                    delay(100)
-                    continue
-                }
-
-                if (isUserTouching || listState.isScrollInProgress) {
-                    isResuming = true
-                    lastFrameTime = 0L
-                    delay(100)
-                    continue
-                }
-
-                if (isResuming) {
-                    delay(1500)
-                    isResuming = false
-                    lastFrameTime = withFrameMillis { it }
-                    resumeTime = lastFrameTime
-                    continue
-                }
-
-                if (lastFrameTime == 0L) {
-                    lastFrameTime = withFrameMillis { it }
-                    resumeTime = lastFrameTime
-                }
-
-                val currentFrameTime = withFrameMillis { it }
-                val deltaMs = currentFrameTime - lastFrameTime
-                val elapsedSeconds = deltaMs / 1000f
-                lastFrameTime = currentFrameTime
-
-                val timeSinceResume = currentFrameTime - resumeTime
-                val rampFactor = (timeSinceResume / 1000f).coerceIn(0f, 1f)
-
-                val speedPixels = density.run { targetSpeedDpSec.dp.toPx() }
-                val scrollAmount = speedPixels * elapsedSeconds * rampFactor
-
-                if (scrollAmount > 0f) {
-                    try {
-                        listState.scroll(MutatePriority.Default) {
-                            scrollBy(scrollAmount)
+    LaunchedEffect(listState, density, isAutoScrolling, autoScrollSpeed, isAutoScrollPaused) {
+        if (!isAutoScrolling || isAutoScrollPaused) return@LaunchedEffect
+        val speedPx = with(density) { (10f + autoScrollSpeed * 15f).dp.toPx() }
+        var resume = false
+        while (listState.canScrollForward) {
+            if (resume || isUserTouching || listState.isScrollInProgress) {
+                snapshotFlow { !isUserTouching && !listState.isScrollInProgress }.first { it }
+                delay(1500)
+                if (isUserTouching || listState.isScrollInProgress) continue
+            }
+            // A drag cancels the child scroll mutation, leaving its parent free to resume.
+            coroutineScope {
+                launch {
+                    listState.scroll(MutatePriority.Default) {
+                        val start = withFrameMillis { it }
+                        var previous = start
+                        while (!isUserTouching && listState.canScrollForward) {
+                            val now = withFrameMillis { it }
+                            if (isUserTouching) break
+                            scrollBy(autoScrollDistance(speedPx, now - previous, now - start))
+                            previous = now
                         }
-                    } catch (e: CancellationException) {
-                        isResuming = true
-                        lastFrameTime = 0L
-                        delay(100)
                     }
                 }
             }
-
-            onSetAutoScrolling(ReaderEvent.OnSetAutoScrolling(false))
+            resume = true
         }
+        onSetAutoScrolling(ReaderEvent.OnSetAutoScrolling(false))
     }
 
     LaunchedEffect(translation.readerTextIndex, translation.text) {
@@ -376,7 +347,13 @@ fun ReaderLayout(
             ) {
                 itemsIndexed(
                     displayContent.rows,
-                    key = { index, row ->
+                    contentType = { _, row ->
+                        when (row) {
+                            is ReaderDisplayRow.Text -> row.entry.javaClass
+                            is ReaderDisplayRow.InlineContent -> row.javaClass
+                        }
+                    },
+                    key = { _, row ->
                         when (row) {
                             is ReaderDisplayRow.Text -> "text_${row.readerIndex}"
                             is ReaderDisplayRow.InlineContent -> "inline_${row.placement.id}"
@@ -385,18 +362,12 @@ fun ReaderLayout(
                 ) { index, row ->
                     when (row) {
                         is ReaderDisplayRow.InlineContent -> {
-                            SpacedItem(
-                                index = index,
-                                spacing = paragraphHeight
-                            ) {
-                                ReaderInlineContent(
-                                    modifier = Modifier.padding(
-                                        start = sidePadding,
-                                        end = sidePadding
-                                    ),
-                                    createView = { createInlineContentView(row.placement.id) }
-                                )
-                            }
+                            ReaderInlineContent(
+                                modifier = Modifier.padding(horizontal = sidePadding),
+                                placementId = row.placement.id,
+                                topSpacing = if (index > 0) paragraphHeight else 0.dp,
+                                createView = createInlineContentView
+                            )
                         }
 
                         is ReaderDisplayRow.Text -> {

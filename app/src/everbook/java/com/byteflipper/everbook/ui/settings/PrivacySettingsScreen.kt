@@ -8,13 +8,41 @@
 package com.byteflipper.everbook.ui.settings
 
 import android.os.Parcelable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import kotlinx.parcelize.Parcelize
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.navigator.Screen
+import com.byteflipper.everbook.presentation.core.components.common.PrivacyPolicyWebView
+import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.navigator.LocalNavigator
+import com.byteflipper.everbook.presentation.navigator.NavigatorBackIconButton
+import kotlinx.parcelize.Parcelize
 
 @Parcelize
 object PrivacySettingsScreen : Screen, Parcelable {
 
+    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
-    override fun Content() = Unit
+    override fun Content() {
+        val navigator = LocalNavigator.current
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = { StyledText(stringResource(R.string.start_privacy_policy_title)) },
+                    navigationIcon = { NavigatorBackIconButton(navigateBack = { navigator.pop() }) }
+                )
+            }
+        ) { padding ->
+            PrivacyPolicyWebView(
+                modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)
+            )
+        }
+    }
 }

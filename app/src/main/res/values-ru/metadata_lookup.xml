@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_metadata_action">Метаданные</string>
+    <string name="find_cover_online">Найти обложку и метаданные</string>
+    <string name="find_cover_online_desc">Поиск HD-обложек и данных в Google Books, OpenLibrary, iTunes, Audible, FantLab и Archive.org</string>
+
+    <string name="series">Серия</string>
+    <string name="series_not_set">Не указана</string>
+    <string name="series_name_label">Название серии</string>
+    <string name="series_name_hint">Например, Хроники Дюны</string>
+    <string name="series_number_label">Номер книги</string>
+    <string name="series_number_hint">Например, 1 или 2.5</string>
+    <string name="series_changed">Серия обновлена.</string>
+
+    <string name="metadata_overline_ebook">Онлайн-каталог · Книга</string>
+    <string name="metadata_overline_audiobook">Онлайн-каталог · Аудиокнига</string>
+    <string name="metadata_search_title">Найти метаданные</string>
+    <string name="metadata_search_title_hint">Название книги или ISBN</string>
+    <string name="metadata_author_hint">Автор (необязательно)</string>
+    <string name="metadata_search_action">Найти</string>
+    <string name="metadata_clear_query_content_desc">Очистить название</string>
+    <string name="metadata_clear_author_content_desc">Очистить автора</string>
+
+    <string name="metadata_source_all">Все</string>
+    <string name="metadata_field_cover">HD-обложка</string>
+    <string name="metadata_field_title">Название</string>
+    <string name="metadata_field_author">Автор</string>
+    <string name="metadata_field_description">Аннотация</string>
+    <string name="metadata_field_series">Серия</string>
+
+    <string name="metadata_best_match">Лучшее совпадение</string>
+    <string name="metadata_more_matches">Другие результаты</string>
+    <string name="metadata_apply_button">Применить</string>
+
+    <string name="metadata_searching">Ищем сразу в 6 онлайн-каталогах книг и аудиокниг…</string>
+    <string name="metadata_applying">Применяем метаданные…</string>
+    <string name="metadata_error_title">Не удалось загрузить метаданные</string>
+    <string name="metadata_error_desc">Проверьте подключение к интернету и попробуйте снова.</string>
+    <string name="metadata_google_rate_limit_desc">Google Books временно ограничил частые запросы. Попробуйте чуть позже или выберите другой источник снизу.</string>
+    <string name="metadata_empty_title">Ничего не найдено</string>
+    <string name="metadata_empty_desc">Попробуйте сократить название или поискать без указания автора.</string>
+    <string name="metadata_search_without_author">Без автора</string>
+    <string name="metadata_retry">Повторить</string>
+    <string name="metadata_partial_failure">Некоторые источники не ответили: %1$s</string>
+    <string name="metadata_openlibrary_desc_on_apply">Полная аннотация загрузится при выборе</string>
+
+    <string name="metadata_applied">Метаданные обновлены.</string>
+    <string name="metadata_applied_without_cover">Метаданные обновлены, но обложку не удалось загрузить.</string>
+    <string name="metadata_nothing_to_apply">В выбранном результате нет данных для отмеченных полей.</string>
+    <string name="metadata_select_at_least_one_field">Выберите хотя бы одно поле для заполнения.</string>
+</resources>

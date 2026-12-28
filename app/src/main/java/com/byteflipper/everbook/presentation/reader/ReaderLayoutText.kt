@@ -93,11 +93,16 @@ fun LazyItemScope.ReaderLayoutText(
         is ReaderText.Chapter -> {
             ReaderLayoutTextChapter(
                 chapter = entry,
+                readerIndex = readerIndex,
+                activity = activity,
+                showMenu = showMenu,
+                fullscreenMode = fullscreenMode,
                 chapterTitleAlignment = chapterTitleAlignment,
                 fontColor = fontColor,
                 sidePadding = sidePadding,
                 highlightedReading = highlightedReading,
-                highlightedReadingThickness = highlightedReadingThickness
+                highlightedReadingThickness = highlightedReadingThickness,
+                menuVisibility = menuVisibility
             )
         }
 

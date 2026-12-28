@@ -7,12 +7,15 @@
 
 package com.byteflipper.everbook.presentation.reader
 
+import androidx.activity.ComponentActivity
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -25,16 +28,25 @@ import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.domain.reader.ReaderText.Chapter
 import com.byteflipper.everbook.domain.reader.ReaderTextAlignment
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.util.doubleTapPriorityGestures
+import com.byteflipper.everbook.ui.reader.ReaderEvent
 
 @Composable
 fun LazyItemScope.ReaderLayoutTextChapter(
     chapter: Chapter,
+    readerIndex: Int,
+    activity: ComponentActivity,
+    showMenu: Boolean,
+    fullscreenMode: Boolean,
     chapterTitleAlignment: ReaderTextAlignment,
     fontColor: Color,
     sidePadding: Dp,
     highlightedReading: Boolean,
-    highlightedReadingThickness: FontWeight
+    highlightedReadingThickness: FontWeight,
+    menuVisibility: (ReaderEvent.OnMenuVisibility) -> Unit
 ) {
+    val ttsHighlight = LocalTtsHighlightReaderIndex.current == readerIndex
+    val onTtsSeek = LocalTtsOnSeekToReaderIndex.current
     Column(
         Modifier
             .animateItem(
@@ -42,6 +54,32 @@ fun LazyItemScope.ReaderLayoutTextChapter(
                 fadeOutSpec = null
             )
             .fillMaxWidth()
+            .then(
+                if (ttsHighlight) {
+                    Modifier.background(
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        shape = RoundedCornerShape(6.dp)
+                    )
+                } else {
+                    Modifier
+                }
+            )
+            .doubleTapPriorityGestures(
+                enabled = onTtsSeek != null,
+                onTap = {
+                    menuVisibility(
+                        ReaderEvent.OnMenuVisibility(
+                            show = !showMenu,
+                            fullscreenMode = fullscreenMode,
+                            saveCheckpoint = true,
+                            activity = activity
+                        )
+                    )
+                },
+                onDoubleTap = {
+                    onTtsSeek?.invoke(readerIndex)
+                }
+            )
     ) {
         Spacer(modifier = Modifier.height(22.dp))
 

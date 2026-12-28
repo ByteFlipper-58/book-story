@@ -20,7 +20,7 @@ How to configure, build, and release the **`playStore`** flavor to Google Play.
 
 | Concern | Implementation |
 | --- | --- |
-| Ads | Google AdMob |
+| Ads | AdMob mediation with Yandex and Unity Ads adapters |
 | Analytics / Crashlytics | Firebase |
 | Consent | Google UMP — Consent Mode v2 |
 | In-app update / review | Play In-App Update + Review |
@@ -61,11 +61,14 @@ In the [AdMob console](https://apps.admob.com/) create the app + ad units, then:
 
   | Placement | Resource | [Test unit](https://developers.google.com/admob/android/test-ads) (dev) |
   | --- | --- | --- |
+  | App open | `admob_app_open_unit_id` | `ca-app-pub-3940256099942544/9257395921` |
   | Interstitial | `admob_interstitial_unit_id` | `ca-app-pub-3940256099942544/1033173712` |
   | Native (text) | `admob_native_reader_text_unit_id` | `ca-app-pub-3940256099942544/2247696110` |
   | Native (PDF) | `admob_native_reader_pdf_unit_id` | `ca-app-pub-3940256099942544/2247696110` |
 
-  Use test ids in dev; swap to your real ids only for release.
+  Debug builds use [test units](../app/src/playStoreDebug/res/values/admob.xml).
+  Confirm mediation mappings and privacy messages in AdMob for the release units.
+  The [Unity adapter](https://developers.google.com/admob/android/mediation/unity) reads TCF consent signals.
 
 ### 2.3 Firebase Remote Config — ad behavior
 
@@ -155,7 +158,7 @@ Release builds run R8 with `proguard-rules.pro` and ship native debug symbols
 Listing text and screenshots live under `fastlane/metadata/android/` (locales: `en-US`, `uk`).
 
 **Privacy policy** for this flavor: `app/src/playStore/assets/privacy_policy.html` — must describe
-Firebase + AdMob + UMP. Keep the URL in the Play listing in sync.
+Firebase, AdMob, UMP, Yandex and Unity Ads. Keep the URL in the Play listing in sync.
 
 ---
 
@@ -168,7 +171,7 @@ Firebase + AdMob + UMP. Keep the URL in the Play listing in sync.
 - [ ] `keystore.properties` resolves a valid keystore (build is signed)
 - [ ] Changelog at `fastlane/metadata/android/*/changelogs/<versionCode>.txt`
 - [ ] `bundlePlayStoreRelease` built and tested on a device
-- [ ] Data safety / Ads / Content rating forms reflect AdMob + Firebase
+- [ ] Data safety / Ads / Content rating forms reflect AdMob, Firebase, Yandex, Unity Ads and UMP
 - [ ] Privacy policy URL up to date
 
 ---

@@ -25,6 +25,7 @@ import com.byteflipper.everbook.ui.book_info.BookInfoEvent
 fun BookInfoLayoutActions(
     showMoveDialog: (BookInfoEvent.OnShowMoveDialog) -> Unit = {},
     showCategoriesDialog: (BookInfoEvent.OnShowCategoriesDialog) -> Unit,
+    showMetadataSearchBottomSheet: (BookInfoEvent.OnShowMetadataSearchBottomSheet) -> Unit,
     showDeleteDialog: (BookInfoEvent.OnShowDeleteDialog) -> Unit
 ) {
     Row(
@@ -37,7 +38,7 @@ fun BookInfoLayoutActions(
     ) {
         BookInfoLayoutActionsItem(
             modifier = Modifier.weight(1f),
-            alignmentStart = true,
+            position = BookInfoActionPosition.START,
             title = stringResource(id = R.string.move),
             icon = R.drawable.ic_move_up_rounded_24px,
             onClick = {
@@ -47,7 +48,17 @@ fun BookInfoLayoutActions(
 
         BookInfoLayoutActionsItem(
             modifier = Modifier.weight(1f),
-            alignmentStart = false,
+            position = BookInfoActionPosition.MIDDLE,
+            title = stringResource(id = R.string.find_metadata_action),
+            icon = R.drawable.ic_cloud_download_rounded_24px,
+            onClick = {
+                showMetadataSearchBottomSheet(BookInfoEvent.OnShowMetadataSearchBottomSheet)
+            }
+        )
+
+        BookInfoLayoutActionsItem(
+            modifier = Modifier.weight(1f),
+            position = BookInfoActionPosition.END,
             title = stringResource(id = R.string.delete),
             icon = R.drawable.ic_delete_rounded_24px,
             onClick = {

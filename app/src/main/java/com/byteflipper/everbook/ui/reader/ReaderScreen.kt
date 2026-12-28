@@ -11,6 +11,9 @@ import android.content.pm.ActivityInfo
 import android.os.Parcelable
 import android.view.WindowManager
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -25,9 +28,13 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.ColorFilter
@@ -63,15 +70,19 @@ import com.byteflipper.everbook.presentation.pdf_reader.PdfReaderContent
 import com.byteflipper.everbook.presentation.reader.buildReaderDisplayContent
 import com.byteflipper.everbook.presentation.reader.ReaderContent
 import com.byteflipper.everbook.ui.main.MainEvent
+import com.byteflipper.everbook.ui.audiobook.AudiobookPlayerScreen
 import com.byteflipper.everbook.ui.book_info.BookInfoScreen
 import com.byteflipper.everbook.ui.main.MainModel
 import com.byteflipper.everbook.ui.pdf_reader.PdfReaderEvent
 import com.byteflipper.everbook.ui.pdf_reader.PdfReaderModel
 import com.byteflipper.everbook.ui.settings.SettingsModel
+import com.byteflipper.everbook.ui.settings.TtsVoiceSelectionContent
+import com.byteflipper.everbook.ui.theme.Transitions
+import com.byteflipper.everbook.presentation.reader.TtsPlayerActions
 import kotlin.math.roundToInt
 
 @Parcelize
-data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
+data class ReaderScreen(val bookId: Int, val audioChapter: String? = null, val audioIndex: Int = -1) : Screen, Parcelable {
 
     companion object {
         const val CHAPTERS_DRAWER = "chapters_drawer"
@@ -94,10 +105,35 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
         val settingsModel = hiltViewModel<SettingsModel>()
 
         val state = screenModel.state.collectAsStateWithLifecycle()
+        val pair = androidx.compose.runtime.produceState<Int?>(null, bookId) { value = screenModel.pairedAudio(bookId) }
+        val jumped = rememberSaveable(bookId, audioChapter, audioIndex) { androidx.compose.runtime.mutableStateOf(false) }
+        LaunchedEffect(state.value.book.id, state.value.isLoading, state.value.chapters) {
+            val current = state.value
+            if (audioChapter != null && !jumped.value && current.book.id == bookId && !current.isLoading) {
+                val idx = com.byteflipper.everbook.domain.audiobook.ChapterMatch.find(
+                    audioChapter, audioIndex, current.chapters.map { it.title }
+                )
+                if (idx != null) {
+                    jumped.value = true
+                    screenModel.onEvent(ReaderEvent.OnScrollToChapter(current.chapters[idx]))
+                }
+            }
+        }
         val pdfState = pdfScreenModel.state.collectAsStateWithLifecycle()
         val inlineContentState = readerInlineContentModel.state.collectAsStateWithLifecycle()
         val mainState = mainModel.state.collectAsStateWithLifecycle()
         val settingsState = settingsModel.state.collectAsStateWithLifecycle()
+        var showVoiceSelection by rememberSaveable(bookId) { mutableStateOf(false) }
+
+        LaunchedEffect(state.value.book.id, state.value.book.isAudiobook) {
+            if (state.value.book.id == bookId && state.value.book.isAudiobook) {
+                navigator.push(
+                    AudiobookPlayerScreen(bookId = bookId, autoPlay = false),
+                    popping = true,
+                    saveInBackStack = false
+                )
+            }
+        }
 
         LaunchedEffect(mainState.value.translationWifiOnly) {
             screenModel.onEvent(
@@ -107,14 +143,18 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
             )
         }
 
+        LaunchedEffect(mainState.value.ttsProvider, mainState.value.ttsVoiceId) {
+            screenModel.onEvent(
+                ReaderEvent.OnTtsSyncVoice(
+                    provider = mainState.value.ttsProvider,
+                    voiceId = mainState.value.ttsVoiceId
+                )
+            )
+        }
+
         val activity = LocalActivity.current
         val density = LocalDensity.current
-        val listState = rememberSaveable(
-            state.value.listState,
-            saver = LazyListState.Saver
-        ) {
-            state.value.listState
-        }
+        val listState = state.value.listState
         val pdfListState = rememberSaveable(
             pdfState.value.listState,
             saver = LazyListState.Saver
@@ -142,6 +182,7 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
         }
         val readerAvailableForInlineContent = remember(
             activePdfMode,
+            showVoiceSelection,
             state.value.showMenu,
             state.value.bottomSheet,
             state.value.drawer,
@@ -158,7 +199,8 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
                         !pdfState.value.isLoading &&
                         pdfState.value.errorMessage == null
             } else {
-                !state.value.showMenu &&
+                !showVoiceSelection &&
+                        !state.value.showMenu &&
                         state.value.bottomSheet == null &&
                         state.value.drawer == null &&
                         !state.value.isLoading &&
@@ -499,11 +541,7 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
             }
         }
         LaunchedEffect(listState, readerDisplayContent) {
-            screenModel.updateProgress(
-                listState = listState,
-                displayIndexToTextIndex = readerDisplayContent::displayIndexToTextIndex,
-                textIndexToDisplayIndex = readerDisplayContent::textIndexToDisplayIndex
-            )
+            screenModel.updateProgress(listState, readerDisplayContent)
         }
         LaunchedEffect(pdfListState) {
             pdfScreenModel.updateProgress(pdfListState)
@@ -627,6 +665,7 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
             }
         }
 
+        Box(Modifier.fillMaxSize()) {
         if (activePdfMode) {
             PdfReaderContent(
                 book = pdfState.value.book.takeIf { it.id == bookId } ?: state.value.book,
@@ -649,8 +688,8 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
                 pinchZoom = mainState.value.pdfPinchZoom,
                 fullscreenMode = mainState.value.fullscreen,
                 inlineContentPlacements = inlineContentState.value.placements,
-                createInlineContentView = { placementId ->
-                    readerInlineContentModel.createView(activity, placementId)
+                createInlineContentView = { placementId, style ->
+                    readerInlineContentModel.createView(activity, placementId, style)
                 },
                 renderPage = pdfScreenModel::renderPage,
                 menuVisibility = pdfScreenModel::onEvent,
@@ -686,6 +725,13 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
             )
         } else {
             ReaderContent(
+                openAudio = pair.value?.let { id ->
+                    {
+                        val chapter = state.value.currentChapter
+                        navigator.push(AudiobookPlayerScreen(id, false, chapter?.title,
+                            state.value.chapters.indexOfFirst { it.id == chapter?.id }))
+                    }
+                },
                 book = state.value.book,
                 text = state.value.text,
                 displayContent = readerDisplayContent,
@@ -707,7 +753,6 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
                 showHighlightPaletteEditor = state.value.showHighlightPaletteEditor,
                 focusedBookmarkId = state.value.focusedBookmarkId,
                 pendingBookmarkNavigation = state.value.pendingBookmarkNavigation,
-                pendingBookmarkDisplayIndex = state.value.pendingBookmarkDisplayIndex,
                 listState = listState,
                 currentChapter = state.value.currentChapter,
                 nestedScrollConnection = nestedScrollConnection.value,
@@ -769,8 +814,8 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
                 changeScreenBrightness = { brightness ->
                     mainModel.onEvent(MainEvent.OnChangeScreenBrightness(brightness))
                 },
-                createInlineContentView = { placementId ->
-                    readerInlineContentModel.createView(activity, placementId)
+                createInlineContentView = { placementId, style ->
+                    readerInlineContentModel.createView(activity, placementId, style)
                 },
                 isAutoScrolling = state.value.isAutoScrolling,
                 autoScrollSpeed = mainState.value.autoScrollSpeed,
@@ -784,6 +829,66 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
                 onChangeAutoScrollSpeed = {
                     mainModel.onEvent(MainEvent.OnChangeAutoScrollSpeed(it))
                 },
+                ttsPlayer = state.value.toPlayerUiState(mainState.value),
+                ttsActions = TtsPlayerActions(
+                onTtsPlay = {
+                    when (screenModel.state.value.ttsStatus) {
+                        com.byteflipper.everbook.domain.tts.TtsPlaybackStatus.Paused ->
+                            screenModel.onEvent(ReaderEvent.OnTtsResume)
+
+                        else -> screenModel.onEvent(ReaderEvent.OnTtsPlayFromCurrent)
+                    }
+                },
+                onTtsPause = { screenModel.onEvent(ReaderEvent.OnTtsPause) },
+                onTtsStop = { screenModel.onEvent(ReaderEvent.OnTtsStop) },
+                onTtsSkip = { delta -> screenModel.onEvent(ReaderEvent.OnTtsSkip(delta)) },
+                onTtsSkipChapter = { delta -> screenModel.onEvent(ReaderEvent.OnTtsSkipChapter(delta)) },
+                onTtsChangeRate = { rate ->
+                    screenModel.onEvent(ReaderEvent.OnTtsChangeRate(rate))
+                },
+                onTtsChangePitchSemitones = { semitones ->
+                    screenModel.onEvent(ReaderEvent.OnTtsChangePitchSemitones(semitones))
+                },
+                onTtsToggleLinkPitchToSpeed = { linked ->
+                    screenModel.onEvent(ReaderEvent.OnTtsToggleLinkPitchToSpeed(linked))
+                },
+                onTtsResetSpeedAndPitch = {
+                    screenModel.onEvent(ReaderEvent.OnTtsResetSpeedAndPitch)
+                },
+                onTtsScrollHandled = { screenModel.onEvent(ReaderEvent.OnTtsScrollHandled) },
+                onTtsSeekToReaderIndex = { idx ->
+                    screenModel.onEvent(ReaderEvent.OnTtsSeekToReaderIndex(idx))
+                },
+                onTtsSeekToPositionMs = { posMs ->
+                    screenModel.onEvent(ReaderEvent.OnTtsSeekToPositionMs(posMs))
+                },
+                onTtsSeekByDeltaMs = { deltaMs ->
+                    screenModel.onEvent(ReaderEvent.OnTtsSeekByDeltaMs(deltaMs))
+                },
+                onTtsChangeSeekSteps = { back, forward ->
+                    screenModel.onEvent(ReaderEvent.OnTtsChangeSeekSteps(back, forward))
+                },
+                onTtsSetSleepTimerMinutes = { minutes ->
+                    screenModel.onEvent(ReaderEvent.OnTtsSetSleepTimerMinutes(minutes))
+                },
+                onTtsToggleSleepTimerChapter = {
+                    screenModel.onEvent(ReaderEvent.OnTtsToggleSleepTimerChapter)
+                },
+                onTtsStartSleepTimer = { minutes, finishChapter, fadeOut, shakeToExtend ->
+                    screenModel.onEvent(
+                        ReaderEvent.OnTtsStartSleepTimer(
+                            minutes = minutes,
+                            finishCurrentChapter = finishChapter,
+                            fadeOut = fadeOut,
+                            shakeToExtend = shakeToExtend
+                        )
+                    )
+                },
+                onTtsClearSleepTimer = {
+                    screenModel.onEvent(ReaderEvent.OnTtsClearSleepTimer)
+                },
+                onTtsOpenVoiceSelection = { showVoiceSelection = true }
+                ),
                 selectPreviousPreset = settingsModel::onEvent,
                 selectNextPreset = settingsModel::onEvent,
                 leave = screenModel::onEvent,
@@ -860,6 +965,15 @@ data class ReaderScreen(val bookId: Int) : Screen, Parcelable {
                     )
                 }
             )
+        }
+            AnimatedVisibility(
+                visible = showVoiceSelection && !activePdfMode,
+                modifier = Modifier.fillMaxSize(),
+                enter = Transitions.VoiceSelectionEnter,
+                exit = Transitions.VoiceSelectionExit
+            ) {
+                TtsVoiceSelectionContent(onClose = { showVoiceSelection = false })
+            }
         }
     }
 }

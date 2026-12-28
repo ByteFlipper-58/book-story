@@ -111,6 +111,19 @@ data class MainState(
     val autoScrollChipOpacity: Int = provideDefaultValue { 100 },
     val autoScrollChipOpacityEnabled: Boolean = provideDefaultValue { false },
     val autoScrollChipPlayPause: Boolean = provideDefaultValue { false },
+    val ttsEnabled: Boolean = provideDefaultValue { true },
+    val ttsProvider: String = provideDefaultValue { "SYSTEM" },
+    val ttsLocale: String = provideDefaultValue { "" },
+    val ttsVoiceId: String = provideDefaultValue { "" },
+    val ttsRate: Float = provideDefaultValue { 1.0f },
+    val ttsPitch: Float = provideDefaultValue { 1.0f },
+    val ttsPreferOriginal: Boolean = provideDefaultValue { false },
+    val ttsAutoScroll: Boolean = provideDefaultValue { true },
+    val ttsStopOnTaskRemoval: Boolean = provideDefaultValue { false },
+    val ttsHighlight: Boolean = provideDefaultValue { true },
+    val ttsSkipChapterTitles: Boolean = provideDefaultValue { false },
+    val ttsFishApiKey: String = provideDefaultValue { "" },
+    val ttsFishModel: String = provideDefaultValue { "s2.1-pro-free" },
     val textAlignment: ReaderTextAlignment = provideDefaultValue { ReaderTextAlignment.JUSTIFY },
     val letterSpacing: Int = provideDefaultValue { 0 },
     val cutoutPadding: Boolean = provideDefaultValue { false },
@@ -306,6 +319,22 @@ data class MainState(
                     autoScrollChipPlayPause = provideValue(
                         AUTO_SCROLL_CHIP_PLAY_PAUSE
                     ) { autoScrollChipPlayPause },
+
+                    ttsEnabled = provideValue(TTS_ENABLED) { ttsEnabled },
+                    ttsProvider = provideValue(TTS_PROVIDER) { ttsProvider },
+                    ttsLocale = provideValue(TTS_LOCALE) { ttsLocale },
+                    ttsVoiceId = provideValue(TTS_VOICE_ID) { ttsVoiceId },
+                    ttsRate = provideValue(TTS_RATE, convert = { this.toFloat() }) { ttsRate },
+                    ttsPitch = provideValue(TTS_PITCH, convert = { this.toFloat() }) { ttsPitch },
+                    ttsPreferOriginal = provideValue(TTS_PREFER_ORIGINAL) { ttsPreferOriginal },
+                    ttsAutoScroll = provideValue(TTS_AUTO_SCROLL) { ttsAutoScroll },
+                    ttsStopOnTaskRemoval = provideValue(TTS_STOP_ON_TASK_REMOVAL) { ttsStopOnTaskRemoval },
+                    ttsHighlight = provideValue(TTS_HIGHLIGHT) { ttsHighlight },
+                    ttsSkipChapterTitles = provideValue(TTS_SKIP_CHAPTER_TITLES) {
+                        ttsSkipChapterTitles
+                    },
+                    ttsFishApiKey = provideValue(TTS_FISH_API_KEY) { ttsFishApiKey },
+                    ttsFishModel = provideValue(TTS_FISH_MODEL) { ttsFishModel },
 
                     browseLayout = provideValue(
                         BROWSE_LAYOUT, convert = { toBrowseLayout() }

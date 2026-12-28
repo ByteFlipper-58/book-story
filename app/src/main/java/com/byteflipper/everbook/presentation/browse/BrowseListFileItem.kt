@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.browse.SelectableFile
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.constants.isAudioFileName
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -72,18 +73,21 @@ fun RowScope.BrowseListFileItem(file: SelectableFile) {
                 .padding(14.dp),
             contentAlignment = Alignment.Center
         ) {
+            val isAudio = file.data.isDirectory || file.data.name.isAudioFileName()
             Icon(
-                painter = painterResource(R.drawable.ic_description_rounded_24px),
+                painter = painterResource(
+                    if (isAudio) R.drawable.ic_headphones else R.drawable.ic_description_rounded_24px
+                ),
                 contentDescription = stringResource(id = R.string.file_icon_content_desc),
                 modifier = Modifier
                     .size(22.dp),
-                tint = MaterialTheme.colorScheme.tertiary
+                tint = if (isAudio) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
         Column(verticalArrangement = Arrangement.Center) {
             StyledText(
-                text = file.data.name,
+                text = file.audio?.title ?: file.data.name,
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.bodyLarge.copy(
                     color = MaterialTheme.colorScheme.onSurface,
@@ -93,7 +97,7 @@ fun RowScope.BrowseListFileItem(file: SelectableFile) {
             )
             Spacer(modifier = Modifier.height(2.dp))
             StyledText(
-                text = "$fileSize, $lastModified",
+                text = audioSubtitle(file) ?: "$fileSize, $lastModified",
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.bodySmall.copy(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

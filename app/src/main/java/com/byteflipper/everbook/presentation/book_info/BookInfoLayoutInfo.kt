@@ -24,6 +24,7 @@ fun BookInfoLayoutInfo(
     book: Book,
     showTitleDialog: (BookInfoEvent.OnShowTitleDialog) -> Unit,
     showAuthorDialog: (BookInfoEvent.OnShowAuthorDialog) -> Unit,
+    showSeriesDialog: (BookInfoEvent.OnShowSeriesDialog) -> Unit,
     showChangeCoverBottomSheet: (BookInfoEvent.OnShowChangeCoverBottomSheet) -> Unit
 ) {
     Row(
@@ -49,6 +50,11 @@ fun BookInfoLayoutInfo(
             BookInfoLayoutInfoAuthor(
                 book = book,
                 showAuthorDialog = showAuthorDialog
+            )
+
+            BookInfoLayoutInfoSeries(
+                book = book,
+                showSeriesDialog = showSeriesDialog
             )
 
             BookInfoLayoutInfoProgress(

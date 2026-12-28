@@ -30,7 +30,6 @@
     <string name="enable_check_for_updates">Увімкнути перевірку оновлень?</string>
 
     <!-- Dialog Descriptions -->
-    <string name="add_books_description">Ви можете вибрати, які книги хочете додати.\nВи можете редагувати назву та обкладинку книги пізніше.\nПроцес завантаження може зайняти до декількох хвилин.</string>
     <string name="move_books_description">Виберіть категорію, до якої ви хочете перемістити всі вибрані книги(%1$s).\nУсі вибрані книги будуть переміщені до вибраної категорії.</string>
     <string name="delete_books_description">Це видалить усі вибрані книги(%1$s) з бази даних.\nЦе не видалить вибрані книги з вашого пристрою.</string>
     <string name="delete_book_description">Це видалить цю книгу з бази даних.\nЦе не видалить цю книгу з вашого пристрою.</string>
@@ -82,7 +81,6 @@
     <string name="translate">Перекласти</string>
     <string name="dictionary">Словник</string>
     <string name="next">Далі</string>
-    <string name="yes_go_to_help">Так, перейти до Довідки</string>
     <string name="no">Ні</string>
     <string name="done">Готово</string>
     <string name="enable">Увімкнути</string>
@@ -408,7 +406,6 @@
     <string name="start_privacy_policy_accept">Я приймаю політику конфіденційності</string>
     <string name="privacy_policy_icon_content_desc">Значок політики конфіденційності</string>
     <string name="start_done">Все готово!</string>
-    <string name="start_done_desc">Ви успішно завершили базове налаштування програми.\nХочете дізнатися, як використовувати програму, прочитавши екран довідки?</string>
 
     <!-- History -->
     <string name="today">Сьогодні</string>

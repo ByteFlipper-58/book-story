@@ -10,7 +10,6 @@ package com.byteflipper.everbook.ui.reader
 import android.app.Application
 import android.app.SearchManager
 import android.content.Intent
-import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -24,6 +23,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
+import com.byteflipper.everbook.data.tts.TtsCoverArtLoader
+import com.byteflipper.everbook.domain.tts.TtsPreferencesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -35,7 +37,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.filterNotNull
+import com.byteflipper.everbook.presentation.reader.ReaderDisplayContent
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -85,6 +91,16 @@ import com.byteflipper.everbook.domain.use_case.translation.PauseBookTranslation
 import com.byteflipper.everbook.domain.use_case.translation.RetryBookTranslation
 import com.byteflipper.everbook.domain.use_case.translation.ResumeBookTranslation
 import com.byteflipper.everbook.domain.use_case.translation.TranslateText
+import com.byteflipper.everbook.domain.tts.TtsController
+import com.byteflipper.everbook.domain.tts.TtsControllerEvent
+import com.byteflipper.everbook.domain.tts.TtsPlaybackStatus
+import com.byteflipper.everbook.domain.tts.TtsProviderId
+import com.byteflipper.everbook.domain.tts.TtsSleepTimerMode
+import com.byteflipper.everbook.data.notification.AppNotificationManager
+import com.byteflipper.everbook.data.tts.FishAudioTtsProvider
+import com.byteflipper.everbook.data.tts.SystemTtsProvider
+import com.byteflipper.everbook.data.tts.TtsPlaybackStarter
+import kotlinx.coroutines.withContext
 import com.byteflipper.everbook.presentation.core.constants.DataStoreConstants
 import com.byteflipper.everbook.presentation.core.util.coerceAndPreventNaN
 import com.byteflipper.everbook.presentation.core.util.launchActivity
@@ -149,6 +165,7 @@ private data class SelectionAnchorResult(
 @HiltViewModel
 class ReaderModel @Inject constructor(
     private val application: Application,
+    private val audioPrefs: com.byteflipper.everbook.data.audiobook.AudiobookPlaybackStore,
     private val getBookById: GetBookById,
     private val updateBook: UpdateBook,
     private val getText: GetText,
@@ -170,10 +187,24 @@ class ReaderModel @Inject constructor(
     private val recordReadingSession: RecordReadingSession,
     private val observeBookmarks: ObserveBookmarks,
     private val upsertBookmark: UpsertBookmark,
-    private val deleteBookmark: DeleteBookmark
+    private val deleteBookmark: DeleteBookmark,
+    private val ttsController: TtsController,
+    private val ttsPlaybackStarter: TtsPlaybackStarter,
+    private val systemTtsProvider: SystemTtsProvider,
+    private val fishAudioTtsProvider: FishAudioTtsProvider,
+    private val ttsCoverArtLoader: TtsCoverArtLoader,
+    private val ttsPreferences: TtsPreferencesRepository,
+    private val ttsPlaybackStore: com.byteflipper.everbook.domain.tts.TtsPlaybackStore,
+    private val ttsTextSourceResolver: com.byteflipper.everbook.domain.tts.TtsTextSourceResolver,
+    private val appNotifications: AppNotificationManager
 ) : ViewModel() {
 
     private val mutex = Mutex()
+
+    suspend fun pairedAudio(id: Int): Int? {
+        val audio = audioPrefs.links().entries.firstOrNull { it.value == id }?.key ?: return null
+        return audio.takeIf { getBookById.execute(audio)?.isAudiobook == true }
+    }
 
     private val _state = MutableStateFlow(ReaderState())
     val state = _state.asStateFlow()
@@ -193,6 +224,68 @@ class ReaderModel @Inject constructor(
                 }
             }
         }
+        viewModelScope.launch {
+            combine(
+                ttsController.state,
+                _state.map { Triple(it.book.id, it.bookTranslation.activeTranslationId,
+                    it.bookTranslation.isTranslatedBookVisible) }.distinctUntilChanged()
+            ) { session, _ -> session }.collectLatest { session ->
+                _state.update { readerState ->
+                    val belongsToBook = session.bookId == readerState.book.id
+                    val activeForBook = belongsToBook &&
+                        (session.status == TtsPlaybackStatus.Playing ||
+                            session.status == TtsPlaybackStatus.Paused ||
+                            session.status == TtsPlaybackStatus.Preparing ||
+                            session.status == TtsPlaybackStatus.Buffering)
+                    readerState.copy(
+                        ttsSourceText = if (activeForBook) ttsController.currentSourceText() else emptyList(),
+                        ttsSourceMatchesDisplay = session.textSource.translationId ==
+                            readerState.bookTranslation.activeTranslationId.takeIf {
+                                readerState.bookTranslation.isTranslatedBookVisible
+                            },
+                        ttsTimingQuality = session.timingQuality,
+                        ttsStatus = if (belongsToBook) session.status else TtsPlaybackStatus.Idle,
+                        ttsReaderTextIndex = session.readerTextIndex.takeIf { activeForBook },
+                        ttsCharStart = session.charStart.takeIf { activeForBook },
+                        ttsCharEnd = session.charEnd.takeIf { activeForBook },
+                        ttsErrorMessage = session.errorMessage.takeIf { belongsToBook },
+                        ttsRate = session.rate.takeIf { activeForBook },
+                        ttsPitch = session.pitch,
+                        ttsLinkPitchToSpeed = session.linkPitchToSpeed,
+                        ttsSeekBackSeconds = session.seekBackSeconds,
+                        ttsSeekForwardSeconds = session.seekForwardSeconds,
+                        ttsProviderId = session.providerId,
+                        ttsChapterTitle = if (activeForBook) session.chapterTitle else "",
+                        ttsChapterIndex = if (activeForBook) session.chapterIndex else 0,
+                        ttsChapterCount = if (activeForBook) session.chapterCount else 0,
+                        ttsCurrentPositionMs = session.currentPositionMs.takeIf { activeForBook } ?: 0L,
+                        ttsTotalDurationMs = session.totalDurationMs.takeIf { activeForBook } ?: 0L,
+                        ttsChapterStartPositionMs = session.chapterStartPositionMs.takeIf { activeForBook } ?: 0L,
+                        ttsChapterDurationMs = session.chapterDurationMs.takeIf { activeForBook } ?: 0L,
+                        ttsSleepTimerMode = if (activeForBook) session.sleepTimerMode else TtsSleepTimerMode.OFF,
+                        ttsSleepTimerMinutes = if (activeForBook) session.sleepTimerMinutes else 0,
+                        ttsSleepTimerRemainingSeconds = if (activeForBook) session.sleepTimerRemainingSeconds else 0,
+                        ttsSleepTimerFinishChapter = if (activeForBook) session.sleepTimerFinishChapter else false,
+                        ttsSleepTimerFadeOut = session.sleepTimerFadeOut,
+                        ttsSleepTimerShakeToExtend = session.sleepTimerShakeToExtend
+                    )
+                }
+            }
+        }
+        viewModelScope.launch {
+            ttsController.events.collect { event ->
+                when (event) {
+                    is TtsControllerEvent.ScrollToReaderText -> {
+                        if (event.bookId == _state.value.book.id && event.readerTextIndex >= 0) {
+                            _state.update { it.copy(pendingTtsScrollIndex = event.readerTextIndex) }
+                        }
+                    }
+
+                    TtsControllerEvent.NotifyPlayerSeeked,
+                    TtsControllerEvent.RequestStopService -> Unit
+                }
+            }
+        }
     }
 
     private fun newEventJob(): Job = SupervisorJob(viewModelScope.coroutineContext[Job])
@@ -202,12 +295,17 @@ class ReaderModel @Inject constructor(
 
     private var scrollJob: Job? = null
     private var progressJob: Job? = null
+    private var ttsVoiceNameJob: Job? = null
+    private var ttsStartJob: Job? = null
     private var loadJob: Job? = null
     private var bookTranslationsObserveJob: Job? = null
     private var activeBookTranslationTextJob: Job? = null
     private var bookmarksObserveJob: Job? = null
-    private var displayIndexToTextIndex: (Int) -> Int = { it }
-    private var textIndexToDisplayIndex: (Int) -> Int = { it }
+    private val displayContent = MutableStateFlow<ReaderDisplayContent?>(null)
+    private fun displayIndexToTextIndex(index: Int) =
+        displayContent.value?.displayIndexToTextIndex(index) ?: index
+    private fun textIndexToDisplayIndex(index: Int) =
+        displayContent.value?.textIndexToDisplayIndex(index) ?: index
     private val translationCache = mutableMapOf<String, TranslationResult>()
 
     // Reading session tracking (statistics). Spans from first text load to OnLeave.
@@ -247,53 +345,27 @@ class ReaderModel @Inject constructor(
                             sessionTextIndexStart = initialScrollIndex
                         }
 
-                        fun resolveInitialTargetIndex(
-                            textSize: Int,
-                            isParsing: Boolean
-                        ): Int? {
-                            if (textSize < 1) return null
-                            val lastIndex = textSize - 1
-
-                            // Progress survives parser re-chunking better than saved item indexes.
-                            if (initialProgress > 0f) {
-                                if (isParsing) return null
-                                return (initialProgress * lastIndex)
-                                    .roundToInt()
-                                    .coerceIn(0, lastIndex)
-                            }
-
-                            if (initialScrollIndex <= 0) return 0
-                            if (initialScrollIndex <= lastIndex) return initialScrollIndex
-                            if (isParsing) return null
-                            return lastIndex
-                        }
-
                         val restoreInitialScrollJob = launch(Dispatchers.Main) {
-                            snapshotFlow {
-                                val state = _state.value
-                                Triple(
-                                    state.text.size,
-                                    state.listState.layoutInfo.totalItemsCount,
-                                    state.isParsing
-                                )
-                            }.first { (textSize, itemsCount, isParsing) ->
-                                if (textSize < 1 || itemsCount < 1) return@first false
-                                val targetIndex = resolveInitialTargetIndex(
-                                    textSize = textSize,
-                                    isParsing = isParsing
-                                ) ?: return@first false
-                                itemsCount > targetIndex
-                            }
-
-                            val targetIndex = resolveInitialTargetIndex(
-                                textSize = _state.value.text.size,
-                                isParsing = _state.value.isParsing
-                            ) ?: 0
-                            _state.value.listState.requestScrollToItem(
-                                targetIndex,
-                                if (targetIndex == initialScrollIndex) initialScrollOffset else 0
+                            val list = _state.value.listState
+                            // Parsing can finish without a new layout. Observe both sources.
+                            val (target, displayIndex) = combine(
+                                _state,
+                                displayContent,
+                                snapshotFlow { list.layoutInfo.totalItemsCount }
+                            ) { state, content, count ->
+                                val target = readerRestoreIndex(
+                                    state.text.size, state.isParsing, initialProgress, initialScrollIndex
+                                ) ?: return@combine null
+                                if (content == null || content.textCount != state.text.size ||
+                                    count < content.rows.size
+                                ) return@combine null
+                                target to content.textIndexToDisplayIndex(target)
+                            }.filterNotNull().first()
+                            list.scrollToItem(
+                                displayIndex,
+                                if (target == initialScrollIndex) initialScrollOffset else 0
                             )
-                            updateChapter(index = targetIndex)
+                            updateChapter(index = target)
                         }
 
                         suspend fun publishText(force: Boolean) {
@@ -449,7 +521,7 @@ class ReaderModel @Inject constructor(
                         refreshBookTranslations(_state.value.book.id)
                         observeBookTranslations(_state.value.book.id)
                         observeBookmarks(_state.value.book.id)
-                        updateBook.execute(_state.value.book)
+                        if (!ttsOwnsProgress()) updateBook.execute(_state.value.book)
 
                         LibraryScreen.refreshListChannel.trySend(0)
                         HistoryScreen.refreshListChannel.trySend(0)
@@ -559,7 +631,7 @@ class ReaderModel @Inject constructor(
                         // already refreshes both on exit with the final progress. Pinging on every
                         // scroll pause forced a background getBooksFromDatabase reload that competed
                         // with the reader's own DB writes — pure churn.
-                        updateBook.execute(_state.value.book)
+                        if (!ttsOwnsProgress()) updateBook.execute(_state.value.book)
                     }
                 }
 
@@ -595,7 +667,9 @@ class ReaderModel @Inject constructor(
                         delay(300.milliseconds)
                         yield()
 
-                        val scrollTo = (_state.value.text.lastIndex * event.progress).roundToInt()
+                        val lastIndex = _state.value.text.lastIndex
+                        if (lastIndex < 0 || !event.progress.isFinite()) return@launch
+                        val scrollTo = (lastIndex * event.progress.coerceIn(0f, 1f)).roundToInt()
                         _state.value.listState.requestScrollToItem(textIndexToDisplayIndex(scrollTo))
                         updateChapter(scrollTo)
                     }
@@ -644,15 +718,17 @@ class ReaderModel @Inject constructor(
                             _state.update {
                                 it.copy(
                                     book = it.book.copy(
-                                        progress = calculateProgress(textIndex),
+                                        progress = calculateProgress(textIndex, checkViewport = true),
                                         scrollIndex = textIndex,
                                         scrollOffset = firstVisibleItemScrollOffset
                                     )
                                 )
                             }
 
-                            applyAutoStatusOnSave()
-                            updateBook.execute(_state.value.book)
+                            if (!ttsOwnsProgress()) {
+                                applyAutoStatusOnSave()
+                                updateBook.execute(_state.value.book)
+                            }
 
                             sessionStartTime?.let { start ->
                                 val endTime = System.currentTimeMillis()
@@ -1246,34 +1322,27 @@ class ReaderModel @Inject constructor(
                 }
 
                 is ReaderEvent.OnScrollToBookmark -> {
-                    val bookmark = event.bookmark
-                    val state = _state.value
-                    if (state.text.isEmpty()) return@launch
-                    val target = bookmark.paragraphIndex.coerceIn(0, state.text.lastIndex)
-                    _state.update {
-                        it.copy(
-                            pendingBookmarkNavigation = bookmark,
-                            pendingBookmarkDisplayIndex = textIndexToDisplayIndex(target)
-                        )
-                    }
+                    scrollJob?.cancel()
+                    _state.update { it.copy(pendingBookmarkNavigation = event.bookmark) }
                 }
 
                 is ReaderEvent.OnBookmarkScrollFinished -> {
                     val bookmark = event.bookmark
                     val state = _state.value
-                    val target = bookmark.paragraphIndex.coerceIn(0, state.text.lastIndex)
-                    updateChapter(index = target)
+                    if (state.pendingBookmarkNavigation != bookmark || state.text.isEmpty()) return@launch
+                    val list = state.listState
+                    val index = displayIndexToTextIndex(list.firstVisibleItemIndex)
+                    updateChapter(index = index)
                     onEvent(
                         ReaderEvent.OnChangeProgress(
-                            progress = calculateProgress(target),
-                            firstVisibleItemIndex = target,
-                            firstVisibleItemOffset = 0
+                            progress = calculateProgress(index, checkViewport = true),
+                            firstVisibleItemIndex = index,
+                            firstVisibleItemOffset = list.firstVisibleItemScrollOffset
                         )
                     )
                     _state.update {
                         it.copy(
                             pendingBookmarkNavigation = null,
-                            pendingBookmarkDisplayIndex = null,
                             focusedBookmarkId = bookmark.id
                         )
                     }
@@ -1501,6 +1570,9 @@ class ReaderModel @Inject constructor(
                 }
 
                 is ReaderEvent.OnSetAutoScrolling -> {
+                    if (event.active) {
+                        ttsController.pause()
+                    }
                     _state.update {
                         it.copy(
                             isAutoScrolling = event.active,
@@ -1515,8 +1587,204 @@ class ReaderModel @Inject constructor(
                     }
                 }
 
+                ReaderEvent.OnTtsPlayFromCurrent -> {
+                    ttsStartJob?.cancel()
+                    ttsStartJob = launch { startTtsFromCurrent() }
+                }
+                ReaderEvent.OnTtsPause -> {
+                    ttsStartJob?.cancel()
+                    ttsController.pause()
+                }
+                ReaderEvent.OnTtsResume -> {
+                    ttsPlaybackStarter.start(application)
+                    ttsController.resume()
+                }
+                ReaderEvent.OnTtsStop -> {
+                    ttsStartJob?.cancel()
+                    ttsController.stop()
+                    ttsPlaybackStarter.stop(application)
+                    _state.update {
+                        it.copy(
+                            ttsStatus = TtsPlaybackStatus.Idle,
+                            ttsReaderTextIndex = null,
+                            ttsCharStart = null,
+                            ttsCharEnd = null,
+                            pendingTtsScrollIndex = null,
+                            ttsRate = null,
+                            ttsChapterTitle = "",
+                            ttsChapterIndex = 0,
+                            ttsChapterCount = 0,
+                            ttsCurrentPositionMs = 0L,
+                            ttsTotalDurationMs = 0L,
+                            ttsChapterStartPositionMs = 0L,
+                            ttsChapterDurationMs = 0L,
+                            ttsSleepTimerMode = TtsSleepTimerMode.OFF,
+                            ttsSleepTimerMinutes = 0,
+                            ttsSleepTimerRemainingSeconds = 0,
+                            ttsSleepTimerFinishChapter = false
+                        )
+                    }
+                }
+
+                is ReaderEvent.OnTtsSkip -> ttsController.skipParagraph(event.delta)
+
+                is ReaderEvent.OnTtsSkipChapter -> ttsController.skipChapter(event.delta)
+
+                is ReaderEvent.OnTtsChangeRate -> ttsController.updateRate(event.rate)
+
+                is ReaderEvent.OnTtsChangePitchSemitones -> ttsController.updatePitchSemitones(event.semitones)
+
+                is ReaderEvent.OnTtsToggleLinkPitchToSpeed -> ttsController.updateLinkPitchToSpeed(event.linked)
+
+                ReaderEvent.OnTtsResetSpeedAndPitch -> ttsController.resetRateAndPitch()
+
+                is ReaderEvent.OnTtsSeekToReaderIndex -> {
+                    if (ttsController.state.value.status != TtsPlaybackStatus.Idle) {
+                        ttsPlaybackStarter.start(application)
+                    }
+                    ttsController.seekToReaderTextIndex(event.readerTextIndex)
+                }
+
+                is ReaderEvent.OnTtsSeekToPositionMs -> {
+                    if (ttsController.state.value.status != TtsPlaybackStatus.Idle) {
+                        ttsPlaybackStarter.start(application)
+                    }
+                    ttsController.seekToPositionMs(event.positionMs)
+                }
+
+                is ReaderEvent.OnTtsSeekByDeltaMs -> {
+                    if (ttsController.state.value.status != TtsPlaybackStatus.Idle) {
+                        ttsPlaybackStarter.start(application)
+                    }
+                    ttsController.seekByDeltaMs(event.deltaMs)
+                }
+
+                is ReaderEvent.OnTtsChangeSeekSteps -> {
+                    ttsController.updateSeekSteps(event.backSeconds, event.forwardSeconds)
+                }
+
+                is ReaderEvent.OnTtsSetSleepTimerMinutes -> ttsController.setSleepTimerMinutes(event.minutes)
+
+                ReaderEvent.OnTtsToggleSleepTimerChapter -> ttsController.toggleSleepTimerEndOfChapter()
+
+                is ReaderEvent.OnTtsStartSleepTimer -> ttsController.startSleepTimer(
+                    minutes = event.minutes,
+                    finishCurrentChapter = event.finishCurrentChapter,
+                    fadeOut = event.fadeOut,
+                    shakeToExtend = event.shakeToExtend
+                )
+
+                ReaderEvent.OnTtsClearSleepTimer -> ttsController.clearSleepTimer()
+
+                is ReaderEvent.OnTtsSyncVoice -> {
+                    ttsVoiceNameJob?.cancel()
+                    val voiceId = event.voiceId
+                    if (voiceId.isBlank()) {
+                        _state.update { it.copy(ttsVoiceName = "") }
+                    } else {
+                        val isFishAudio = event.provider.uppercase() == TtsProviderId.FISH_AUDIO.name
+                        ttsVoiceNameJob = viewModelScope.launch {
+                            val resolvedName = withContext(Dispatchers.IO) {
+                                runCatching {
+                                    val resolved = if (isFishAudio) {
+                                        fishAudioTtsProvider.resolveVoice(voiceId)
+                                    } else {
+                                        systemTtsProvider.resolveVoice(voiceId)
+                                    }
+                                    resolved?.name
+                                }.getOrNull()
+                            }
+                            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                            _state.update {
+                                it.copy(ttsVoiceName = resolvedName ?: voiceId)
+                            }
+                        }
+                    }
+                }
+
+                ReaderEvent.OnTtsScrollHandled -> {
+                    _state.update { it.copy(pendingTtsScrollIndex = null) }
+                }
+
             }
         }
+    }
+
+    private suspend fun startTtsFromCurrent() {
+        if (!appNotifications.canPostNotifications()) {
+            withContext(Dispatchers.Main) {
+                application.getString(R.string.tts_notifications_required)
+                    .showToast(application, longToast = true)
+            }
+            return
+        }
+
+        val settings = ttsPreferences.get()
+
+        if (settings.provider == TtsProviderId.FISH_AUDIO && settings.fishApiKey.isBlank()) {
+            withContext(Dispatchers.Main) {
+                application.getString(R.string.tts_fish_api_key_required)
+                    .showToast(application, longToast = true)
+            }
+            return
+        }
+
+        val current = _state.value
+        val saved = ttsPlaybackStore.load()?.takeIf {
+            ttsController.state.value.totalUnits == 0 &&
+                it.bookId == current.book.id && it.readerTextIndex == current.book.scrollIndex
+        }
+        val source = saved?.textSource ?: com.byteflipper.everbook.domain.tts.TtsTextSource(
+            translationId = current.bookTranslation.activeTranslationId.takeIf {
+                !settings.preferOriginal && current.bookTranslation.isTranslatedBookVisible
+            }
+        )
+        val speakText = if (saved != null) {
+            try {
+                ttsTextSourceResolver.resolve(current.book.id,
+                    current.originalText.ifEmpty { current.text }, source)
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                withContext(Dispatchers.Main) {
+                    (error.message ?: "Saved TTS text is unavailable")
+                        .showToast(application, longToast = true)
+                }
+                return
+            }
+        } else if (settings.preferOriginal && current.originalText.isNotEmpty()) {
+            current.originalText
+        } else {
+            current.text
+        }
+        if (speakText.isEmpty()) {
+            withContext(Dispatchers.Main) {
+                application.getString(R.string.tts_no_speakable_text)
+                    .showToast(application, longToast = false)
+            }
+            return
+        }
+
+        _state.update {
+            it.copy(isAutoScrolling = false, isAutoScrollPaused = false)
+        }
+
+        val coverArtBytes = ttsCoverArtLoader.load(current.book.coverImage)
+        val bookAuthor = current.book.author.asString(application)
+
+        val loaded = ttsController.loadBook(
+            bookId = current.book.id,
+            bookTitle = current.book.title,
+            bookAuthor = bookAuthor,
+            coverArtBytes = coverArtBytes,
+            text = speakText,
+            startReaderTextIndex = current.book.scrollIndex.coerceAtLeast(0),
+            textSource = source,
+            resumeSnapshot = saved
+        )
+        if (!loaded) return
+        ttsPlaybackStarter.start(application)
+        ttsController.play()
     }
 
     fun init(
@@ -1654,22 +1922,24 @@ class ReaderModel @Inject constructor(
     }
 
     @OptIn(FlowPreview::class)
-    fun updateProgress(
-        listState: LazyListState,
-        displayIndexToTextIndex: (Int) -> Int = { it },
-        textIndexToDisplayIndex: (Int) -> Int = { it }
-    ) {
-        this.displayIndexToTextIndex = displayIndexToTextIndex
-        this.textIndexToDisplayIndex = textIndexToDisplayIndex
+    fun updateProgress(listState: LazyListState, content: ReaderDisplayContent) {
+        displayContent.value = content
         progressJob?.cancel()
         progressJob = viewModelScope.launch(Dispatchers.Main) {
             snapshotFlow {
-                listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
-            }.distinctUntilChanged().debounce(300.milliseconds).collectLatest { (displayIndex, offset) ->
+                Triple(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset, listState.canScrollForward)
+            }.distinctUntilChanged().debounce(300.milliseconds).collectLatest { (displayIndex, offset, _) ->
                 sessionLastActiveTime = System.currentTimeMillis()
                 val index = displayIndexToTextIndex(displayIndex)
-                val progress = calculateProgress(index)
-                if (progress == _state.value.book.progress) return@collectLatest
+                val progress = calculateProgress(index, checkViewport = true)
+                val state = _state.value
+                if (state.isLoading || state.isParsing || state.errorMessage != null ||
+                    index !in state.text.indices || listState.layoutInfo.totalItemsCount == 0
+                ) return@collectLatest
+                val book = state.book
+                if (progress == book.progress && index == book.scrollIndex &&
+                    offset == book.scrollOffset
+                ) return@collectLatest
                 val (currentChapter, currentChapterProgress) = calculateCurrentChapter(index)
 
                 Log.i(
@@ -1688,8 +1958,10 @@ class ReaderModel @Inject constructor(
                     )
                 }
 
-                applyAutoStatusOnSave()
-                updateBook.execute(_state.value.book)
+                if (!ttsOwnsProgress()) {
+                    applyAutoStatusOnSave()
+                    updateBook.execute(_state.value.book)
+                }
 
                 // No library/history ping here. This runs on every debounced scroll settle while
                 // reading; pinging fired an immediate background getBooksFromDatabase reload each
@@ -1697,6 +1969,11 @@ class ReaderModel @Inject constructor(
                 // and OnLeave refreshes them on exit with the final progress/auto-status.
             }
         }
+    }
+
+    private fun ttsOwnsProgress(): Boolean = ttsController.state.value.let {
+        it.bookId == _state.value.book.id && it.status != TtsPlaybackStatus.Idle &&
+            it.status != TtsPlaybackStatus.Error
     }
 
     fun findChapterIndexAndLength(index: Int): Pair<Int, Int> {
@@ -1751,35 +2028,16 @@ class ReaderModel @Inject constructor(
         return chapterPosition.takeIf { it in chapterIndexes.indices } ?: -1
     }
 
-    private fun calculateProgress(firstVisibleItemIndex: Int? = null): Float {
-        return _state.value.run {
-            if (
-                isLoading ||
-                isParsing ||
-                listState.layoutInfo.totalItemsCount == 0 ||
-                text.isEmpty() ||
-                errorMessage != null
-            ) {
-                return book.progress
-            }
+    private fun calculateProgress(index: Int, checkViewport: Boolean = false): Float {
+        val state = _state.value
+        val list = state.listState
+        if (state.isLoading || state.isParsing || state.text.isEmpty() ||
+            state.errorMessage != null || list.layoutInfo.totalItemsCount == 0
+        ) return state.book.progress
 
-            val index = firstVisibleItemIndex
-                ?: displayIndexToTextIndex(listState.firstVisibleItemIndex)
-
-            if (index == 0) {
-                return 0f
-            }
-
-            val lastVisibleItemIndex = listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index
-                ?: return book.progress
-            if (displayIndexToTextIndex(lastVisibleItemIndex) >= text.lastIndex) {
-                return 1f
-            }
-
-            return@run index
-                .div(text.lastIndex.toFloat())
-                .coerceAndPreventNaN()
-        }
+        // A pending jump still has the previous chapter's layout.
+        val reachedEnd = checkViewport && !list.canScrollForward && list.canScrollBackward
+        return readerProgress(index, state.text.lastIndex, reachedEnd)
     }
 
     private suspend fun systemBarsVisibility(
@@ -1808,6 +2066,8 @@ class ReaderModel @Inject constructor(
             activeBookTranslationTextJob?.cancel()
             bookmarksObserveJob?.cancel()
             translationCache.clear()
+            displayContent.value = null
+            ttsController.clearSessionIfIdle(_state.value.book.id)
             eventJob = newEventJob()
 
             yield()

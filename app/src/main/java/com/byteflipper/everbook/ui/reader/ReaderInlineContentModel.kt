@@ -8,6 +8,7 @@
 package com.byteflipper.everbook.ui.reader
 
 import android.view.View
+import com.byteflipper.everbook.domain.distribution.ReaderInlineStyle
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.ViewModel
 import com.byteflipper.everbook.domain.distribution.ReaderInlineContentController
@@ -43,8 +44,8 @@ class ReaderInlineContentModel @Inject constructor(
         )
     }
 
-    fun createView(activity: ComponentActivity, placementId: Long): View? {
-        return controller.createView(activity, placementId)
+    fun createView(activity: ComponentActivity, placementId: Long, style: ReaderInlineStyle): View? {
+        return controller.createView(activity, placementId, style)
     }
 
     fun resetSession() {

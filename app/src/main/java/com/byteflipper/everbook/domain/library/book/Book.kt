@@ -23,6 +23,8 @@ data class Book(
     val title: String,
     val author: UIText,
     val description: String?,
+    val series: String? = null,
+    val seriesNumber: String? = null,
 
     val filePath: String,
     val coverImage: Uri?,
@@ -41,10 +43,28 @@ data class Book(
     val pdfPageIndex: Int = 0,
     val pdfPageOffset: Int = 0,
 
+    val mediaType: BookMediaType = BookMediaType.EBOOK,
+    val audioTrackIndex: Int = 0,
+    val audioPositionMs: Long = 0L,
+    val audioDurationMs: Long = 0L,
+    val audioPlaybackSpeed: Float = 1.0f,
+    val audioSkipSilence: Boolean = false,
+    val audioBoostDb: Int = 0,
+
     /**
      * Список всех категорий, к которым принадлежит книга (включая 0 – «Все»).
      * Поле появилось при переходе на модель many-to-many. Для обратной совместимости
      * отдельное поле [categoryId] всё ещё хранит «основную» категорию.
      */
     val categoryIds: List<Int> = emptyList()
-) : Parcelable
+) : Parcelable {
+    val isAudiobook: Boolean
+        get() = mediaType == BookMediaType.AUDIOBOOK
+
+    val formattedSeries: String?
+        get() {
+            val cleanName = series?.trim()?.takeIf { it.isNotBlank() } ?: return null
+            val cleanNumber = seriesNumber?.trim()?.takeIf { it.isNotBlank() }
+            return if (cleanNumber != null) "$cleanName #$cleanNumber" else cleanName
+        }
+}

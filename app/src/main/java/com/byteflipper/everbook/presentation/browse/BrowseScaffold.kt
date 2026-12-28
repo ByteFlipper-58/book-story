@@ -15,13 +15,23 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.pullrefresh.PullRefreshState
 import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.browse.display.BrowseLayout
 import com.byteflipper.everbook.domain.browse.SelectableFile
+import com.byteflipper.everbook.presentation.core.components.common.StyledText
 import com.byteflipper.everbook.ui.browse.BrowseEvent
 import com.byteflipper.everbook.ui.main.MainEvent
 import com.byteflipper.everbook.ui.theme.DefaultTransition
@@ -61,11 +71,30 @@ fun BrowseScaffold(
     changePinnedPaths: (MainEvent.OnChangeBrowsePinnedPaths) -> Unit,
     navigateToBrowseSettings: () -> Unit,
 ) {
+    var showGuide by rememberSaveable { mutableStateOf(false) }
+    if (showGuide) {
+        AddBookGuide(onDismiss = { showGuide = false })
+    }
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
             .pullRefresh(refreshState),
         containerColor = MaterialTheme.colorScheme.surface,
+        floatingActionButton = {
+            if (!showSearch && !hasSelectedItems && dialogHidden && !isLoading) {
+                ExtendedFloatingActionButton(
+                    onClick = { showGuide = true },
+                    icon = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_help_outline_24),
+                            contentDescription = null
+                        )
+                    },
+                    text = { StyledText(stringResource(R.string.book_guide_label)) }
+                )
+            }
+        },
         topBar = {
             BrowseTopBar(
                 files = files,

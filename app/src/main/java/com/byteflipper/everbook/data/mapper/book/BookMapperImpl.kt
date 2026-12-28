@@ -11,6 +11,7 @@ import androidx.core.net.toUri
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.data.local.dto.BookEntity
 import com.byteflipper.everbook.domain.library.book.Book
+import com.byteflipper.everbook.domain.library.book.toBookMediaType
 import com.byteflipper.everbook.domain.library.category.Category
 import com.byteflipper.everbook.domain.reader.toPdfReadingMode
 import com.byteflipper.everbook.domain.ui.UIText
@@ -38,7 +39,16 @@ class BookMapperImpl @Inject constructor() : BookMapper {
             pdfReadingMode = book.pdfReadingMode.name,
             pdfTextModeAvailable = book.pdfTextModeAvailable,
             pdfPageIndex = book.pdfPageIndex,
-            pdfPageOffset = book.pdfPageOffset
+            pdfPageOffset = book.pdfPageOffset,
+            mediaType = book.mediaType.name,
+            audioTrackIndex = book.audioTrackIndex,
+            audioPositionMs = book.audioPositionMs,
+            audioDurationMs = book.audioDurationMs,
+            audioPlaybackSpeed = book.audioPlaybackSpeed,
+            audioSkipSilence = book.audioSkipSilence,
+            audioBoostDb = book.audioBoostDb,
+            series = book.series?.trim()?.takeIf { it.isNotBlank() },
+            seriesNumber = book.seriesNumber?.trim()?.takeIf { it.isNotBlank() }
         )
     }
 
@@ -50,6 +60,8 @@ class BookMapperImpl @Inject constructor() : BookMapper {
                 R.string.unknown_author
             ),
             description = bookEntity.description,
+            series = bookEntity.series?.trim()?.takeIf { it.isNotBlank() },
+            seriesNumber = bookEntity.seriesNumber?.trim()?.takeIf { it.isNotBlank() },
             scrollIndex = bookEntity.scrollIndex,
             scrollOffset = bookEntity.scrollOffset,
             progress = bookEntity.progress,
@@ -67,6 +79,13 @@ class BookMapperImpl @Inject constructor() : BookMapper {
             pdfTextModeAvailable = bookEntity.pdfTextModeAvailable,
             pdfPageIndex = bookEntity.pdfPageIndex,
             pdfPageOffset = bookEntity.pdfPageOffset,
+            mediaType = bookEntity.mediaType.toBookMediaType(),
+            audioTrackIndex = bookEntity.audioTrackIndex,
+            audioPositionMs = bookEntity.audioPositionMs,
+            audioDurationMs = bookEntity.audioDurationMs,
+            audioPlaybackSpeed = bookEntity.audioPlaybackSpeed,
+            audioSkipSilence = bookEntity.audioSkipSilence,
+            audioBoostDb = bookEntity.audioBoostDb,
             coverImage = if (bookEntity.image != null) bookEntity.image.toUri() else null
         )
     }

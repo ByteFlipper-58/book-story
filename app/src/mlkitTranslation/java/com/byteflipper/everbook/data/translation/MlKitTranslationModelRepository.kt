@@ -8,7 +8,15 @@
 package com.byteflipper.everbook.data.translation
 
 import android.content.Context
-import android.app.DownloadManager
+import com.byteflipper.everbook.domain.translation.TranslationSetupException
+import com.google.mlkit.nl.translate.Translation
+import com.google.mlkit.nl.translate.TranslatorOptions
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.ConcurrentHashMap
 import android.util.Log
 import com.google.mlkit.common.MlKitException
 import com.google.mlkit.common.model.DownloadConditions
@@ -23,11 +31,8 @@ import com.byteflipper.everbook.domain.translation.TranslationModelState
 import com.byteflipper.everbook.domain.translation.nativeTranslationLanguageName
 import com.byteflipper.everbook.domain.translation.normalizeTranslationLanguageCode
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
-import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
@@ -39,8 +44,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 
 private const val TRANSLATION_MODELS_LOG = "TranslationModels"
 private const val MODEL_DOWNLOAD_TIMEOUT_MS = 5 * 60 * 1000L
-private const val MODEL_DOWNLOAD_STALL_TIMEOUT_MS = 45 * 1000L
-private const val MODEL_DOWNLOAD_POLL_DELAY_MS = 1_000L
 private const val MODEL_DOWNLOAD_VERIFY_ATTEMPTS = 15
 private const val MODEL_DOWNLOAD_VERIFY_DELAY_MS = 1_000L
 
@@ -52,7 +55,45 @@ class MlKitTranslationModelRepository @Inject constructor(
     override val available = true
 
     private val modelManager = RemoteModelManager.getInstance()
-    private val downloadScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val locks = ConcurrentHashMap<String, Mutex>()
+    private fun lock(code: String) = locks.computeIfAbsent(code) { Mutex() }
+    private val downloading = MutableStateFlow(false)
+    val isDownloading = downloading.asStateFlow()
+    private var activeDownloads = 0
+
+    @Synchronized
+    private fun changeDownloads(delta: Int) {
+        activeDownloads += delta
+        downloading.value = activeDownloads > 0
+    }
+
+    // Always acquire locks in the same order, including for reverse translations.
+    suspend fun translate(source: String, target: String, text: String, wifiOnly: Boolean): String {
+        val (first, second) = listOf(source, target).sorted()
+        require(first != second)
+        return lock(first).withLock {
+            lock(second).withLock {
+                ensureModel(source, wifiOnly)
+                ensureModel(target, wifiOnly)
+                val options = TranslatorOptions.Builder()
+                    .setSourceLanguage(source)
+                    .setTargetLanguage(target)
+                    .build()
+                val translator = Translation.getClient(options)
+                try {
+                    // Cancelling Task.await does not stop native inference.
+                    withContext(NonCancellable) { translator.translate(text).await() }
+                } catch (error: MlKitException) {
+                    if (error.errorCode == MlKitException.NOT_FOUND) {
+                        throw TranslationSetupException("Translation model unavailable.", error)
+                    }
+                    throw error
+                } finally {
+                    translator.close()
+                }
+            }
+        }
+    }
 
     override fun getAvailableModels(): List<TranslationModelState> =
         TranslateLanguage.getAllLanguages().mapNotNull { mlKitCode ->
@@ -63,7 +104,8 @@ class MlKitTranslationModelRepository @Inject constructor(
                     code = languageCode,
                     name = nativeTranslationLanguageName(languageCode)
                 ),
-                downloaded = false,
+                downloaded = mlKitCode == TranslateLanguage.ENGLISH,
+                builtIn = mlKitCode == TranslateLanguage.ENGLISH,
                 supported = true
             )
         }.distinctBy { it.language.code }
@@ -79,7 +121,7 @@ class MlKitTranslationModelRepository @Inject constructor(
                 .toSet()
             val models = getAvailableModels().map {
                 it.copy(
-                    downloaded = it.language.code in downloadedLanguages,
+                    downloaded = it.builtIn || it.language.code in downloadedLanguages,
                 )
             }
             Log.i(
@@ -91,164 +133,58 @@ class MlKitTranslationModelRepository @Inject constructor(
         }
 
     override suspend fun downloadModel(languageCode: String, requireWifi: Boolean) {
-        val normalizedLanguageCode = normalizeTranslationLanguageCode(languageCode)
-            ?: throw unsupportedLanguageException()
-        val download = downloadScope.async {
-            performModelDownload(normalizedLanguageCode, requireWifi)
-        }
-
-        // RemoteModelManager is thread-safe and returns the current Task when this model is already
-        // downloading. Keep only the coroutine application-scoped; an extra Deferred cache can retain
-        // a stale first attempt and make a later tap appear to be randomly ignored.
-        download.await()
+        val code = languageCode.toMlKitCode() ?: throw unsupportedLanguageException()
+        withContext(Dispatchers.IO) { lock(code).withLock { ensureModel(code, requireWifi) } }
     }
 
-    private suspend fun performModelDownload(languageCode: String, requireWifi: Boolean) {
-        val model = languageCode.toTranslateRemoteModel()
-        ensureDownloadNetworkAvailable(languageCode, requireWifi)
-        val conditions = DownloadConditions.Builder().run {
-            if (requireWifi) requireWifi()
-            build()
-        }
-
+    private suspend fun ensureModel(code: String, wifiOnly: Boolean) {
+        if (code == TranslateLanguage.ENGLISH) return
+        val model = code.toTranslateRemoteModel()
         try {
-            val startedAt = System.currentTimeMillis()
-            Log.i(
-                TRANSLATION_MODELS_LOG,
-                "ML Kit model download started: language=$languageCode wifiOnly=$requireWifi"
-            )
-            notificationController.showDownload(languageCode)
-            var lastStall: ModelDownloadStalledException? = null
-            var completed = false
-            for (attempt in 0..1) {
-                val downloadTask = modelManager.download(model, conditions)
-                try {
-                    awaitModelDownload(downloadTask, languageCode)
-                    completed = true
-                    break
-                } catch (stall: ModelDownloadStalledException) {
-                    lastStall = stall
-                    if (attempt == 0) {
-                        Log.w(
-                            TRANSLATION_MODELS_LOG,
-                            "ML Kit download stalled; cancelled system request and retrying once: " +
-                                "language=$languageCode"
-                        )
-                        delay(MODEL_DOWNLOAD_POLL_DELAY_MS)
-                    }
-                }
-            }
-            check(completed || lastStall != null)
-            lastStall?.let { throw it }
-            verifyModelDownloaded(model, languageCode)
-            Log.i(
-                TRANSLATION_MODELS_LOG,
-                "ML Kit model download finished: language=$languageCode " +
-                    "elapsedMs=${System.currentTimeMillis() - startedAt}"
-            )
-        } catch (exception: ModelDownloadStalledException) {
-            throw TranslationException(
-                context.getString(R.string.translation_model_error_stalled),
-                exception
-            )
-        } catch (exception: TimeoutCancellationException) {
-            throw TranslationException(
-                context.getString(R.string.translation_model_error_timeout),
-                exception
-            )
-        } catch (exception: CancellationException) {
-            Log.i(TRANSLATION_MODELS_LOG, "ML Kit model download cancelled: language=$languageCode")
-            throw exception
-        } catch (exception: MlKitException) {
-            Log.e(
-                TRANSLATION_MODELS_LOG,
-                "ML Kit model download failed: language=$languageCode code=${exception.errorCode}",
-                exception
-            )
-            throw TranslationException(
-                "ML Kit model download failed (${exception.errorCode}): " +
-                    (exception.message ?: "Unknown ML Kit error."),
-                exception
-            )
-        } catch (throwable: Throwable) {
-            Log.e(TRANSLATION_MODELS_LOG, "ML Kit model download failed: language=$languageCode", throwable)
-            throw throwable
-        } finally {
-            notificationController.clear(languageCode)
-        }
-    }
-
-    private suspend fun awaitModelDownload(
-        downloadTask: com.google.android.gms.tasks.Task<Void>,
-        languageCode: String
-    ) {
-        val startedAt = System.currentTimeMillis()
-        var sawTransferredBytes = false
-        withTimeout(MODEL_DOWNLOAD_TIMEOUT_MS) {
-            while (!downloadTask.isComplete) {
-                val activeDownloads = findTranslationDownloads(languageCode)
-                if (activeDownloads.any { it.bytesDownloaded > 0L }) {
-                    sawTransferredBytes = true
-                }
-                if (!sawTransferredBytes &&
-                    System.currentTimeMillis() - startedAt >= MODEL_DOWNLOAD_STALL_TIMEOUT_MS
+            withTimeout(MODEL_DOWNLOAD_TIMEOUT_MS) {
+                val conditions = DownloadConditions.Builder().apply {
+                    if (wifiOnly) requireWifi()
+                }.build()
+                prepareModel(
+                    installed = { modelManager.isModelDownloaded(model).await() },
+                    checkNetwork = { ensureDownloadNetworkAvailable(code, wifiOnly) },
+                    retryable = { it is MlKitException && it.errorCode == MlKitException.UNAVAILABLE }
                 ) {
-                    val cancelledIds = activeDownloads.map { it.id }.toLongArray()
-                    if (cancelledIds.isNotEmpty()) {
-                        downloadManager.remove(*cancelledIds)
+                    changeDownloads(1)
+                    try {
+                        notificationController.showDownload(code)
+                        modelManager.download(model, conditions).await()
+                        verifyModelDownloaded(model, code)
+                    } finally {
+                        changeDownloads(-1)
+                        notificationController.clear(code)
                     }
-                    Log.e(
-                        TRANSLATION_MODELS_LOG,
-                        "ML Kit download made no progress: language=$languageCode " +
-                            "downloadIds=${cancelledIds.joinToString()}"
-                    )
-                    throw ModelDownloadStalledException()
-                }
-                delay(MODEL_DOWNLOAD_POLL_DELAY_MS)
-            }
-            downloadTask.await()
-        }
-    }
-
-    private val downloadManager: DownloadManager
-        get() = context.getSystemService(DownloadManager::class.java)
-
-    private fun findTranslationDownloads(languageCode: String): List<SystemDownload> {
-        val result = mutableListOf<SystemDownload>()
-        val cursor = downloadManager.query(DownloadManager.Query()) ?: return result
-        cursor.use {
-            val idColumn = it.getColumnIndexOrThrow(DownloadManager.COLUMN_ID)
-            val uriColumn = it.getColumnIndexOrThrow(DownloadManager.COLUMN_URI)
-            val bytesColumn = it.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
-            while (it.moveToNext()) {
-                val uri = it.getString(uriColumn) ?: continue
-                if (uri.endsWith("_${languageCode}.zip")) {
-                    result += SystemDownload(it.getLong(idColumn), it.getLong(bytesColumn))
                 }
             }
+        } catch (error: TimeoutCancellationException) {
+            throw TranslationSetupException(context.getString(R.string.translation_model_error_timeout), error)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Log.e(TRANSLATION_MODELS_LOG, "Model preparation failed: language=$code", error)
+            throw TranslationSetupException(error.message ?: "Could not prepare model $code.", error)
         }
-        return result
     }
-
-    private data class SystemDownload(val id: Long, val bytesDownloaded: Long)
-
-    private class ModelDownloadStalledException : Exception()
 
     override suspend fun deleteModel(languageCode: String) {
-        val model = languageCode.toTranslateRemoteModel()
-
-        try {
-            Log.i(TRANSLATION_MODELS_LOG, "ML Kit model delete started: language=$languageCode")
-            notificationController.showDelete(languageCode)
-            withContext(Dispatchers.IO) {
-                modelManager.deleteDownloadedModel(model).await()
+        val code = languageCode.toMlKitCode() ?: throw unsupportedLanguageException()
+        if (code == TranslateLanguage.ENGLISH) throw unsupportedLanguageException()
+        withContext(Dispatchers.IO) {
+            lock(code).withLock {
+                try {
+                    notificationController.showDelete(code)
+                    withContext(NonCancellable) {
+                        modelManager.deleteDownloadedModel(code.toTranslateRemoteModel()).await()
+                    }
+                } finally {
+                    notificationController.clear(code)
+                }
             }
-            Log.i(TRANSLATION_MODELS_LOG, "ML Kit model delete finished: language=$languageCode")
-        } catch (throwable: Throwable) {
-            Log.e(TRANSLATION_MODELS_LOG, "ML Kit model delete failed: language=$languageCode", throwable)
-            throw throwable
-        } finally {
-            notificationController.clear(languageCode)
         }
     }
 

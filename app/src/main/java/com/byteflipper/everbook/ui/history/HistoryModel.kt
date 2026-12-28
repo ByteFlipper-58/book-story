@@ -58,7 +58,7 @@ class HistoryModel @Inject constructor(
     private val _state = MutableStateFlow(HistoryState())
     val state = _state.asStateFlow()
 
-    val openLatestBookChannel: Channel<Int> = Channel(Channel.CONFLATED)
+    val openLatestBookChannel: Channel<Pair<Int, Boolean>> = Channel(Channel.CONFLATED)
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
@@ -208,7 +208,8 @@ class HistoryModel @Inject constructor(
             is HistoryEvent.OnOpenLatestBookFromHistory -> {
                 viewModelScope.launch(Dispatchers.IO) {
                     getLatestAvailableHistoryBook.execute()?.let { bookId ->
-                        openLatestBookChannel.trySend(bookId)
+                        val book = getBooksById.execute(listOf(bookId)).firstOrNull()
+                        openLatestBookChannel.trySend(bookId to (book?.isAudiobook == true))
                     }
                 }
             }

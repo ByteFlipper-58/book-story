@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="book_guide_label">Гайд</string>
+  <string name="book_guide_title">Как добавить книгу</string>
+  <string name="book_guide_welcome">Что хочется сейчас — почитать или послушать? Покажем, как добавить книгу с телефона в библиотеку.</string>
+  <string name="book_guide_browse">Перейти в «Обзор»</string>
+  <string name="browse_empty">Книг пока не видно. Проверьте, где сохранён файл и есть ли у EverBook доступ к папке.</string>
+  <string name="book_guide_choose">Выбрать папку</string>
+  <string name="book_guide_another">Добавить ещё папку</string>
+  <string name="book_guide_access_error">Не удалось подключить папку. Выберите её ещё раз и разрешите доступ.</string>
+  <string name="guide_books">Книги</string>
+  <string name="guide_audio">Аудиокниги</string>
+  <string name="guide_format">Как сохранена аудиокнига?</string>
+  <string name="guide_single">Один файл</string>
+  <string name="guide_tracks">Папка с главами</string>
+  <string name="guide_discs">Несколько дисков</string>
+  <string name="guide_find">Где лежит ваша книга?</string>
+  <string name="guide_prepare">Подготовим аудиокнигу</string>
+  <string name="guide_book_intro">Скачали книгу? Загляните в «Загрузки» и перенесите файл в папку «Книги» на телефоне.\nЕсли у вас уже есть отдельная папка с книгами, подойдёт и она.</string>
+  <string name="guide_single_intro">Вся история в одном файле? Делить его на главы не нужно.\nСоздайте папку с названием книги и перенесите туда аудиофайл из «Загрузок».</string>
+  <string name="guide_tracks_intro">Соберите все главы одной книги в отдельной папке.\nЧтобы их было проще слушать по порядку, пронумеруйте файлы, как в примере ниже.</string>
+  <string name="guide_discs_intro">На каждом диске есть свой первый трек? Сохраните оба в отдельных папках «CD1» и «CD2».\nПоложите эти папки в одну общую папку с названием книги.</string>
+  <string name="guide_connect">Покажите EverBook папку</string>
+  <string name="guide_connect_body">Нажмите «Выбрать папку» и откройте папку, где лежит вся книга.\nНажмите «Использовать эту папку» и разрешите доступ.</string>
+  <string name="guide_ready">Доступ к папке уже есть</string>
+  <string name="guide_ready_body">Книга лежит в подключённой папке или одной из её подпапок? Тогда всё готово.\nЕсли книга в другом месте, добавьте папку с ней.</string>
+  <string name="guide_read">Осталось открыть книгу</string>
+  <string name="guide_listen">Проверим перед прослушиванием</string>
+  <string name="guide_book_finish">В «Обзоре» нажмите на файл книги, затем на галочку вверху справа.\nНажмите «Добавить». Теперь можно открыть «Библиотеку» и коснуться обложки, чтобы начать читать.</string>
+  <string name="guide_single_finish">В «Обзоре» выберите аудиофайл и нажмите галочку вверху справа.\nСверьте название и длительность. Нажмите «Добавить» и откройте книгу в «Библиотеке».</string>
+  <string name="guide_tracks_finish">В «Обзоре» выберите книгу и нажмите галочку вверху справа.\nОткройте «Состав». Все главы на месте? Чтобы переместить трек, потяните за значок справа от него.\nНажмите «Применить», затем «Добавить».</string>
+  <string name="guide_discs_finish">В «Обзоре» выберите книгу и нажмите галочку вверху справа.\nОткройте «Состав». Проверьте, что за последним треком «CD1» идёт первый трек «CD2». Чтобы переместить трек, потяните за значок справа от него.\nНажмите «Применить», затем «Добавить».</string>
+  <string name="guide_merge">Части появились отдельно? Выберите их все в «Обзоре», нажмите галочку и выберите «%1$s» перед проверкой порядка.</string>
+  <string name="guide_sample_title">Остров сокровищ</string>
+  <string name="guide_sample">Пример</string>
+  <string name="guide_formats">Поддерживаемые форматы</string>
+  <string name="guide_extras">Обложка и описание</string>
+  <string name="guide_extras_folder">Хотите видеть обложку и аннотацию в библиотеке? Положите эти файлы рядом с аудио. Оба файла необязательны.</string>
+  <string name="guide_extras_discs">Положите обложку и описание в общую папку книги, рядом с папками «CD1» и «CD2». Оба файла необязательны.</string>
+  <string name="guide_cover">Подойдёт картинка в формате JPG, JPEG, PNG или GIF. Если отдельной картинки нет, EverBook поищет обложку внутри аудиофайла.</string>
+  <string name="guide_description">Сохраните аннотацию обычным текстом. Можно назвать файл описание.txt. Размер — до 64 КБ, в библиотеку попадут первые 4 000 символов.</string>
+  <string name="guide_extras_choice">Нашлось несколько обложек? Откройте «Состав» и нажимайте на имя файла, пока не увидите нужную обложку. Затем нажмите «Применить». Описание добавится автоматически.</string>
+</resources>

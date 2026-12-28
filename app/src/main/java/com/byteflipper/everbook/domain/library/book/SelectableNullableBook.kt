@@ -13,5 +13,6 @@ import com.byteflipper.everbook.domain.util.Selected
 @Immutable
 data class SelectableNullableBook(
     val data: NullableBook,
-    val selected: Selected
+    val selected: Selected,
+    val audio: com.byteflipper.everbook.domain.audiobook.AudiobookCandidate? = null
 )

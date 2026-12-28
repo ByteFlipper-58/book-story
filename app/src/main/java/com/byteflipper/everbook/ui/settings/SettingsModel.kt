@@ -99,17 +99,19 @@ class SettingsModel @Inject constructor(
         when (event) {
             is SettingsEvent.OnGrantPersistableUriPermission -> {
                 viewModelScope.launch {
-                    grantPersistableUriPermission.execute(
-                        event.uri
-                    )
+                    val granted = withContext(Dispatchers.IO) {
+                        grantPersistableUriPermission.execute(event.uri)
+                    }
+                    event.onComplete(granted)
                 }
             }
 
             is SettingsEvent.OnReleasePersistableUriPermission -> {
                 viewModelScope.launch {
-                    releasePersistableUriPermission.execute(
-                        event.uri
-                    )
+                    withContext(Dispatchers.IO) {
+                        releasePersistableUriPermission.execute(event.uri)
+                    }
+                    event.onComplete()
                 }
             }
 

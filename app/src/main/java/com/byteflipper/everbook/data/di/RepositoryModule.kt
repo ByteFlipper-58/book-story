@@ -23,6 +23,7 @@ import com.byteflipper.everbook.data.parser.FileParser
 import com.byteflipper.everbook.data.parser.FileParserImpl
 import com.byteflipper.everbook.data.parser.TextParser
 import com.byteflipper.everbook.data.parser.TextParserImpl
+import com.byteflipper.everbook.data.repository.AudiobookRepositoryImpl
 import com.byteflipper.everbook.data.repository.BookRepositoryImpl
 import com.byteflipper.everbook.data.repository.BookTranslationRepositoryImpl
 import com.byteflipper.everbook.data.repository.BookTranslationWorkSchedulerImpl
@@ -34,6 +35,7 @@ import com.byteflipper.everbook.data.repository.PermissionRepositoryImpl
 import com.byteflipper.everbook.data.repository.StatisticsRepositoryImpl
 import com.byteflipper.everbook.data.repository.BookmarkRepositoryImpl
 import com.byteflipper.everbook.data.repository.ChangelogRepositoryImpl
+import com.byteflipper.everbook.domain.repository.AudiobookRepository
 import com.byteflipper.everbook.domain.repository.BookRepository
 import com.byteflipper.everbook.domain.repository.BookTranslationRepository
 import com.byteflipper.everbook.domain.repository.BookTranslationWorkScheduler
@@ -47,7 +49,11 @@ import com.byteflipper.everbook.domain.repository.BookmarkRepository
 import com.byteflipper.everbook.domain.repository.ChangelogRepository
 import com.byteflipper.everbook.data.mapper.category.CategoryMapper
 import com.byteflipper.everbook.data.mapper.category.CategoryMapperImpl
+import com.byteflipper.everbook.data.metadata.BookMetadataRepositoryImpl
+import com.byteflipper.everbook.data.metadata.HttpUrlMetadataTransport
+import com.byteflipper.everbook.data.metadata.MetadataHttpTransport
 import com.byteflipper.everbook.data.repository.CategoryRepositoryImpl
+import com.byteflipper.everbook.domain.repository.BookMetadataRepository
 import com.byteflipper.everbook.domain.repository.CategoryRepository
 import javax.inject.Singleton
 
@@ -65,6 +71,12 @@ abstract class RepositoryModule {
     abstract fun bindBookRepository(
         bookRepositoryImpl: BookRepositoryImpl
     ): BookRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAudiobookRepository(
+        audiobookRepositoryImpl: AudiobookRepositoryImpl
+    ): AudiobookRepository
 
     @Binds
     @Singleton
@@ -167,4 +179,16 @@ abstract class RepositoryModule {
     abstract fun bindCategoryMapper(
         categoryMapperImpl: CategoryMapperImpl
     ): CategoryMapper
+
+    @Binds
+    @Singleton
+    abstract fun bindMetadataHttpTransport(
+        httpUrlMetadataTransport: HttpUrlMetadataTransport
+    ): MetadataHttpTransport
+
+    @Binds
+    @Singleton
+    abstract fun bindBookMetadataRepository(
+        bookMetadataRepositoryImpl: BookMetadataRepositoryImpl
+    ): BookMetadataRepository
 }

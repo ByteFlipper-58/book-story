@@ -30,7 +30,6 @@
     <string name="enable_check_for_updates">Włączyć sprawdzanie aktualizacji?</string>
 
     <!-- Dialog Descriptions -->
-    <string name="add_books_description">Możesz wybrać książki, które chcesz dodać.\nMożesz później edytować tytuł i obraz okładki książki.\nProces ładowania może potrwać kilka minut.</string>
     <string name="move_books_description">Wybierz kategorię, do której chcesz przenieść wszystkie wybrane książki (%1$s).\nWszystkie wybrane książki zostaną przeniesione do wybranej kategorii.</string>
     <string name="delete_books_description">Spowoduje to usunięcie wszystkich wybranych książek (%1$s) z bazy danych.\nNie spowoduje to usunięcia wybranych książek z urządzenia.</string>
     <string name="delete_book_description">Spowoduje to usunięcie tej książki z bazy danych.\nNie spowoduje to usunięcia tej książki z Twojego urządzenia.</string>
@@ -82,7 +81,6 @@
     <string name="translate">Tłumacz</string>
     <string name="dictionary">Słownik</string>
     <string name="next">Dalej</string>
-    <string name="yes_go_to_help">Tak, przejdź do Pomocy</string>
     <string name="no">Nie</string>
     <string name="done">Gotowe</string>
     <string name="enable">Włącz</string>
@@ -412,7 +410,6 @@
     <string name="start_privacy_policy_accept">Akceptuję politykę prywatności</string>
     <string name="privacy_policy_icon_content_desc">Ikona polityki prywatności</string>
     <string name="start_done">Wszystko gotowe!</string>
-    <string name="start_done_desc">Pomyślnie zakończyłeś podstawowe ustawienia aplikacji.\nCzy chcesz dowiedzieć się, jak korzystać z aplikacji, czytając ekran Pomocy?</string>
 
     <!-- History -->
     <string name="today">Dziś</string>

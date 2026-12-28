@@ -47,11 +47,18 @@ class Fb2FileParser @Inject constructor() : FileParser {
                 this
             }
 
+            val sequenceEl = document?.selectFirst("title-info > sequence")
+                ?: document?.selectFirst("sequence")
+            val series = sequenceEl?.attr("name")?.trim()?.takeIf { it.isNotBlank() }
+            val seriesNumber = sequenceEl?.attr("number")?.trim()?.takeIf { it.isNotBlank() }
+
             BookWithCover(
                 book = Book(
                     title = title,
                     author = author,
                     description = description,
+                    series = series,
+                    seriesNumber = seriesNumber,
                     scrollIndex = 0,
                     scrollOffset = 0,
                     progress = 0f,

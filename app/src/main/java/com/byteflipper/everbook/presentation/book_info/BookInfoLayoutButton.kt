@@ -37,11 +37,19 @@ fun BookInfoLayoutButton(
         }
     ) {
         StyledText(
-            text = if (book.progress == 0f) stringResource(id = R.string.start_reading)
-            else stringResource(
-                id = R.string.continue_reading_query,
-                "${book.progress.calculateProgress(1)}%"
-            )
+            text = if (book.isAudiobook) {
+                if (book.progress == 0f) stringResource(id = R.string.audiobook_start_listening)
+                else stringResource(
+                    id = R.string.audiobook_continue_listening_query,
+                    "${book.progress.calculateProgress(1)}%"
+                )
+            } else {
+                if (book.progress == 0f) stringResource(id = R.string.start_reading)
+                else stringResource(
+                    id = R.string.continue_reading_query,
+                    "${book.progress.calculateProgress(1)}%"
+                )
+            }
         )
     }
 }

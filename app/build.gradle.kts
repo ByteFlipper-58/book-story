@@ -32,7 +32,7 @@ android {
         applicationId = "com.byteflipper.everbook"
         minSdk = 26
         targetSdk = 36
-        versionCode = 22
+        versionCode = 25
         versionName = "1.8.0"
 
         vectorDrawables {

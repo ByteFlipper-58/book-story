@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_tts_fish_api_key_required">Fish Audio API कुंजी आवश्यक है</string>
+    <string name="error_tts_fish_invalid_api_key">अमान्य Fish Audio API कुंजी</string>
+    <string name="error_tts_fish_no_credit">Fish Audio: मॉडल %1$s के लिए क्रेडिट नहीं है</string>
+    <string name="error_tts_fish_rate_limit">Fish Audio अनुरोध सीमा — बाद में पुनः प्रयास करें</string>
+    <string name="error_tts_fish_http">Fish Audio त्रुटि %1$d: %2$s</string>
+    <string name="error_tts_fish_unexpected_timestamps">Fish Audio ने अनपेक्षित टाइमस्टैम्प प्रतिक्रिया दी</string>
+    <string name="error_tts_enqueue_failed">वाक्य को पंक्तिबद्ध करने में विफल</string>
+    <string name="error_tts_no_speakable_text">पढ़ने योग्य कोई पाठ नहीं है</string>
+    <string name="error_tts_missing_language_data">भाषा डेटा अनुपलब्ध है: %1$s</string>
+    <string name="error_tts_generic">TTS त्रुटि</string>
+    <string name="error_tts_load_voices_failed">आवाज़ें लोड करने में विफल</string>
+    <string name="error_tts_load_system_voices_failed">सिस्टम आवाज़ें लोड करने में विफल</string>
+    <string name="error_tts_load_more_voices_failed">अधिक आवाज़ें लोड करने में विफल</string>
+    <string name="error_tts_preview_failed">पूर्वावलोकन विफल रहा</string>
+    <string name="error_translation_book_text_changed">पुस्तक का पाठ बदल गया है। कृपया इसे पुनः अनुवाद करें।</string>
+    <string name="error_translation_no_text">इस पुस्तक में अनुवाद के लिए कोई पाठ नहीं है।</string>
+    <string name="error_translation_provider_unavailable">चयनित अनुवाद प्रदाता उपलब्ध नहीं है।</string>
+    <string name="error_translation_rate_limit_paused">प्रदाता की अनुरोध सीमा के कारण अनुवाद रोका गया है। यह स्वतः जारी रहेगा।</string>
+    <string name="error_translation_failed_items">%1$d पाठ आइटम अनुवादित नहीं हो सके।</string>
+    <string name="error_translation_book_failed">पुस्तक का अनुवाद नहीं किया जा सका।</string>
+    <string name="error_translation_text_failed">पाठ का अनुवाद नहीं किया जा सका।</string>
+    <string name="error_translation_unsupported_language">असमर्थित अनुवाद भाषा।</string>
+    <string name="error_translation_offline_unavailable">इस बिल्ड में ऑफ़लाइन अनुवाद मॉडल उपलब्ध नहीं हैं।</string>
+    <string name="error_translation_update_model_failed">अनुवाद मॉडल अपडेट नहीं किया जा सका।</string>
+    <string name="error_translation_in_app_unavailable">इस बिल्ड में इन-ऐप अनुवाद उपलब्ध नहीं है।</string>
+    <string name="error_translation_google_unavailable">इस बिल्ड में Google Translate उपलब्ध नहीं है।</string>
+    <string name="error_translation_external_apps">बाहरी अनुवाद इंस्टॉल किए गए ऐप्स का उपयोग करता है।</string>
+</resources>

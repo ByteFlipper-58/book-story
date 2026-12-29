@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_metadata_action">Metadatos</string>
+    <string name="find_cover_online">Buscar portada y metadatos en línea</string>
+    <string name="find_cover_online_desc">Busca portadas HD y detalles en Google Books, OpenLibrary, iTunes, Audible, FantLab y Archive.org</string>
+    <string name="series">Serie</string>
+    <string name="series_not_set">Sin especificar</string>
+    <string name="series_name_label">Nombre de la serie</string>
+    <string name="series_name_hint">p. ej., Crónicas de Dune</string>
+    <string name="series_number_label">Número de libro</string>
+    <string name="series_number_hint">p. ej., 1 o 2.5</string>
+    <string name="series_changed">Serie actualizada.</string>
+    <string name="metadata_overline_ebook">Catálogo en línea · eBook</string>
+    <string name="metadata_overline_audiobook">Catálogo en línea · Audiolibro</string>
+    <string name="metadata_search_title">Buscar metadatos</string>
+    <string name="metadata_search_title_hint">Título del libro o ISBN</string>
+    <string name="metadata_author_hint">Autor (opcional)</string>
+    <string name="metadata_search_action">Buscar</string>
+    <string name="metadata_clear_query_content_desc">Borrar título</string>
+    <string name="metadata_clear_author_content_desc">Borrar autor</string>
+    <string name="metadata_source_all">Todos</string>
+    <string name="metadata_field_cover">Portada HD</string>
+    <string name="metadata_field_title">Título</string>
+    <string name="metadata_field_author">Autor</string>
+    <string name="metadata_field_description">Descripción</string>
+    <string name="metadata_field_series">Serie</string>
+    <string name="metadata_best_match">Mejor coincidencia</string>
+    <string name="metadata_more_matches">Más coincidencias</string>
+    <string name="metadata_apply_button">Aplicar</string>
+    <string name="metadata_searching">Buscando en 6 catálogos en línea de libros y audiolibros…</string>
+    <string name="metadata_applying">Aplicando metadatos…</string>
+    <string name="metadata_error_title">No se pudieron cargar los metadatos</string>
+    <string name="metadata_error_desc">Comprueba tu conexión a internet e inténtalo de nuevo.</string>
+    <string name="metadata_google_rate_limit_desc">Google Books ha limitado temporalmente las solicitudes. Vuelve a intentarlo en breve o elige otro catálogo abajo.</string>
+    <string name="metadata_empty_title">No se encontraron coincidencias</string>
+    <string name="metadata_empty_desc">Prueba a acortar el título o a buscar sin el autor.</string>
+    <string name="metadata_search_without_author">Sin autor</string>
+    <string name="metadata_retry">Reintentar</string>
+    <string name="metadata_partial_failure">Algunas fuentes no respondieron: %1$s</string>
+    <string name="metadata_openlibrary_desc_on_apply">La descripción completa se carga al seleccionar</string>
+    <string name="metadata_applied">Metadatos actualizados.</string>
+    <string name="metadata_applied_without_cover">Metadatos actualizados, pero no se pudo descargar la portada.</string>
+    <string name="metadata_nothing_to_apply">La coincidencia seleccionada no tenía datos para los campos elegidos.</string>
+    <string name="metadata_select_at_least_one_field">Selecciona al menos un campo para rellenar.</string>
+</resources>

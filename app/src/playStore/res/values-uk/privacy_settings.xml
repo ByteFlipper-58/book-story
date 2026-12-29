@@ -1,5 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="refresh">Оновити</string>
+    <string name="privacy_settings">Реклама та конфіденційність</string>
+    <string name="privacy_settings_desc">Згода на рекламу, параметри конфіденційності</string>
+    <string name="privacy_ads_subcategory">Конфіденційність реклами</string>
+    <string name="privacy_ads_consent_title">Згода на рекламу</string>
+    <string name="privacy_ads_consent_desc_ready">Реклама може запитуватися з поточним станом згоди.</string>
+    <string name="privacy_ads_consent_desc_limited">Реклама обмежена, доки згоду не отримано або не оновлено.</string>
+    <string name="privacy_options_manage">Параметри конфіденційності</string>
+    <string name="privacy_options_updated">Параметри конфіденційності оновлено.</string>
+    <string name="privacy_options_required_note">Google вимагає параметри конфіденційності для цього регіону. Використовуйте цю кнопку, щоб змінити або відкликати згоду на рекламу.</string>
+    <string name="privacy_options_not_required_note">Google не вимагає форму параметрів конфіденційності для поточного регіону чи стану згоди.</string>
+    <string name="ad_inspector_open">Відкрити Ad Inspector</string>
+    <string name="app_open_ads_title">Реклама під час запуску</string>
+    <string name="app_open_ads_desc">Показувати рекламу під час повернення в додаток. За замовчуванням вимкнено.</string>
     <string name="privacy_policy_subcategory">Політика конфіденційності</string>
     <string name="privacy_policy_title">Політика конфіденційності</string>
     <string name="privacy_policy_desc">Перегляньте, як EverBook обробляє локальні дані, рекламу, аналітику та згоду.</string>
+    <string name="native_ad_label">Реклама</string>
 </resources>

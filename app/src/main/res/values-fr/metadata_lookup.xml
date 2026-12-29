@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_metadata_action">Métadonnées</string>
+    <string name="find_cover_online">Trouver la couverture et les métadonnées en ligne</string>
+    <string name="find_cover_online_desc">Rechercher des couvertures HD et des détails sur Google Books, OpenLibrary, iTunes, Audible, FantLab et Archive.org</string>
+    <string name="series">Série</string>
+    <string name="series_not_set">Non définie</string>
+    <string name="series_name_label">Nom de la série</string>
+    <string name="series_name_hint">ex. Le Cycle de Dune</string>
+    <string name="series_number_label">Numéro du livre</string>
+    <string name="series_number_hint">ex. 1 ou 2.5</string>
+    <string name="series_changed">Série mise à jour.</string>
+    <string name="metadata_overline_ebook">Catalogue en ligne · eBook</string>
+    <string name="metadata_overline_audiobook">Catalogue en ligne · Livre audio</string>
+    <string name="metadata_search_title">Trouver des métadonnées</string>
+    <string name="metadata_search_title_hint">Titre du livre ou ISBN</string>
+    <string name="metadata_author_hint">Auteur (facultatif)</string>
+    <string name="metadata_search_action">Rechercher</string>
+    <string name="metadata_clear_query_content_desc">Effacer le titre</string>
+    <string name="metadata_clear_author_content_desc">Effacer l\'auteur</string>
+    <string name="metadata_source_all">Tous</string>
+    <string name="metadata_field_cover">Couverture HD</string>
+    <string name="metadata_field_title">Titre</string>
+    <string name="metadata_field_author">Auteur</string>
+    <string name="metadata_field_description">Description</string>
+    <string name="metadata_field_series">Série</string>
+    <string name="metadata_best_match">Meilleur résultat</string>
+    <string name="metadata_more_matches">Autres résultats</string>
+    <string name="metadata_apply_button">Appliquer</string>
+    <string name="metadata_searching">Recherche dans 6 catalogues en ligne de livres et livres audio…</string>
+    <string name="metadata_applying">Application des métadonnées…</string>
+    <string name="metadata_error_title">Impossible de charger les métadonnées</string>
+    <string name="metadata_error_desc">Vérifiez votre connexion Internet et réessayez.</string>
+    <string name="metadata_google_rate_limit_desc">Google Books a temporairement limité les requêtes. Réessayez dans un instant ou choisissez un autre catalogue ci-dessous.</string>
+    <string name="metadata_empty_title">Aucun résultat trouvé</string>
+    <string name="metadata_empty_desc">Essayez de raccourcir le titre ou de rechercher sans l\'auteur.</string>
+    <string name="metadata_search_without_author">Sans auteur</string>
+    <string name="metadata_retry">Réessayer</string>
+    <string name="metadata_partial_failure">Certaines sources n\'ont pas répondu : %1$s</string>
+    <string name="metadata_openlibrary_desc_on_apply">La description complète se charge à la sélection</string>
+    <string name="metadata_applied">Métadonnées mises à jour.</string>
+    <string name="metadata_applied_without_cover">Métadonnées mises à jour, mais la couverture n\'a pas pu être téléchargée.</string>
+    <string name="metadata_nothing_to_apply">Le résultat sélectionné ne contient aucune donnée pour les champs choisis.</string>
+    <string name="metadata_select_at_least_one_field">Sélectionnez au moins un champ à remplir.</string>
+</resources>

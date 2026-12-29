@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings">Anuncios y privacidad</string>
+    <string name="refresh">Actualizar</string>
+    <string name="privacy_settings_desc">Consentimiento de anuncios, opciones de privacidad</string>
+    <string name="privacy_ads_subcategory">Privacidad publicitaria</string>
+    <string name="privacy_ads_consent_title">Consentimiento de anuncios</string>
+    <string name="privacy_ads_consent_desc_ready">Se pueden solicitar anuncios con el estado de consentimiento actual.</string>
+    <string name="privacy_ads_consent_desc_limited">Los anuncios están limitados hasta que el consentimiento esté disponible o actualizado.</string>
+    <string name="privacy_options_manage">Opciones de privacidad</string>
+    <string name="privacy_options_updated">Opciones de privacidad actualizadas.</string>
+    <string name="privacy_options_required_note">Google requiere opciones de privacidad para esta región. Usa este botón para cambiar o retirar el consentimiento para anuncios.</string>
+    <string name="privacy_options_not_required_note">Google no requiere un formulario de opciones de privacidad para la región o el estado de consentimiento actual.</string>
+    <string name="ad_inspector_open">Abrir Ad Inspector</string>
+    <string name="app_open_ads_title">Anuncios al abrir la app</string>
+    <string name="app_open_ads_desc">Mostrar un anuncio al volver a la app. Desactivado por defecto.</string>
+    <string name="privacy_policy_subcategory">Política de privacidad</string>
+    <string name="privacy_policy_title">Política de privacidad</string>
+    <string name="privacy_policy_desc">Consulta cómo EverBook gestiona los datos locales, la publicidad, las analíticas y el consentimiento.</string>
+    <string name="native_ad_label">Anuncio</string>
+</resources>

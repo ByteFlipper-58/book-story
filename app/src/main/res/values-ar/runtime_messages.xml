@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_tts_fish_api_key_required">مفتاح API الخاص بـ Fish Audio مطلوب</string>
+    <string name="error_tts_fish_invalid_api_key">مفتاح API الخاص بـ Fish Audio غير صالح</string>
+    <string name="error_tts_fish_no_credit">Fish Audio: لا يوجد رصيد كافٍ للنموذج %1$s</string>
+    <string name="error_tts_fish_rate_limit">تم بلوغ حد طلبات Fish Audio — حاول مرة أخرى لاحقًا</string>
+    <string name="error_tts_fish_http">خطأ Fish Audio %1$d: %2$s</string>
+    <string name="error_tts_fish_unexpected_timestamps">أعاد Fish Audio استجابة طوابع زمنية غير متوقعة</string>
+    <string name="error_tts_enqueue_failed">تعذرت إضافة الجملة إلى قائمة النطق</string>
+    <string name="error_tts_no_speakable_text">لا يوجد نص قابل للقراءة</string>
+    <string name="error_tts_missing_language_data">بيانات اللغة مفقودة: %1$s</string>
+    <string name="error_tts_generic">خطأ في TTS</string>
+    <string name="error_tts_load_voices_failed">تعذر تحميل الأصوات</string>
+    <string name="error_tts_load_system_voices_failed">تعذر تحميل أصوات النظام</string>
+    <string name="error_tts_load_more_voices_failed">تعذر تحميل المزيد من الأصوات</string>
+    <string name="error_tts_preview_failed">فشلت المعاينة</string>
+    <string name="error_translation_book_text_changed">تغيّر نص الكتاب. يُرجى ترجمته مرة أخرى.</string>
+    <string name="error_translation_no_text">لا يحتوي هذا الكتاب على نص للترجمة.</string>
+    <string name="error_translation_provider_unavailable">مزود الترجمة المحدد غير متاح.</string>
+    <string name="error_translation_rate_limit_paused">توقفت الترجمة مؤقتًا بسبب حد طلبات المزود. ستستمر تلقائيًا.</string>
+    <string name="error_translation_failed_items">تعذرت ترجمة %1$d عنصر نصي.</string>
+    <string name="error_translation_book_failed">تعذرت ترجمة الكتاب.</string>
+    <string name="error_translation_text_failed">تعذرت ترجمة النص.</string>
+    <string name="error_translation_unsupported_language">لغة الترجمة غير مدعومة.</string>
+    <string name="error_translation_offline_unavailable">نماذج الترجمة دون اتصال غير متاحة في هذا الإصدار.</string>
+    <string name="error_translation_update_model_failed">تعذر تحديث نموذج الترجمة.</string>
+    <string name="error_translation_in_app_unavailable">الترجمة المدمجة غير متاحة في هذا الإصدار.</string>
+    <string name="error_translation_google_unavailable">ترجمة Google غير متاحة في هذا الإصدار.</string>
+    <string name="error_translation_external_apps">تستخدم الترجمة الخارجية التطبيقات المثبتة.</string>
+</resources>

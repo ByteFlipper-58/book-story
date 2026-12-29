@@ -155,7 +155,7 @@ fun TranslationModelsSettingsLayout(
             state.value.errorMessage?.let { error ->
                 item {
                     TranslationModelsError(
-                        error = error,
+                        error = com.byteflipper.everbook.presentation.core.util.localizedRuntimeMessage(error),
                         onRetry = {
                             model.onEvent(TranslatorSettingsEvent.OnRefreshModels)
                         },

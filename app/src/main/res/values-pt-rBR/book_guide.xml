@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_guide_label">Guia</string>
+    <string name="book_guide_title">Como adicionar um livro</string>
+    <string name="book_guide_welcome">Pronto para ler ou ouvir? Veja como adicionar um livro do seu celular à sua biblioteca.</string>
+    <string name="book_guide_browse">Ir para Navegar</string>
+    <string name="book_guide_choose">Escolher pasta</string>
+    <string name="book_guide_another">Adicionar outra pasta</string>
+    <string name="book_guide_access_error">Não foi possível conectar a pasta. Selecione-a novamente e permita o acesso.</string>
+    <string name="guide_books">Livros</string>
+    <string name="guide_audio">Audiolivros</string>
+    <string name="guide_format">Como seu audiolivro está salvo?</string>
+    <string name="guide_single">Um arquivo</string>
+    <string name="guide_tracks">Pasta de capítulos</string>
+    <string name="guide_discs">Vários discos</string>
+    <string name="guide_find">Onde está o seu livro?</string>
+    <string name="guide_prepare">Prepare seu audiolivro</string>
+    <string name="guide_book_intro">Acabou de baixar um livro? Procure em “Downloads” e mova o arquivo para uma pasta “Livros” no seu celular.\nJá tem uma pasta para livros? Use essa mesmo.</string>
+    <string name="guide_single_intro">A história inteira está em um único arquivo? Não precisa dividir em capítulos.\nCrie uma pasta com o nome do livro e mova o arquivo de áudio de “Downloads” para lá.</string>
+    <string name="guide_tracks_intro">Coloque todos os capítulos de um livro na própria pasta.\nNumere os arquivos como no exemplo abaixo para mantê-los na ordem de reprodução.</string>
+    <string name="guide_discs_intro">Cada disco tem uma faixa um? Mantenha ambos em pastas separadas “CD1” e “CD2”.\nColoque as duas pastas dentro de uma única pasta com o nome do livro.</string>
+    <string name="guide_connect">Mostre a pasta ao EverBook</string>
+    <string name="guide_connect_body">Toque em “Escolher pasta” e abra a pasta que contém o livro inteiro.\nToque em “Usar esta pasta” e permita o acesso.</string>
+    <string name="guide_ready">Uma pasta já está conectada</string>
+    <string name="guide_ready_body">O livro está em uma pasta conectada ou em uma subpasta dela? Tudo pronto.\nSe estiver em outro lugar, adicione a pasta que o contém.</string>
+    <string name="guide_read">Hora de ler</string>
+    <string name="guide_listen">Antes de dar play</string>
+    <string name="guide_book_finish">Em “Navegar”, toque no arquivo e depois na marca de seleção no canto superior direito.\nToque em “Adicionar”. Abra “Biblioteca” e toque na capa para começar a ler.</string>
+    <string name="guide_single_finish">Em “Navegar”, selecione o arquivo de áudio e toque na marca de seleção no canto superior direito.\nConfira o título e a duração. Toque em “Adicionar” e abra o livro em “Biblioteca”.</string>
+    <string name="guide_tracks_finish">Em “Navegar”, selecione o livro e toque na marca de seleção no canto superior direito.\nAbra “Prévia”. Todos os capítulos estão lá? Arraste a alça à direita para mover uma faixa.\nToque em “Aplicar” e depois em “Adicionar”.</string>
+    <string name="guide_discs_finish">Em “Navegar”, selecione o livro e toque na marca de seleção no canto superior direito.\nAbra “Prévia”. Confira se a primeira faixa de “CD2” vem logo após a última faixa de “CD1”. Arraste a alça à direita para mover uma faixa.\nToque em “Aplicar” e depois em “Adicionar”.</string>
+    <string name="guide_merge">As partes apareceram separadas? Selecione todas em Navegar, toque na marca de seleção e escolha “%1$s” antes de conferir a ordem.</string>
+    <string name="guide_sample_title">A Ilha do Tesouro</string>
+    <string name="guide_sample">Exemplo</string>
+    <string name="guide_formats">Formatos compatíveis</string>
+    <string name="guide_extras">Capa e descrição</string>
+    <string name="guide_extras_folder">Quer ver a capa e a sinopse na biblioteca? Salve esses arquivos junto com o áudio. Ambos são opcionais.</string>
+    <string name="guide_extras_discs">Salve a capa e a descrição na pasta principal do livro, ao lado de “CD1” e “CD2”. Ambos os arquivos são opcionais.</string>
+    <string name="guide_cover">Use uma imagem JPG, JPEG, PNG ou GIF. Sem uma imagem separada, o EverBook procura a capa dentro do arquivo de áudio.</string>
+    <string name="guide_description">Salve a sinopse em texto simples. Você também pode chamá-la de annotation.txt. Mantenha o arquivo abaixo de 64 KB. A biblioteca usa os primeiros 4.000 caracteres.</string>
+    <string name="guide_extras_choice">Encontrou várias capas? Abra “Prévia” e toque no nome do arquivo até ver a capa desejada. Toque em “Aplicar”. A descrição é importada automaticamente.</string>
+</resources>

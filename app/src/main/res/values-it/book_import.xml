@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_selection">Selezionati %1$d su %2$d</string>
+    <string name="import_preparing">Preparazione libri…</string>
+    <string name="import_saving">Aggiunta alla libreria…</string>
+    <string name="import_drag_hint">Trascina l\'icona per riordinare le tracce</string>
+    <string name="import_drag_handle">Riordina traccia</string>
+</resources>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_guide_label">Rehber</string>
+    <string name="book_guide_title">Kitap nasıl eklenir</string>
+    <string name="book_guide_welcome">Okumaya mı yoksa dinlemeye mi hazırsınız? Telefonunuzdan kütüphanenize nasıl kitap ekleyeceğinizi görün.</string>
+    <string name="book_guide_browse">Gözat\'a git</string>
+    <string name="book_guide_choose">Klasör seç</string>
+    <string name="book_guide_another">Başka klasör ekle</string>
+    <string name="book_guide_access_error">Klasör bağlanamadı. Yeniden seçin ve erişime izin verin.</string>
+    <string name="guide_books">Kitaplar</string>
+    <string name="guide_audio">Sesli kitaplar</string>
+    <string name="guide_format">Sesli kitabınız nasıl kaydedildi?</string>
+    <string name="guide_single">Tek dosya</string>
+    <string name="guide_tracks">Bölüm klasörü</string>
+    <string name="guide_discs">Birden çok disk</string>
+    <string name="guide_find">Kitabınız nerede?</string>
+    <string name="guide_prepare">Sesli kitabınızı hazırlayın</string>
+    <string name="guide_book_intro">Yeni bir kitap mı indirdiniz? “İndirilenler” klasörüne bakın ve dosyayı telefonunuzdaki “Kitaplar” klasörüne taşıyın.\nKitaplar için zaten bir klasörünüz var mı? Onu kullanın.</string>
+    <string name="guide_single_intro">Tüm hikâye tek bir dosyada mı? Bölümlere ayırmanıza gerek yok.\nKitabın adını taşıyan bir klasör oluşturun ve ses dosyasını “İndirilenler” klasöründen oraya taşıyın.</string>
+    <string name="guide_tracks_intro">Bir kitabın tüm bölümlerini kendi klasöründe toplayın.\nDinleme sırasını korumak için dosyaları aşağıdaki gibi numaralandırın.</string>
+    <string name="guide_discs_intro">Her diskte birinci parça var mı? İkisini ayrı “CD1” ve “CD2” klasörlerinde tutun.\nHer iki klasörü de kitabın adını taşıyan tek bir klasörün içine koyun.</string>
+    <string name="guide_connect">Klasörü EverBook\'a gösterin</string>
+    <string name="guide_connect_body">“Klasör seç”e dokunun ve kitabın tamamını içeren klasörü açın.\n“Bu klasörü kullan”a dokunun ve erişime izin verin.</string>
+    <string name="guide_ready">Bir klasör zaten bağlı</string>
+    <string name="guide_ready_body">Kitabınız bağlı bir klasörde veya alt klasörlerinden birinde mi? Her şey hazır.\nBaşka bir yerdeyse, kitabı içeren klasörü ekleyin.</string>
+    <string name="guide_read">Okuma zamanı</string>
+    <string name="guide_listen">Dinlemeye başlamadan önce</string>
+    <string name="guide_book_finish">“Gözat”ta dosyaya, ardından sağ üstteki onay işaretine dokunun.\n“Ekle”ye dokunun. “Kütüphane”yi açın ve okumaya başlamak için kapağa dokunun.</string>
+    <string name="guide_single_finish">“Gözat”ta ses dosyasını seçin ve sağ üstteki onay işaretine dokunun.\nBaşlığı ve süreyi kontrol edin. “Ekle”ye dokunun ve kitabı “Kütüphane”de açın.</string>
+    <string name="guide_tracks_finish">“Gözat”ta kitabı seçin ve sağ üstteki onay işaretine dokunun.\n“Önizleme”yi açın. Tüm bölümler yerinde mi? Bir parçayı taşımak için sağdaki tutamacı sürükleyin.\n“Uygula”ya, ardından “Ekle”ye dokunun.</string>
+    <string name="guide_discs_finish">“Gözat”ta kitabı seçin ve sağ üstteki onay işaretine dokunun.\n“Önizleme”yi açın. “CD2”nin ilk parçasının “CD1”in son parçasından sonra geldiğini kontrol edin. Bir parçayı taşımak için sağdaki tutamacı sürükleyin.\n“Uygula”ya, ardından “Ekle”ye dokunun.</string>
+    <string name="guide_merge">Parçalar ayrı ayrı mı listeleniyor? Sırayı kontrol etmeden önce “Gözat”ta hepsini seçin, onay işaretine dokunun ve “%1$s” seçeneğini belirleyin.</string>
+    <string name="guide_sample_title">Define Adası</string>
+    <string name="guide_sample">Örnek</string>
+    <string name="guide_formats">Desteklenen biçimler</string>
+    <string name="guide_extras">Kapak ve açıklama</string>
+    <string name="guide_extras_folder">Kütüphanenizde kapak ve özet mi istiyorsunuz? Bu dosyaları ses dosyasının yanına kaydedin. İkisi de isteğe bağlıdır.</string>
+    <string name="guide_extras_discs">Kapağı ve açıklamayı ana kitap klasörüne, “CD1” ve “CD2” klasörlerinin yanına kaydedin. İkisi de isteğe bağlıdır.</string>
+    <string name="guide_cover">JPG, JPEG, PNG veya GIF görseli kullanın. Ayrı bir görsel yoksa EverBook ses dosyasının içindeki kapağı arar.</string>
+    <string name="guide_description">Özeti düz metin olarak kaydedin. Dosyayı annotation.txt olarak da adlandırabilirsiniz. Boyutu 64 KB altında olmalıdır. Kütüphane ilk 4.000 karakteri kullanır.</string>
+    <string name="guide_extras_choice">Birden çok kapak mı bulundu? “Önizleme”yi açın ve istediğiniz kapağı görene kadar dosya adına dokunun. “Uygula”ya dokunun. Açıklama otomatik olarak içe aktarılır.</string>
+</resources>

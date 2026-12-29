@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_metadata_action">Metadane</string>
+    <string name="find_cover_online">Znajdź okładkę i metadane online</string>
+    <string name="find_cover_online_desc">Szukaj okładek HD i informacji w Google Books, OpenLibrary, iTunes, Audible, FantLab i Archive.org</string>
+    <string name="series">Seria</string>
+    <string name="series_not_set">Nie ustawiono</string>
+    <string name="series_name_label">Nazwa serii</string>
+    <string name="series_name_hint">np. Kroniki Diuny</string>
+    <string name="series_number_label">Numer książki</string>
+    <string name="series_number_hint">np. 1 lub 2.5</string>
+    <string name="series_changed">Seria zaktualizowana.</string>
+    <string name="metadata_overline_ebook">Katalog online · e-book</string>
+    <string name="metadata_overline_audiobook">Katalog online · Audiobook</string>
+    <string name="metadata_search_title">Znajdź metadane</string>
+    <string name="metadata_search_title_hint">Tytuł książki lub ISBN</string>
+    <string name="metadata_author_hint">Autor (opcjonalnie)</string>
+    <string name="metadata_search_action">Szukaj</string>
+    <string name="metadata_clear_query_content_desc">Wyczyść tytuł</string>
+    <string name="metadata_clear_author_content_desc">Wyczyść autora</string>
+    <string name="metadata_source_all">Wszystkie</string>
+    <string name="metadata_field_cover">Okładka HD</string>
+    <string name="metadata_field_title">Tytuł</string>
+    <string name="metadata_field_author">Autor</string>
+    <string name="metadata_field_description">Opis</string>
+    <string name="metadata_field_series">Seria</string>
+    <string name="metadata_best_match">Najlepsze dopasowanie</string>
+    <string name="metadata_more_matches">Więcej wyników</string>
+    <string name="metadata_apply_button">Zastosuj</string>
+    <string name="metadata_searching">Przeszukiwanie 6 katalogów książek i audiobooków online…</string>
+    <string name="metadata_applying">Stosowanie metadanych…</string>
+    <string name="metadata_error_title">Nie udało się wczytać metadanych</string>
+    <string name="metadata_error_desc">Sprawdź połączenie z internetem i spróbuj ponownie.</string>
+    <string name="metadata_google_rate_limit_desc">Google Books tymczasowo ograniczył liczbę zapytań. Spróbuj ponownie za chwilę lub wybierz inny katalog poniżej.</string>
+    <string name="metadata_empty_title">Brak wyników</string>
+    <string name="metadata_empty_desc">Spróbuj skrócić tytuł lub wyszukać bez podawania autora.</string>
+    <string name="metadata_search_without_author">Bez autora</string>
+    <string name="metadata_retry">Ponów</string>
+    <string name="metadata_partial_failure">Niektóre źródła nie odpowiedziały: %1$s</string>
+    <string name="metadata_openlibrary_desc_on_apply">Pełny opis załaduje się po wybraniu</string>
+    <string name="metadata_applied">Metadane zaktualizowane.</string>
+    <string name="metadata_applied_without_cover">Metadane zaktualizowane, ale nie udało się pobrać okładki.</string>
+    <string name="metadata_nothing_to_apply">Wybrany wynik nie zawiera danych dla zaznaczonych pól.</string>
+    <string name="metadata_select_at_least_one_field">Wybierz co najmniej jedno pole do uzupełnienia.</string>
+</resources>

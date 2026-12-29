@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings">广告与隐私</string>
+    <string name="refresh">刷新</string>
+    <string name="privacy_settings_desc">广告授权与隐私选项</string>
+    <string name="privacy_ads_subcategory">广告隐私</string>
+    <string name="privacy_ads_consent_title">广告授权</string>
+    <string name="privacy_ads_consent_desc_ready">在当前授权状态下可以请求广告。</string>
+    <string name="privacy_ads_consent_desc_limited">在获取或更新授权之前，广告将受到限制。</string>
+    <string name="privacy_options_manage">隐私选项</string>
+    <string name="privacy_options_updated">隐私选项已更新。</string>
+    <string name="privacy_options_required_note">Google 要求此地区提供隐私选项。点击此按钮可更改或撤回广告授权。</string>
+    <string name="privacy_options_not_required_note">当前地区或授权状态下，Google 不要求提供隐私选项表单。</string>
+    <string name="ad_inspector_open">打开 Ad Inspector</string>
+    <string name="app_open_ads_title">开屏广告</string>
+    <string name="app_open_ads_desc">返回应用时显示广告。默认关闭。</string>
+    <string name="privacy_policy_subcategory">隐私政策</string>
+    <string name="privacy_policy_title">隐私政策</string>
+    <string name="privacy_policy_desc">查看 EverBook 如何处理本地数据、广告、分析和同意状态。</string>
+    <string name="native_ad_label">广告</string>
+</resources>

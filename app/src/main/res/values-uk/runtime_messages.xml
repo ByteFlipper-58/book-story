@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_tts_fish_api_key_required">Потрібен API-ключ Fish Audio</string>
+    <string name="error_tts_fish_invalid_api_key">Недійсний API-ключ Fish Audio</string>
+    <string name="error_tts_fish_no_credit">Fish Audio: недостатньо коштів для моделі %1$s</string>
+    <string name="error_tts_fish_rate_limit">Перевищено ліміт запитів Fish Audio — спробуйте пізніше</string>
+    <string name="error_tts_fish_http">Помилка Fish Audio %1$d: %2$s</string>
+    <string name="error_tts_fish_unexpected_timestamps">Fish Audio повернув неочікувану відповідь із таймінгами</string>
+    <string name="error_tts_enqueue_failed">Не вдалося додати фразу до черги озвучення</string>
+    <string name="error_tts_no_speakable_text">Немає тексту для озвучення</string>
+    <string name="error_tts_missing_language_data">Бракує мовних даних: %1$s</string>
+    <string name="error_tts_generic">Помилка TTS</string>
+    <string name="error_tts_load_voices_failed">Не вдалося завантажити голоси</string>
+    <string name="error_tts_load_system_voices_failed">Не вдалося завантажити системні голоси</string>
+    <string name="error_tts_load_more_voices_failed">Не вдалося завантажити ще голоси</string>
+    <string name="error_tts_preview_failed">Помилка попереднього прослуховування</string>
+    <string name="error_translation_book_text_changed">Текст книги змінився. Перекладіть її знову.</string>
+    <string name="error_translation_no_text">У цій книзі немає тексту для перекладу.</string>
+    <string name="error_translation_provider_unavailable">Вибраний постачальник перекладу недоступний.</string>
+    <string name="error_translation_rate_limit_paused">Переклад призупинено через ліміт запитів постачальника. Він продовжиться автоматично.</string>
+    <string name="error_translation_failed_items">Не вдалося перекласти фрагментів: %1$d.</string>
+    <string name="error_translation_book_failed">Не вдалося перекласти книгу.</string>
+    <string name="error_translation_text_failed">Не вдалося перекласти текст.</string>
+    <string name="error_translation_unsupported_language">Мова перекладу не підтримується.</string>
+    <string name="error_translation_offline_unavailable">Офлайн-моделі перекладу недоступні в цій збірці.</string>
+    <string name="error_translation_update_model_failed">Не вдалося оновити модель перекладу.</string>
+    <string name="error_translation_in_app_unavailable">Вбудований переклад недоступний у цій збірці.</string>
+    <string name="error_translation_google_unavailable">Google Перекладач недоступний у цій збірці.</string>
+    <string name="error_translation_external_apps">Зовнішній переклад використовує встановлені застосунки.</string>
+</resources>

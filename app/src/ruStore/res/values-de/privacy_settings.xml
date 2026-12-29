@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings">Werbung &amp; Datenschutz</string>
+    <string name="refresh">Aktualisieren</string>
+    <string name="privacy_settings_desc">Werbeeinwilligung, Datenschutzoptionen</string>
+    <string name="privacy_ads_subcategory">Werbedatenschutz</string>
+    <string name="privacy_ads_consent_title">Werbeeinwilligung</string>
+    <string name="privacy_ads_consent_desc_ready">Werbung kann mit dem aktuellen Einwilligungsstatus angefordert werden.</string>
+    <string name="privacy_ads_consent_desc_limited">Werbung ist eingeschränkt, bis eine Einwilligung vorliegt oder aktualisiert wurde.</string>
+    <string name="privacy_options_manage">Datenschutzoptionen</string>
+    <string name="privacy_options_updated">Datenschutzoptionen aktualisiert.</string>
+    <string name="privacy_options_required_note">Google verlangt Datenschutzoptionen für diese Region. Nutzen Sie diese Schaltfläche, um die Einwilligung für Werbung zu ändern oder zu widerrufen.</string>
+    <string name="privacy_options_not_required_note">Google verlangt für die aktuelle Region oder den aktuellen Einwilligungsstatus kein Formular für Datenschutzoptionen.</string>
+    <string name="ad_inspector_open">Ad Inspector öffnen</string>
+    <string name="app_open_ads_title">App-Start-Werbung</string>
+    <string name="app_open_ads_desc">Beim Zurückkehren in die App eine Anzeige zeigen. Standardmäßig deaktiviert.</string>
+    <string name="privacy_policy_subcategory">Datenschutzerklärung</string>
+    <string name="privacy_policy_title">Datenschutzerklärung</string>
+    <string name="privacy_policy_desc">Sieh dir an, wie EverBook lokale Daten, Werbung, Analysen und Einwilligungen verarbeitet.</string>
+    <string name="native_ad_label">Anzeige</string>
+</resources>

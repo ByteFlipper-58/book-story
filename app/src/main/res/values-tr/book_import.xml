@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_selection">%2$d öğeden %1$d seçildi</string>
+    <string name="import_preparing">Kitaplar hazırlanıyor…</string>
+    <string name="import_saving">Kütüphaneye ekleniyor…</string>
+    <string name="import_drag_hint">Parçaları yeniden sıralamak için tutamacı sürükleyin</string>
+    <string name="import_drag_handle">Parçayı yeniden sırala</string>
+</resources>

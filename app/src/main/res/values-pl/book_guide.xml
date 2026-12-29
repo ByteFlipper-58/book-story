@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_guide_label">Poradnik</string>
+    <string name="book_guide_title">Jak dodać książkę</string>
+    <string name="book_guide_welcome">Chcesz poczytać czy posłuchać? Zobacz, jak dodać książkę z telefonu do biblioteki.</string>
+    <string name="book_guide_browse">Przejdź do Przeglądaj</string>
+    <string name="book_guide_choose">Wybierz folder</string>
+    <string name="book_guide_another">Dodaj kolejny folder</string>
+    <string name="book_guide_access_error">Nie udało się połączyć z folderem. Wybierz go ponownie i zezwól na dostęp.</string>
+    <string name="guide_books">Książki</string>
+    <string name="guide_audio">Audiobooki</string>
+    <string name="guide_format">Jak zapisany jest Twój audiobook?</string>
+    <string name="guide_single">Jeden plik</string>
+    <string name="guide_tracks">Folder z rozdziałami</string>
+    <string name="guide_discs">Wiele płyt</string>
+    <string name="guide_find">Gdzie jest Twoja książka?</string>
+    <string name="guide_prepare">Przygotuj audiobook</string>
+    <string name="guide_book_intro">Właśnie pobrano książkę? Zajrzyj do folderu „Pobrane” i przenieś plik do folderu „Książki” w telefonie.\nMasz już osobny folder na książki? Użyj go.</string>
+    <string name="guide_single_intro">Cała historia jest w jednym pliku? Nie trzeba go dzielić na rozdziały.\nUtwórz folder o nazwie książki i przenieś tam plik audio z folderu „Pobrane”.</string>
+    <string name="guide_tracks_intro">Umieść wszystkie rozdziały jednej książki w osobnym folderze.\nPonumeruj pliki tak jak na przykładzie poniżej, aby zachować kolejność słuchania.</string>
+    <string name="guide_discs_intro">Każda płyta ma pierwszą ścieżkę? Zapisz obie w osobnych folderach „CD1” i „CD2”.\nUmieść oba foldery w jednym folderze o nazwie książki.</string>
+    <string name="guide_connect">Wskaż folder aplikacji EverBook</string>
+    <string name="guide_connect_body">Stuknij „Wybierz folder” i otwórz folder zawierający całą książkę.\nStuknij „Użyj tego folderu” i zezwól na dostęp.</string>
+    <string name="guide_ready">Folder jest już podłączony</string>
+    <string name="guide_ready_body">Twoja książka znajduje się w podłączonym folderze lub jednym z jego podfolderów? Wszystko gotowe.\nJeśli jest w innym miejscu, dodaj folder, w którym się znajduje.</string>
+    <string name="guide_read">Czas na czytanie</string>
+    <string name="guide_listen">Zanim włączysz odtwarzanie</string>
+    <string name="guide_book_finish">W sekcji „Przeglądaj” stuknij plik, a potem znacznik wyboru w prawym górnym rogu.\nStuknij „Dodaj”. Otwórz „Biblioteka” i stuknij okładkę, aby zacząć czytać.</string>
+    <string name="guide_single_finish">W sekcji „Przeglądaj” wybierz plik audio i stuknij znacznik wyboru w prawym górnym rogu.\nSprawdź tytuł i czas trwania. Stuknij „Dodaj” i otwórz książkę w sekcji „Biblioteka”.</string>
+    <string name="guide_tracks_finish">W sekcji „Przeglądaj” wybierz książkę i stuknij znacznik wyboru w prawym górnym rogu.\nOtwórz „Podgląd”. Czy wszystkie rozdziały są na miejscu? Przeciągnij uchwyt po prawej stronie, aby przesunąć ścieżkę.\nStuknij „Zastosuj”, a potem „Dodaj”.</string>
+    <string name="guide_discs_finish">W sekcji „Przeglądaj” wybierz książkę i stuknij znacznik wyboru w prawym górnym rogu.\nOtwórz „Podgląd”. Sprawdź, czy pierwsza ścieżka z „CD2” następuje po ostatniej ścieżce z „CD1”. Przeciągnij uchwyt po prawej stronie, aby przesunąć ścieżkę.\nStuknij „Zastosuj”, a potem „Dodaj”.</string>
+    <string name="guide_merge">Części pojawiły się osobno? Zaznacz je wszystkie w sekcji Przeglądaj, stuknij znacznik wyboru i wybierz „%1$s” przed sprawdzeniem kolejności.</string>
+    <string name="guide_sample_title">Wyspa skarbów</string>
+    <string name="guide_sample">Przykład</string>
+    <string name="guide_formats">Obsługiwane formaty</string>
+    <string name="guide_extras">Okładka i opis</string>
+    <string name="guide_extras_folder">Chcesz mieć okładkę i opis w bibliotece? Zapisz te pliki obok plików audio. Oba są opcjonalne.</string>
+    <string name="guide_extras_discs">Zapisz okładkę i opis w głównym folderze książki, obok folderów „CD1” i „CD2”. Oba pliki są opcjonalne.</string>
+    <string name="guide_cover">Użyj obrazu JPG, JPEG, PNG lub GIF. Jeśli nie ma osobnego obrazu, EverBook poszuka okładki wewnątrz pliku audio.</string>
+    <string name="guide_description">Zapisz opis jako zwykły tekst. Możesz też nazwać go annotation.txt. Rozmiar pliku nie może przekraczać 64 KB. Biblioteka używa pierwszych 4 000 znaków.</string>
+    <string name="guide_extras_choice">Znaleziono kilka okładek? Otwórz „Podgląd” i stukaj nazwę pliku, aż zobaczysz właściwą okładkę. Stuknij „Zastosuj”. Opis zostanie zaimportowany automatycznie.</string>
+</resources>

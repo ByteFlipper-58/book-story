@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_metadata_action">मेटाडेटा</string>
+    <string name="find_cover_online">ऑनलाइन कवर और मेटाडेटा खोजें</string>
+    <string name="find_cover_online_desc">Google Books, OpenLibrary, iTunes, Audible, FantLab और Archive.org पर HD कवर और विवरण खोजें</string>
+    <string name="series">सीरीज़</string>
+    <string name="series_not_set">सेट नहीं है</string>
+    <string name="series_name_label">सीरीज़ का नाम</string>
+    <string name="series_name_hint">जैसे, ड्यून क्रॉनिकल्स</string>
+    <string name="series_number_label">पुस्तक संख्या</string>
+    <string name="series_number_hint">जैसे, 1 या 2.5</string>
+    <string name="series_changed">सीरीज़ अपडेट की गई।</string>
+    <string name="metadata_overline_ebook">ऑनलाइन कैटलॉग · ई-बुक</string>
+    <string name="metadata_overline_audiobook">ऑनलाइन कैटलॉग · ऑडियोबुक</string>
+    <string name="metadata_search_title">मेटाडेटा खोजें</string>
+    <string name="metadata_search_title_hint">पुस्तक का नाम या ISBN</string>
+    <string name="metadata_author_hint">लेखक (वैकल्पिक)</string>
+    <string name="metadata_search_action">खोजें</string>
+    <string name="metadata_clear_query_content_desc">शीर्षक साफ़ करें</string>
+    <string name="metadata_clear_author_content_desc">लेखक साफ़ करें</string>
+    <string name="metadata_source_all">सभी</string>
+    <string name="metadata_field_cover">HD कवर</string>
+    <string name="metadata_field_title">शीर्षक</string>
+    <string name="metadata_field_author">लेखक</string>
+    <string name="metadata_field_description">विवरण</string>
+    <string name="metadata_field_series">सीरीज़</string>
+    <string name="metadata_best_match">सर्वोत्तम मिलान</string>
+    <string name="metadata_more_matches">अन्य परिणाम</string>
+    <string name="metadata_apply_button">लागू करें</string>
+    <string name="metadata_searching">6 ऑनलाइन पुस्तक और ऑडियोबुक कैटलॉग में खोजा जा रहा है…</string>
+    <string name="metadata_applying">मेटाडेटा लागू किया जा रहा है…</string>
+    <string name="metadata_error_title">मेटाडेटा लोड नहीं हो सका</string>
+    <string name="metadata_error_desc">अपना इंटरनेट कनेक्शन जाँचें और फिर से प्रयास करें।</string>
+    <string name="metadata_google_rate_limit_desc">Google Books ने अनुरोधों को अस्थायी रूप से सीमित कर दिया है। थोड़ी देर बाद फिर प्रयास करें या नीचे कोई अन्य कैटलॉग चुनें।</string>
+    <string name="metadata_empty_title">कोई परिणाम नहीं मिला</string>
+    <string name="metadata_empty_desc">शीर्षक को छोटा करके या लेखक के बिना खोजकर देखें।</string>
+    <string name="metadata_search_without_author">लेखक के बिना</string>
+    <string name="metadata_retry">पुनः प्रयास करें</string>
+    <string name="metadata_partial_failure">कुछ स्रोतों ने उत्तर नहीं दिया: %1$s</string>
+    <string name="metadata_openlibrary_desc_on_apply">चयन करने पर पूरा विवरण लोड होगा</string>
+    <string name="metadata_applied">मेटाडेटा अपडेट किया गया।</string>
+    <string name="metadata_applied_without_cover">मेटाडेटा अपडेट किया गया, लेकिन कवर डाउनलोड नहीं हो सका।</string>
+    <string name="metadata_nothing_to_apply">चुने गए मिलान में चयनित फ़ील्ड के लिए कोई डेटा नहीं था।</string>
+    <string name="metadata_select_at_least_one_field">भरने के लिए कम से कम एक फ़ील्ड चुनें।</string>
+</resources>

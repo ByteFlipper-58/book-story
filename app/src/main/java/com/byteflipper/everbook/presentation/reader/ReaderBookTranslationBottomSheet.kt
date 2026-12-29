@@ -211,7 +211,7 @@ fun ReaderBookTranslationBottomSheet(
             if (state.errorMessage != null) {
                 item {
                     BookTranslationError(
-                        message = state.errorMessage,
+                        message = com.byteflipper.everbook.presentation.core.util.localizedRuntimeMessage(state.errorMessage),
                         dismissError = dismissError
                     )
                 }
@@ -1006,7 +1006,7 @@ private fun RetryBookTranslation(
             )
             translation.errorMessage?.takeIf { it.isNotBlank() }?.let { message ->
                 StyledText(
-                    text = message,
+                    text = com.byteflipper.everbook.presentation.core.util.localizedRuntimeMessage(message),
                     style = MaterialTheme.typography.bodySmall.copy(
                         color = MaterialTheme.colorScheme.onErrorContainer
                     )

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_guide_label">Посібник</string>
+    <string name="book_guide_title">Як додати книгу</string>
+    <string name="book_guide_welcome">Хочете почитати чи послухати? Покажемо, як додати книгу з телефона до бібліотеки.</string>
+    <string name="book_guide_browse">Перейти в «Огляд»</string>
+    <string name="book_guide_choose">Вибрати папку</string>
+    <string name="book_guide_another">Додати ще папку</string>
+    <string name="book_guide_access_error">Не вдалося підключити папку. Виберіть її ще раз і надайте доступ.</string>
+    <string name="guide_books">Книги</string>
+    <string name="guide_audio">Аудіокниги</string>
+    <string name="guide_format">Як збережено вашу аудіокнигу?</string>
+    <string name="guide_single">Один файл</string>
+    <string name="guide_tracks">Папка з главами</string>
+    <string name="guide_discs">Кілька дисків</string>
+    <string name="guide_find">Де знаходиться ваша книга?</string>
+    <string name="guide_prepare">Підготуйте аудіокнигу</string>
+    <string name="guide_book_intro">Щойно завантажили книгу? Зазирніть у «Завантаження» й перенесіть файл до папки «Книги» на телефоні.\nУже маєте окрему папку для книг? Використайте її.</string>
+    <string name="guide_single_intro">Уся історія в одному файлі? Ділити його на глави не потрібно.\nСтворіть папку з назвою книги й перенесіть туди аудіофайл із «Завантажень».</string>
+    <string name="guide_tracks_intro">Зберіть усі глави однієї книги в окремій папці.\nЩоб зберегти порядок прослуховування, пронумеруйте файли, як у прикладі нижче.</string>
+    <string name="guide_discs_intro">На кожному диску є перший трек? Зберігайте обидва в окремих папках «CD1» і «CD2».\nПокладіть обидві папки в одну спільну папку з назвою книги.</string>
+    <string name="guide_connect">Покажіть EverBook папку</string>
+    <string name="guide_connect_body">Натисніть «Вибрати папку» й відкрийте папку, де лежить уся книга.\nНатисніть «Використовувати цю папку» й дозвольте доступ.</string>
+    <string name="guide_ready">Папку вже підключено</string>
+    <string name="guide_ready_body">Ваша книга в підключеній папці або одній із її підпапок? Тоді все готово.\nЯкщо вона в іншому місці, додайте папку, що її містить.</string>
+    <string name="guide_read">Час читати</string>
+    <string name="guide_listen">Перед тим як увімкнути</string>
+    <string name="guide_book_finish">В «Огляді» натисніть на файл книги, а потім на позначку вгорі праворуч.\nНатисніть «Додати». Відкрийте «Бібліотеку» й торкніться обкладинки, щоб почати читати.</string>
+    <string name="guide_single_finish">В «Огляді» виберіть аудіофайл і натисніть позначку вгорі праворуч.\nПеревірте назву й тривалість. Натисніть «Додати» й відкрийте книгу в «Бібліотеці».</string>
+    <string name="guide_tracks_finish">В «Огляді» виберіть книгу й натисніть позначку вгорі праворуч.\nВідкрийте «Склад». Усі глави на місці? Щоб перемістити трек, потягніть за маркер праворуч.\nНатисніть «Застосувати», а потім «Додати».</string>
+    <string name="guide_discs_finish">В «Огляді» виберіть книгу й натисніть позначку вгорі праворуч.\nВідкрийте «Склад». Перевірте, що після останнього треку «CD1» іде перший трек «CD2». Щоб перемістити трек, потягніть за маркер праворуч.\nНатисніть «Застосувати», а потім «Додати».</string>
+    <string name="guide_merge">Частини відображаються окремо? Виберіть їх усі в «Огляді», натисніть позначку й оберіть «%1$s», перш ніж перевіряти порядок.</string>
+    <string name="guide_sample_title">Острів скарбів</string>
+    <string name="guide_sample">Приклад</string>
+    <string name="guide_formats">Підтримувані формати</string>
+    <string name="guide_extras">Обкладинка й опис</string>
+    <string name="guide_extras_folder">Хочете бачити обкладинку й анотацію в бібліотеці? Збережіть ці файли поруч із аудіо. Обидва файли необов\'язкові.</string>
+    <string name="guide_extras_discs">Збережіть обкладинку й опис у головній папці книги, поруч із «CD1» і «CD2». Обидва файли необов\'язкові.</string>
+    <string name="guide_cover">Використовуйте зображення JPG, JPEG, PNG або GIF. Якщо окремого зображення немає, EverBook пошукає обкладинку всередині аудіофайлу.</string>
+    <string name="guide_description">Збережіть анотацію звичайним текстом. Файл також можна назвати annotation.txt. Розмір — до 64 КБ. Бібліотека використовує перші 4 000 символів.</string>
+    <string name="guide_extras_choice">Знайшлося кілька обкладинок? Відкрийте «Склад» і натискайте на назву файлу, доки не побачите потрібну обкладинку. Натисніть «Застосувати». Опис додасться автоматично.</string>
+</resources>

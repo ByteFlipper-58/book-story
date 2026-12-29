@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_tts_fish_api_key_required">Fish Audio API key is required</string>
+    <string name="error_tts_fish_invalid_api_key">Invalid Fish Audio API key</string>
+    <string name="error_tts_fish_no_credit">Fish Audio: no credit for model %1$s</string>
+    <string name="error_tts_fish_rate_limit">Fish Audio rate limit — try again later</string>
+    <string name="error_tts_fish_http">Fish Audio error %1$d: %2$s</string>
+    <string name="error_tts_fish_unexpected_timestamps">Fish Audio returned an unexpected timestamp response</string>
+    <string name="error_tts_enqueue_failed">Failed to enqueue utterance</string>
+    <string name="error_tts_no_speakable_text">No speakable text</string>
+    <string name="error_tts_missing_language_data">Missing language data: %1$s</string>
+    <string name="error_tts_generic">TTS error</string>
+    <string name="error_tts_load_voices_failed">Failed to load voices</string>
+    <string name="error_tts_load_system_voices_failed">Failed to load system voices</string>
+    <string name="error_tts_load_more_voices_failed">Failed to load more voices</string>
+    <string name="error_tts_preview_failed">Preview failed</string>
+    <string name="error_translation_book_text_changed">Book text changed. Please translate it again.</string>
+    <string name="error_translation_no_text">This book has no text to translate.</string>
+    <string name="error_translation_provider_unavailable">Selected translation provider is unavailable.</string>
+    <string name="error_translation_rate_limit_paused">Translation paused by the provider\'s rate limit. It will continue automatically.</string>
+    <string name="error_translation_failed_items">Could not translate %1$d text items.</string>
+    <string name="error_translation_book_failed">Could not translate the book.</string>
+    <string name="error_translation_text_failed">Could not translate text.</string>
+    <string name="error_translation_unsupported_language">Unsupported translation language.</string>
+    <string name="error_translation_offline_unavailable">Offline translation models are unavailable in this build.</string>
+    <string name="error_translation_update_model_failed">Could not update translation model.</string>
+    <string name="error_translation_in_app_unavailable">In-app translation is unavailable in this build.</string>
+    <string name="error_translation_google_unavailable">Google Translate is unavailable in this build.</string>
+    <string name="error_translation_external_apps">External translation uses installed apps.</string>
+</resources>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_guide_label">指南</string>
+    <string name="book_guide_title">如何添加书籍</string>
+    <string name="book_guide_welcome">想读书还是听书？来看看如何将手机里的书籍添加到图书馆。</string>
+    <string name="book_guide_browse">前往“浏览”</string>
+    <string name="book_guide_choose">选择文件夹</string>
+    <string name="book_guide_another">添加其他文件夹</string>
+    <string name="book_guide_access_error">无法连接该文件夹。请重新选择并允许访问。</string>
+    <string name="guide_books">书籍</string>
+    <string name="guide_audio">有声书</string>
+    <string name="guide_format">您的有声书是如何保存的？</string>
+    <string name="guide_single">单个文件</string>
+    <string name="guide_tracks">章节文件夹</string>
+    <string name="guide_discs">多张光盘</string>
+    <string name="guide_find">您的书籍在哪里？</string>
+    <string name="guide_prepare">准备您的有声书</string>
+    <string name="guide_book_intro">刚下载了书籍？请在“下载”中查找，并将文件移至手机上的“书籍”文件夹。\n如果已经有存放书籍的文件夹，直接使用它即可。</string>
+    <string name="guide_single_intro">整本书都在一个文件里？无需将其拆分为章节。\n创建一个以书名命名的文件夹，并将音频文件从“下载”移到其中。</string>
+    <string name="guide_tracks_intro">将同一本书的所有章节放在单独的文件夹中。\n按下图所示为文件编号，以便按顺序收听。</string>
+    <string name="guide_discs_intro">每张光盘都有第 1 个音轨吗？请将它们分别放在“CD1”和“CD2”文件夹中。\n再将这两个文件夹放入一个以书名命名的总文件夹中。</string>
+    <string name="guide_connect">让 EverBook 访问文件夹</string>
+    <string name="guide_connect_body">点击“选择文件夹”，然后打开包含整本书的文件夹。\n点击“使用此文件夹”并允许访问。</string>
+    <string name="guide_ready">已连接文件夹</string>
+    <string name="guide_ready_body">您的书籍在已连接的文件夹或其子文件夹中吗？如果是，一切就绪。\n如果它在别处，请添加包含它的文件夹。</string>
+    <string name="guide_read">可以开始阅读了</string>
+    <string name="guide_listen">播放前先检查一下</string>
+    <string name="guide_book_finish">在“浏览”中点击文件，再点击右上角的勾选标记。\n点击“添加”。打开“图书馆”，点击封面即可开始阅读。</string>
+    <string name="guide_single_finish">在“浏览”中选择音频文件，然后点击右上角的勾选标记。\n确认书名和时长。点击“添加”，然后在“图书馆”中打开书籍。</string>
+    <string name="guide_tracks_finish">在“浏览”中选择书籍，然后点击右上角的勾选标记。\n打开“预览”。确认所有章节是否齐全。拖动右侧的手柄即可调整音轨顺序。\n点击“应用”，再点击“添加”。</string>
+    <string name="guide_discs_finish">在“浏览”中选择书籍，然后点击右上角的勾选标记。\n打开“预览”。确认“CD2”的第一个音轨紧跟在“CD1”的最后一个音轨之后。拖动右侧的手柄即可调整音轨顺序。\n点击“应用”，再点击“添加”。</string>
+    <string name="guide_merge">各部分分开显示了吗？请在“浏览”中将它们全部选中，点击勾选标记，在检查顺序前选择“%1$s”。</string>
+    <string name="guide_sample_title">金银岛</string>
+    <string name="guide_sample">示例</string>
+    <string name="guide_formats">支持的格式</string>
+    <string name="guide_extras">封面和简介</string>
+    <string name="guide_extras_folder">想在图书馆中显示封面和简介？请将这些文件与音频放在一起。两者均为可选。</string>
+    <string name="guide_extras_discs">将封面和简介保存在总书籍文件夹中，与“CD1”和“CD2”放在一起。这两个文件均为可选。</string>
+    <string name="guide_cover">可使用 JPG、JPEG、PNG 或 GIF 图片。如果没有单独的图片，EverBook 会查找音频文件内嵌的封面。</string>
+    <string name="guide_description">将简介保存为纯文本文件，也可以命名为 annotation.txt。请将大小控制在 64 KB 以内。图书馆会读取前 4,000 个字符。</string>
+    <string name="guide_extras_choice">找到多张封面？请打开“预览”，反复点击文件名直到显示您想要的封面，然后点击“应用”。简介会自动导入。</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_tts_fish_api_key_required">Требуется API-ключ Fish Audio</string>
+    <string name="error_tts_fish_invalid_api_key">Неверный API-ключ Fish Audio</string>
+    <string name="error_tts_fish_no_credit">Fish Audio: недостаточно средств для модели %1$s</string>
+    <string name="error_tts_fish_rate_limit">Превышен лимит запросов Fish Audio — попробуйте позже</string>
+    <string name="error_tts_fish_http">Ошибка Fish Audio %1$d: %2$s</string>
+    <string name="error_tts_fish_unexpected_timestamps">Fish Audio вернул неожиданный ответ с таймингами</string>
+    <string name="error_tts_enqueue_failed">Не удалось поставить фразу в очередь озвучки</string>
+    <string name="error_tts_no_speakable_text">Нет текста для озвучки</string>
+    <string name="error_tts_missing_language_data">Не хватает языковых данных: %1$s</string>
+    <string name="error_tts_generic">Ошибка TTS</string>
+    <string name="error_tts_load_voices_failed">Не удалось загрузить голоса</string>
+    <string name="error_tts_load_system_voices_failed">Не удалось загрузить системные голоса</string>
+    <string name="error_tts_load_more_voices_failed">Не удалось загрузить ещё голоса</string>
+    <string name="error_tts_preview_failed">Ошибка предпрослушивания</string>
+    <string name="error_translation_book_text_changed">Текст книги изменился. Переведите её снова.</string>
+    <string name="error_translation_no_text">В этой книге нет текста для перевода.</string>
+    <string name="error_translation_provider_unavailable">Выбранный провайдер перевода недоступен.</string>
+    <string name="error_translation_rate_limit_paused">Перевод приостановлен из-за лимита запросов провайдера. Он продолжится автоматически.</string>
+    <string name="error_translation_failed_items">Не удалось перевести фрагментов: %1$d.</string>
+    <string name="error_translation_book_failed">Не удалось перевести книгу.</string>
+    <string name="error_translation_text_failed">Не удалось перевести текст.</string>
+    <string name="error_translation_unsupported_language">Язык перевода не поддерживается.</string>
+    <string name="error_translation_offline_unavailable">Офлайн-модели перевода недоступны в этой сборке.</string>
+    <string name="error_translation_update_model_failed">Не удалось обновить модель перевода.</string>
+    <string name="error_translation_in_app_unavailable">Встроенный перевод недоступен в этой сборке.</string>
+    <string name="error_translation_google_unavailable">Google Переводчик недоступен в этой сборке.</string>
+    <string name="error_translation_external_apps">Внешний перевод использует установленные приложения.</string>
+</resources>

@@ -61,7 +61,7 @@ internal fun TtsVoiceSelectionList(
 
         state.errorMessage?.let { error ->
             item {
-                TtsVoiceError(error = error)
+                TtsVoiceError(error = com.byteflipper.everbook.presentation.core.util.localizedRuntimeMessage(error))
             }
         }
 

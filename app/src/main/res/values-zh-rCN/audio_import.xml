@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_import_summary">%1$d 个音轨 · %2$d 个章节 · %3$s</string>
+    <string name="audio_import_tracks">音轨 · %1$d</string>
+    <string name="audio_import_open">预览</string>
+    <string name="audio_import_split">拆分为多本书籍</string>
+    <string name="audio_import_merge">合并所选音频</string>
+    <string name="audio_import_apply">应用</string>
+    <string name="audio_import_review">检查分组</string>
+    <string name="audio_import_update">更新现有书籍</string>
+    <string name="audio_import_link">关联到 %1$s</string>
+    <string name="audio_import_cover">封面 · %1$s</string>
+    <string name="audio_import_up">上移</string>
+    <string name="audio_import_down">下移</string>
+</resources>

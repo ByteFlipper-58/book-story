@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="privacy_settings">विज्ञापन और गोपनीयता</string>
+    <string name="refresh">रीफ़्रेश करें</string>
+    <string name="privacy_settings_desc">विज्ञापन सहमति, गोपनीयता विकल्प</string>
+    <string name="privacy_ads_subcategory">विज्ञापन गोपनीयता</string>
+    <string name="privacy_ads_consent_title">विज्ञापन सहमति</string>
+    <string name="privacy_ads_consent_desc_ready">वर्तमान सहमति स्थिति के साथ विज्ञापनों का अनुरोध किया जा सकता है।</string>
+    <string name="privacy_ads_consent_desc_limited">सहमति मिलने या अपडेट होने तक विज्ञापन सीमित हैं।</string>
+    <string name="privacy_options_manage">गोपनीयता विकल्प</string>
+    <string name="privacy_options_updated">गोपनीयता विकल्प अपडेट किए गए।</string>
+    <string name="privacy_options_required_note">Google इस क्षेत्र के लिए गोपनीयता विकल्प अनिवार्य करता है। विज्ञापनों की सहमति बदलने या वापस लेने के लिए इस बटन का उपयोग करें।</string>
+    <string name="privacy_options_not_required_note">Google वर्तमान क्षेत्र या सहमति स्थिति के लिए गोपनीयता विकल्प फ़ॉर्म आवश्यक नहीं मानता।</string>
+    <string name="ad_inspector_open">Ad Inspector खोलें</string>
+    <string name="app_open_ads_title">ऐप खुलने पर विज्ञापन</string>
+    <string name="app_open_ads_desc">ऐप पर लौटने पर विज्ञापन दिखाएँ। डिफ़ॉल्ट रूप से बंद।</string>
+    <string name="privacy_policy_subcategory">गोपनीयता नीति</string>
+    <string name="privacy_policy_title">गोपनीयता नीति</string>
+    <string name="privacy_policy_desc">देखें कि EverBook स्थानीय डेटा, विज्ञापन, एनालिटिक्स और सहमति को कैसे संभालता है।</string>
+    <string name="native_ad_label">विज्ञापन</string>
+</resources>

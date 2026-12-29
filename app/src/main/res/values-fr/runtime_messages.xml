@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_tts_fish_api_key_required">Une clé API Fish Audio est requise</string>
+    <string name="error_tts_fish_invalid_api_key">Clé API Fish Audio invalide</string>
+    <string name="error_tts_fish_no_credit">Fish Audio : crédit insuffisant pour le modèle %1$s</string>
+    <string name="error_tts_fish_rate_limit">Limite de requêtes Fish Audio — réessayez plus tard</string>
+    <string name="error_tts_fish_http">Erreur Fish Audio %1$d : %2$s</string>
+    <string name="error_tts_fish_unexpected_timestamps">Fish Audio a renvoyé une réponse d\'horodatage inattendue</string>
+    <string name="error_tts_enqueue_failed">Impossible de mettre la lecture en file d\'attente</string>
+    <string name="error_tts_no_speakable_text">Aucun texte à lire</string>
+    <string name="error_tts_missing_language_data">Données de langue manquantes : %1$s</string>
+    <string name="error_tts_generic">Erreur TTS</string>
+    <string name="error_tts_load_voices_failed">Impossible de charger les voix</string>
+    <string name="error_tts_load_system_voices_failed">Impossible de charger les voix système</string>
+    <string name="error_tts_load_more_voices_failed">Impossible de charger plus de voix</string>
+    <string name="error_tts_preview_failed">Échec de l\'aperçu</string>
+    <string name="error_translation_book_text_changed">Le texte du livre a changé. Veuillez le traduire à nouveau.</string>
+    <string name="error_translation_no_text">Ce livre ne contient aucun texte à traduire.</string>
+    <string name="error_translation_provider_unavailable">Le fournisseur de traduction sélectionné n\'est pas disponible.</string>
+    <string name="error_translation_rate_limit_paused">Traduction mise en pause par la limite du fournisseur. Elle reprendra automatiquement.</string>
+    <string name="error_translation_failed_items">Impossible de traduire %1$d éléments de texte.</string>
+    <string name="error_translation_book_failed">Impossible de traduire le livre.</string>
+    <string name="error_translation_text_failed">Impossible de traduire le texte.</string>
+    <string name="error_translation_unsupported_language">Langue de traduction non prise en charge.</string>
+    <string name="error_translation_offline_unavailable">Les modèles de traduction hors ligne ne sont pas disponibles dans cette version.</string>
+    <string name="error_translation_update_model_failed">Impossible de mettre à jour le modèle de traduction.</string>
+    <string name="error_translation_in_app_unavailable">La traduction intégrée n\'est pas disponible dans cette version.</string>
+    <string name="error_translation_google_unavailable">Google Traduction n\'est pas disponible dans cette version.</string>
+    <string name="error_translation_external_apps">La traduction externe utilise les applications installées.</string>
+</resources>

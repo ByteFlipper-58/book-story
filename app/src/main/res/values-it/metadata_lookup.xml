@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_metadata_action">Metadati</string>
+    <string name="find_cover_online">Cerca copertina e metadati online</string>
+    <string name="find_cover_online_desc">Cerca copertine HD e dettagli su Google Books, OpenLibrary, iTunes, Audible, FantLab e Archive.org</string>
+    <string name="series">Serie</string>
+    <string name="series_not_set">Non impostata</string>
+    <string name="series_name_label">Nome della serie</string>
+    <string name="series_name_hint">es. Ciclo di Dune</string>
+    <string name="series_number_label">Numero del libro</string>
+    <string name="series_number_hint">es. 1 o 2.5</string>
+    <string name="series_changed">Serie aggiornata.</string>
+    <string name="metadata_overline_ebook">Catalogo online · eBook</string>
+    <string name="metadata_overline_audiobook">Catalogo online · Audiolibro</string>
+    <string name="metadata_search_title">Cerca metadati</string>
+    <string name="metadata_search_title_hint">Titolo del libro o ISBN</string>
+    <string name="metadata_author_hint">Autore (facoltativo)</string>
+    <string name="metadata_search_action">Cerca</string>
+    <string name="metadata_clear_query_content_desc">Cancella titolo</string>
+    <string name="metadata_clear_author_content_desc">Cancella autore</string>
+    <string name="metadata_source_all">Tutti</string>
+    <string name="metadata_field_cover">Copertina HD</string>
+    <string name="metadata_field_title">Titolo</string>
+    <string name="metadata_field_author">Autore</string>
+    <string name="metadata_field_description">Descrizione</string>
+    <string name="metadata_field_series">Serie</string>
+    <string name="metadata_best_match">Risultato migliore</string>
+    <string name="metadata_more_matches">Altri risultati</string>
+    <string name="metadata_apply_button">Applica</string>
+    <string name="metadata_searching">Ricerca in 6 cataloghi online di libri e audiolibri…</string>
+    <string name="metadata_applying">Applicazione metadati…</string>
+    <string name="metadata_error_title">Impossibile caricare i metadati</string>
+    <string name="metadata_error_desc">Controlla la connessione a Internet e riprova.</string>
+    <string name="metadata_google_rate_limit_desc">Google Books ha limitato temporaneamente le richieste. Riprova tra poco o scegli un altro catalogo qui sotto.</string>
+    <string name="metadata_empty_title">Nessun risultato trovato</string>
+    <string name="metadata_empty_desc">Prova ad accorciare il titolo o a cercare senza l\'autore.</string>
+    <string name="metadata_search_without_author">Senza autore</string>
+    <string name="metadata_retry">Riprova</string>
+    <string name="metadata_partial_failure">Alcune fonti non hanno risposto: %1$s</string>
+    <string name="metadata_openlibrary_desc_on_apply">La descrizione completa si carica alla selezione</string>
+    <string name="metadata_applied">Metadati aggiornati.</string>
+    <string name="metadata_applied_without_cover">Metadati aggiornati, ma non è stato possibile scaricare la copertina.</string>
+    <string name="metadata_nothing_to_apply">Il risultato selezionato non contiene dati per i campi scelti.</string>
+    <string name="metadata_select_at_least_one_field">Seleziona almeno un campo da compilare.</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_metadata_action">元数据</string>
+    <string name="find_cover_online">在线查找封面和元数据</string>
+    <string name="find_cover_online_desc">在 Google Books、OpenLibrary、iTunes、Audible、FantLab 和 Archive.org 中搜索 HD 封面和详情</string>
+    <string name="series">系列</string>
+    <string name="series_not_set">未设置</string>
+    <string name="series_name_label">系列名称</string>
+    <string name="series_name_hint">例如：沙丘系列</string>
+    <string name="series_number_label">序号</string>
+    <string name="series_number_hint">例如：1 或 2.5</string>
+    <string name="series_changed">系列已更新。</string>
+    <string name="metadata_overline_ebook">在线目录 · 电子书</string>
+    <string name="metadata_overline_audiobook">在线目录 · 有声书</string>
+    <string name="metadata_search_title">查找元数据</string>
+    <string name="metadata_search_title_hint">书名或 ISBN</string>
+    <string name="metadata_author_hint">作者（可选）</string>
+    <string name="metadata_search_action">搜索</string>
+    <string name="metadata_clear_query_content_desc">清除书名</string>
+    <string name="metadata_clear_author_content_desc">清除作者</string>
+    <string name="metadata_source_all">全部</string>
+    <string name="metadata_field_cover">HD 封面</string>
+    <string name="metadata_field_title">书名</string>
+    <string name="metadata_field_author">作者</string>
+    <string name="metadata_field_description">简介</string>
+    <string name="metadata_field_series">系列</string>
+    <string name="metadata_best_match">最佳匹配</string>
+    <string name="metadata_more_matches">更多结果</string>
+    <string name="metadata_apply_button">应用</string>
+    <string name="metadata_searching">正在搜索 6 个在线书籍与有声书目录…</string>
+    <string name="metadata_applying">正在应用元数据…</string>
+    <string name="metadata_error_title">无法加载元数据</string>
+    <string name="metadata_error_desc">请检查网络连接后重试。</string>
+    <string name="metadata_google_rate_limit_desc">Google Books 暂时限制了请求频率。请稍后再试，或在下方选择其他目录。</string>
+    <string name="metadata_empty_title">未找到匹配结果</string>
+    <string name="metadata_empty_desc">请尝试缩短书名，或不填作者直接搜索。</string>
+    <string name="metadata_search_without_author">不填作者</string>
+    <string name="metadata_retry">重试</string>
+    <string name="metadata_partial_failure">部分来源未响应：%1$s</string>
+    <string name="metadata_openlibrary_desc_on_apply">选中后将加载完整简介</string>
+    <string name="metadata_applied">元数据已更新。</string>
+    <string name="metadata_applied_without_cover">元数据已更新，但封面无法下载。</string>
+    <string name="metadata_nothing_to_apply">所选匹配项没有您勾选字段的数据。</string>
+    <string name="metadata_select_at_least_one_field">请至少选择一个要填充的字段。</string>
+</resources>

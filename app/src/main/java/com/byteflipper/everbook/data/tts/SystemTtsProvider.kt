@@ -634,6 +634,13 @@ class SystemTtsProvider @Inject constructor(
         "es" -> "Hola. Esta es una vista previa de la voz."
         "de" -> "Hallo. Dies ist eine Sprachvorschau."
         "fr" -> "Bonjour. Ceci est un aperçu de la voix."
+        "it" -> "Ciao. Questa è un'anteprima della voce."
+        "pl" -> "Cześć. To jest podgląd głosu."
+        "pt" -> "Olá. Esta é uma prévia da voz."
+        "tr" -> "Merhaba. Bu bir ses önizlemesidir."
+        "ar" -> "مرحبًا. هذه معاينة للصوت."
+        "hi" -> "नमस्ते। यह आवाज़ का पूर्वावलोकन है।"
+        "zh" -> "你好，这是一段语音预览。"
         else -> "Hello. This is a voice preview."
     }
 

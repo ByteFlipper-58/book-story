@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_selection">%2$d में से %1$d चयनित</string>
+    <string name="import_preparing">पुस्तकें तैयार की जा रही हैं…</string>
+    <string name="import_saving">पुस्तकालय में जोड़ा जा रहा है…</string>
+    <string name="import_drag_hint">ट्रैक का क्रम बदलने के लिए हैंडल खींचें</string>
+    <string name="import_drag_handle">ट्रैक का क्रम बदलें</string>
+</resources>

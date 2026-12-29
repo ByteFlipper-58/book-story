@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_import_summary">Треків: %1$d · Глав: %2$d · %3$s</string>
+    <string name="audio_import_tracks">Треки · %1$d</string>
+    <string name="audio_import_open">Склад</string>
+    <string name="audio_import_split">Розділити на книги</string>
+    <string name="audio_import_merge">Об\'єднати вибране аудіо</string>
+    <string name="audio_import_apply">Застосувати</string>
+    <string name="audio_import_review">Перевірте групування</string>
+    <string name="audio_import_update">Оновити наявну книгу</string>
+    <string name="audio_import_link">Пов\'язати з %1$s</string>
+    <string name="audio_import_cover">Обкладинка · %1$s</string>
+    <string name="audio_import_up">Перемістити вище</string>
+    <string name="audio_import_down">Перемістити нижче</string>
+</resources>

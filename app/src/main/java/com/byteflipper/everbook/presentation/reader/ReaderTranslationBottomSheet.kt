@@ -55,7 +55,7 @@ fun ReaderTranslationBottomSheet(
                 translation.providerMode == TranslationProviderMode.IN_APP ->
             stringResource(id = R.string.translation_downloading_model)
         translation.isTranslating -> stringResource(id = R.string.translation_translating)
-        translation.errorMessage != null -> translation.errorMessage
+        translation.errorMessage != null -> com.byteflipper.everbook.presentation.core.util.localizedRuntimeMessage(translation.errorMessage)
         else -> translation.translatedText ?: translation.text
     }
     val canToggleOriginal = translation.translatedText != null || translation.errorMessage != null

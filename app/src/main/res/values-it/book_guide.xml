@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="book_guide_label">Guida</string>
+    <string name="book_guide_title">Come aggiungere un libro</string>
+    <string name="book_guide_welcome">Vuoi leggere o ascoltare? Scopri come aggiungere un libro dal telefono alla tua libreria.</string>
+    <string name="book_guide_browse">Vai a Sfoglia</string>
+    <string name="book_guide_choose">Scegli cartella</string>
+    <string name="book_guide_another">Aggiungi un\'altra cartella</string>
+    <string name="book_guide_access_error">Impossibile collegare la cartella. Selezionala di nuovo e consenti l\'accesso.</string>
+    <string name="guide_books">Libri</string>
+    <string name="guide_audio">Audiolibri</string>
+    <string name="guide_format">Com\'è salvato il tuo audiolibro?</string>
+    <string name="guide_single">Un solo file</string>
+    <string name="guide_tracks">Cartella di capitoli</string>
+    <string name="guide_discs">Più dischi</string>
+    <string name="guide_find">Dov\'è il tuo libro?</string>
+    <string name="guide_prepare">Prepara il tuo audiolibro</string>
+    <string name="guide_book_intro">Hai appena scaricato un libro? Controlla in “Download” e sposta il file nella cartella “Libri” del telefono.\nHai già una cartella per i libri? Usa pure quella.</string>
+    <string name="guide_single_intro">Tutta la storia è in un unico file? Non serve dividerlo in capitoli.\nCrea una cartella con il nome del libro e spostaci dentro il file audio da “Download”.</string>
+    <string name="guide_tracks_intro">Metti tutti i capitoli dello stesso libro in una cartella dedicata.\nNumera i file come nell\'esempio qui sotto per mantenerli nell\'ordine di ascolto.</string>
+    <string name="guide_discs_intro">Ogni disco ha una traccia uno? Tieni i file separati nelle cartelle “CD1” e “CD2”.\nMetti entrambe le cartelle dentro un\'unica cartella con il nome del libro.</string>
+    <string name="guide_connect">Mostra la cartella a EverBook</string>
+    <string name="guide_connect_body">Tocca “Scegli cartella” e apri la cartella che contiene l\'intero libro.\nTocca “Usa questa cartella” e consenti l\'accesso.</string>
+    <string name="guide_ready">Una cartella è già collegata</string>
+    <string name="guide_ready_body">Il libro si trova in una cartella collegata o in una sua sottocartella? È già tutto pronto.\nSe si trova altrove, aggiungi la cartella che lo contiene.</string>
+    <string name="guide_read">È ora di leggere</string>
+    <string name="guide_listen">Prima di premere play</string>
+    <string name="guide_book_finish">In “Sfoglia”, tocca il file, poi il segno di spunta in alto a destra.\nTocca “Aggiungi”. Apri “Libreria” e tocca la copertina per iniziare a leggere.</string>
+    <string name="guide_single_finish">In “Sfoglia”, seleziona il file audio e tocca il segno di spunta in alto a destra.\nControlla titolo e durata. Tocca “Aggiungi” e apri il libro in “Libreria”.</string>
+    <string name="guide_tracks_finish">In “Sfoglia”, seleziona il libro e tocca il segno di spunta in alto a destra.\nApri “Anteprima”. Ci sono tutti i capitoli? Trascina l\'icona a destra per spostare una traccia.\nTocca “Applica”, poi “Aggiungi”.</string>
+    <string name="guide_discs_finish">In “Sfoglia”, seleziona il libro e tocca il segno di spunta in alto a destra.\nApri “Anteprima”. Controlla che la prima traccia di “CD2” segua l\'ultima traccia di “CD1”. Trascina l\'icona a destra per spostare una traccia.\nTocca “Applica”, poi “Aggiungi”.</string>
+    <string name="guide_merge">Le parti compaiono separatamente? Selezionale tutte in Sfoglia, tocca il segno di spunta e scegli “%1$s” prima di controllare l\'ordine.</string>
+    <string name="guide_sample_title">L\'isola del tesoro</string>
+    <string name="guide_sample">Esempio</string>
+    <string name="guide_formats">Formati supportati</string>
+    <string name="guide_extras">Copertina e descrizione</string>
+    <string name="guide_extras_folder">Vuoi una copertina e una trama nella tua libreria? Salva questi file insieme all\'audio. Entrambi sono facoltativi.</string>
+    <string name="guide_extras_discs">Salva la copertina e la descrizione nella cartella principale del libro, accanto a “CD1” e “CD2”. Entrambi i file sono facoltativi.</string>
+    <string name="guide_cover">Usa un\'immagine JPG, JPEG, PNG o GIF. Senza un\'immagine separata, EverBook cerca la copertina all\'interno del file audio.</string>
+    <string name="guide_description">Salva la descrizione come testo semplice. Puoi anche chiamarla annotation.txt. Mantieni il file sotto i 64 KB: la libreria usa i primi 4.000 caratteri.</string>
+    <string name="guide_extras_choice">Trovate più copertine? Apri “Anteprima” e tocca il nome del file finché non vedi la copertina che preferisci. Tocca “Applica”. La descrizione viene importata automaticamente.</string>
+</resources>

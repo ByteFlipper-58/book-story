@@ -23,6 +23,7 @@ import com.byteflipper.everbook.domain.browse.SelectableFile
 import com.byteflipper.everbook.presentation.core.components.common.LazyVerticalGridWithScrollbar
 import com.byteflipper.everbook.presentation.core.components.common.header
 import com.byteflipper.everbook.presentation.core.constants.providePrimaryScrollbar
+import com.byteflipper.everbook.presentation.navigator.LocalFloatingNavBottomInset
 
 @Composable
 fun BrowseGridLayout(
@@ -33,6 +34,7 @@ fun BrowseGridLayout(
     headerContent: @Composable (header: String, pinned: Boolean) -> Unit,
     itemContent: @Composable (file: SelectableFile, files: List<SelectableFile>) -> Unit
 ) {
+    val floatingBottomInset = LocalFloatingNavBottomInset.current
     LazyVerticalGridWithScrollbar(
         columns = if (autoGridSize) GridCells.Adaptive(170.dp)
         else GridCells.Fixed(gridSize.coerceAtLeast(1)),
@@ -59,7 +61,7 @@ fun BrowseGridLayout(
         }
 
         header {
-            Spacer(modifier = Modifier.height(88.dp))
+            Spacer(modifier = Modifier.height(88.dp + floatingBottomInset))
         }
     }
 }

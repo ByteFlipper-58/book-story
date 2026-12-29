@@ -8,6 +8,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.audiobook.AudiobookPlaybackStatus
 import com.byteflipper.everbook.presentation.audiobook.AudiobookPlayerContent
+import com.byteflipper.everbook.presentation.navigator.LocalFloatingNavEnabled
 import com.byteflipper.everbook.presentation.navigator.LocalNavigator
 import com.byteflipper.everbook.presentation.reader.ReaderTtsMiniPlayer
 import com.byteflipper.everbook.presentation.reader.ReaderTtsPlayerTransition
@@ -35,6 +36,7 @@ internal fun AudiobookOverlay(
     onHeight: (Int) -> Unit
 ) {
     val navigator = LocalNavigator.current
+    val floatingNavEnabled = LocalFloatingNavEnabled.current
     val libraryState by libraryModel.state.collectAsStateWithLifecycle()
     val audiobookTools by audiobookModel.tools.collectAsStateWithLifecycle()
     val matchedBook = libraryState.books
@@ -63,6 +65,7 @@ internal fun AudiobookOverlay(
         sessionActive = audioSheetActive,
         expanded = audiobookSheetExpanded,
         collapsedBottom = collapsedBottom,
+        floatingCollapsed = floatingNavEnabled,
         onExpandedChange = { expandedNow ->
             onExpanded(expandedNow)
             if (!expandedNow && !audioSession.isSessionActive) {

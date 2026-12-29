@@ -8,6 +8,7 @@
 package com.byteflipper.everbook.presentation.history
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
@@ -22,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import com.byteflipper.everbook.domain.history.GroupedHistory
 import com.byteflipper.everbook.presentation.core.components.common.Snackbar
+import com.byteflipper.everbook.presentation.navigator.LocalFloatingNavBottomInset
 import com.byteflipper.everbook.ui.history.HistoryEvent
 
 @OptIn(ExperimentalMaterialApi::class)
@@ -47,11 +49,13 @@ fun HistoryScaffold(
     navigateToBookInfo: (Int) -> Unit,
     navigateToReader: (Int) -> Unit
 ) {
+    val floatingBottomInset = LocalFloatingNavBottomInset.current
     Scaffold(
         Modifier
             .fillMaxSize()
             .pullRefresh(refreshState),
         containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             HistoryTopBar(
                 canScrollBackward = canScrollBackward,
@@ -69,7 +73,10 @@ fun HistoryScaffold(
             )
         },
         bottomBar = {
-            Snackbar(snackbarState = snackbarState)
+            Snackbar(
+                modifier = Modifier.padding(bottom = floatingBottomInset),
+                snackbarState = snackbarState
+            )
         }
     ) { paddingValues ->
         Box(

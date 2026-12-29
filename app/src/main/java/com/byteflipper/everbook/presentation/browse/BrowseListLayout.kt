@@ -21,6 +21,7 @@ import com.byteflipper.everbook.domain.browse.file.GroupedFiles
 import com.byteflipper.everbook.domain.browse.SelectableFile
 import com.byteflipper.everbook.presentation.core.components.common.LazyColumnWithScrollbar
 import com.byteflipper.everbook.presentation.core.constants.providePrimaryScrollbar
+import com.byteflipper.everbook.presentation.navigator.LocalFloatingNavBottomInset
 
 @Composable
 fun BrowseListLayout(
@@ -29,6 +30,7 @@ fun BrowseListLayout(
     headerContent: @Composable (header: String, pinned: Boolean) -> Unit,
     itemContent: @Composable (file: SelectableFile, files: List<SelectableFile>) -> Unit
 ) {
+    val floatingBottomInset = LocalFloatingNavBottomInset.current
     LazyColumnWithScrollbar(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -53,7 +55,7 @@ fun BrowseListLayout(
         }
 
         item {
-            Spacer(modifier = Modifier.height(88.dp))
+            Spacer(modifier = Modifier.height(88.dp + floatingBottomInset))
         }
     }
 }

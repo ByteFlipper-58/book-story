@@ -8,6 +8,7 @@
 package com.byteflipper.everbook.presentation.browse
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
@@ -32,6 +33,7 @@ import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.browse.display.BrowseLayout
 import com.byteflipper.everbook.domain.browse.SelectableFile
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.navigator.LocalFloatingNavBottomInset
 import com.byteflipper.everbook.ui.browse.BrowseEvent
 import com.byteflipper.everbook.ui.main.MainEvent
 import com.byteflipper.everbook.ui.theme.DefaultTransition
@@ -72,6 +74,7 @@ fun BrowseScaffold(
     navigateToBrowseSettings: () -> Unit,
 ) {
     var showGuide by rememberSaveable { mutableStateOf(false) }
+    val floatingBottomInset = LocalFloatingNavBottomInset.current
     if (showGuide) {
         AddBookGuide(onDismiss = { showGuide = false })
     }
@@ -81,9 +84,11 @@ fun BrowseScaffold(
             .fillMaxSize()
             .pullRefresh(refreshState),
         containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
             if (!showSearch && !hasSelectedItems && dialogHidden && !isLoading) {
                 ExtendedFloatingActionButton(
+                    modifier = Modifier.padding(bottom = floatingBottomInset),
                     onClick = { showGuide = true },
                     icon = {
                         Icon(

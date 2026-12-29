@@ -17,16 +17,23 @@ import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.domain.library.book.SelectableBook
 import com.byteflipper.everbook.presentation.core.components.common.LazyColumnWithScrollbar
 import com.byteflipper.everbook.presentation.core.constants.providePrimaryScrollbar
+import com.byteflipper.everbook.presentation.navigator.LocalFloatingNavBottomInset
 
 @Composable
 fun LibraryListLayout(
     books: List<SelectableBook>,
     itemContent: @Composable (book: SelectableBook) -> Unit
 ) {
+    val floatingBottomInset = LocalFloatingNavBottomInset.current
     LazyColumnWithScrollbar(
         modifier = Modifier.fillMaxSize(),
         scrollbarSettings = providePrimaryScrollbar(false),
-        contentPadding = PaddingValues(8.dp)
+        contentPadding = PaddingValues(
+            start = 8.dp,
+            top = 8.dp,
+            end = 8.dp,
+            bottom = 8.dp + floatingBottomInset
+        )
     ) {
         items(
             books,

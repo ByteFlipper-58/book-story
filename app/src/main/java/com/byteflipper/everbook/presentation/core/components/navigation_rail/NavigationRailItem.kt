@@ -8,19 +8,27 @@
 package com.byteflipper.everbook.presentation.core.components.navigation_rail
 
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.domain.navigator.NavigatorItem
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
 import com.byteflipper.everbook.presentation.core.components.common.Tooltip
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun NavigationRailItem(
     modifier: Modifier = Modifier,
@@ -28,6 +36,13 @@ fun NavigationRailItem(
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
+    val haptic = LocalHapticFeedback.current
+    val iconScale by animateFloatAsState(
+        targetValue = if (isSelected) 1.06f else 0.96f,
+        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+        label = "nav_rail_icon_scale"
+    )
+
     NavigationRailItem(
         label = {
             Tooltip(
@@ -36,12 +51,18 @@ fun NavigationRailItem(
             ) {
                 StyledText(
                     text = stringResource(id = item.title),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                    ),
                     maxLines = 1
                 )
             }
         },
         selected = isSelected,
-        onClick = { onClick() },
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onClick()
+        },
         icon = {
             Tooltip(
                 text = stringResource(id = item.tooltip),
@@ -49,22 +70,21 @@ fun NavigationRailItem(
             ) {
                 Crossfade(
                     targetState = isSelected,
-                    animationSpec = tween(150),
-                    label = ""
-                ) {
-                    if (it) {
-                        Icon(
-                            painter = painterResource(id = item.selectedIcon),
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    } else {
-                        Icon(
-                            painter = painterResource(id = item.unselectedIcon),
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
+                    animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                    label = "nav_rail_icon_crossfade"
+                ) { selected ->
+                    Icon(
+                        painter = painterResource(
+                            id = if (selected) item.selectedIcon else item.unselectedIcon
+                        ),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(24.dp)
+                            .graphicsLayer {
+                                scaleX = iconScale
+                                scaleY = iconScale
+                            }
+                    )
                 }
             }
         },

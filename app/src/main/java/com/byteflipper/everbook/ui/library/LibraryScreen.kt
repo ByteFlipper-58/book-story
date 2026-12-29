@@ -55,6 +55,7 @@ import com.byteflipper.everbook.presentation.library.LibraryContent
 import com.byteflipper.everbook.presentation.reader.ReaderTtsMiniPlayer
 import com.byteflipper.everbook.domain.audiobook.AudiobookPlaybackStatus
 import com.byteflipper.everbook.domain.tts.TtsPlaybackStatus
+import com.byteflipper.everbook.presentation.navigator.LocalFloatingNavEnabled
 import com.byteflipper.everbook.presentation.navigator.LocalNavigator
 import com.byteflipper.everbook.ui.audiobook.AudiobookPlayerScreen
 import com.byteflipper.everbook.ui.audiobook.LocalOpenAudiobookSheet
@@ -520,6 +521,7 @@ fun LibraryPlaybackBar(
         ) + fadeOut(tween(160))
     ) {
         val bar = activeBar ?: renderedBar ?: return@AnimatedVisibility
+        val floatingNavEnabled = LocalFloatingNavEnabled.current
         ReaderTtsMiniPlayer(
             modifier = if (bar.isAudiobook) {
                 Modifier.playerSwipe(expand = true) { openAudiobook(bar.bookId) }
@@ -532,6 +534,7 @@ fun LibraryPlaybackBar(
             loading = bar.loading,
             currentPositionMs = bar.currentPositionMs,
             totalDurationMs = bar.totalDurationMs,
+            floating = floatingNavEnabled,
             onExpand = {
                 if (bar.isAudiobook) openAudiobook(bar.bookId) else openReader(bar.bookId)
             },

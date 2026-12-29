@@ -166,21 +166,21 @@ class MainActivity : AppCompatActivity() {
                     screen = LibraryScreen,
                     title = R.string.library_screen,
                     tooltip = R.string.library_content_desc,
-                    selectedIcon = R.drawable.ic_menu_book_rounded_24px,
+                    selectedIcon = R.drawable.ic_menu_book_filled_rounded_24px,
                     unselectedIcon = R.drawable.ic_menu_book_rounded_24px
                 ),
                 NavigatorItem(
                     screen = HistoryScreen,
                     title = R.string.history_screen,
                     tooltip = R.string.history_content_desc,
-                    selectedIcon = R.drawable.ic_history_rounded_24px,
+                    selectedIcon = R.drawable.ic_history_filled_rounded_24px,
                     unselectedIcon = R.drawable.ic_history_rounded_24px
                 ),
                 NavigatorItem(
                     screen = BrowseScreen,
                     title = R.string.browse_screen,
                     tooltip = R.string.browse_content_desc,
-                    selectedIcon = R.drawable.ic_explore_rounded_24px,
+                    selectedIcon = R.drawable.ic_explore_filled_rounded_24px,
                     unselectedIcon = R.drawable.ic_explore_rounded_24px
                 )
             )

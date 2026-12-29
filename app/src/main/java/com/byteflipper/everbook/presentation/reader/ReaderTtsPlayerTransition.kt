@@ -11,6 +11,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -34,6 +36,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
@@ -58,6 +61,7 @@ internal fun ReaderTtsPlayerTransition(
     sessionActive: Boolean,
     expanded: Boolean,
     collapsedBottom: Dp,
+    floatingCollapsed: Boolean = false,
     onExpandedChange: (Boolean) -> Unit,
     miniPlayerModifier: Modifier,
     miniPlayer: @Composable (onExpand: () -> Unit) -> Unit,
@@ -155,6 +159,7 @@ internal fun ReaderTtsPlayerTransition(
             return@BoxWithConstraints
         }
 
+        val fullWidthPx = with(density) { maxWidth.roundToPx() }
         val fullHeightPx = with(density) { maxHeight.roundToPx() }
         val bottom = if (dragging || settling) capturedBottom else collapsedBottom
         val miniHeight = if (dragging || settling) capturedMiniHeightPx else miniHeightPx
@@ -163,10 +168,18 @@ internal fun ReaderTtsPlayerTransition(
         val hideOffsetPx = if (fraction == 0f) (1f - visibleAlpha) * (miniHeight + bottomPx) else 0f
         val topPx = travelPx * (1f - fraction) + hideOffsetPx
         val sheetHeightPx = miniHeight + (fullHeightPx - miniHeight) * fraction
-        val shape = RoundedCornerShape(
-            topStart = 16.dp * (1f - fraction),
-            topEnd = 16.dp * (1f - fraction)
-        )
+        val collapseWeight = (1f - fraction).coerceIn(0f, 1f)
+        val horizontalMargin = if (floatingCollapsed) 16.dp * collapseWeight else 0.dp
+        val shape = if (floatingCollapsed) {
+            RoundedCornerShape(34.dp * collapseWeight)
+        } else {
+            RoundedCornerShape(
+                topStart = 16.dp * collapseWeight,
+                topEnd = 16.dp * collapseWeight
+            )
+        }
+        val floatingShadow = if (floatingCollapsed) 6.dp * collapseWeight else 0.dp
+        val floatingBorderAlpha = if (floatingCollapsed) 0.45f * collapseWeight else 0f
         val fullAlpha = (fraction / 0.16f).coerceIn(0f, 1f)
         val miniAlpha = (1f - fullAlpha) * (if (fraction == 0f) visibleAlpha else 1f)
         val flingThreshold = with(density) { 600.dp.toPx() }
@@ -187,13 +200,32 @@ internal fun ReaderTtsPlayerTransition(
         BoxWithConstraints(
             modifier = Modifier
                 .offset { IntOffset(0, topPx.roundToInt()) }
+                .padding(horizontal = horizontalMargin)
                 .fillMaxWidth()
                 .height(with(density) { sheetHeightPx.toDp() })
                 .graphicsLayer {
                     alpha = if (fraction == 0f) visibleAlpha else 1f
                 }
+                .then(
+                    if (floatingShadow > 0.2.dp) {
+                        Modifier.shadow(elevation = floatingShadow, shape = shape, clip = false)
+                    } else {
+                        Modifier
+                    }
+                )
                 .clip(shape)
                 .background(sheetBaseColor)
+                .then(
+                    if (floatingBorderAlpha > 0.01f) {
+                        Modifier.border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = floatingBorderAlpha),
+                            shape = shape
+                        )
+                    } else {
+                        Modifier
+                    }
+                )
                 .draggable(
                     state = draggableState,
                     orientation = Orientation.Vertical,
@@ -229,6 +261,7 @@ internal fun ReaderTtsPlayerTransition(
             if (fraction > 0f || targetExpanded) {
                 PlayerSheetLayer(
                     modifier = Modifier.graphicsLayer { alpha = fullAlpha },
+                    fixedWidthPx = fullWidthPx,
                     fixedHeightPx = fullHeightPx,
                     placeContent = fullAlpha > 0f
                 ) {
@@ -253,15 +286,17 @@ internal fun ReaderTtsPlayerTransition(
 @Composable
 private fun PlayerSheetLayer(
     modifier: Modifier = Modifier,
+    fixedWidthPx: Int? = null,
     fixedHeightPx: Int? = null,
     placeContent: Boolean,
     onMeasured: (Int) -> Unit = {},
     content: @Composable () -> Unit
 ) {
     Layout(modifier = modifier, content = content) { measurables, constraints ->
+        val childWidth = fixedWidthPx ?: constraints.maxWidth
         val childConstraints = Constraints(
-            minWidth = constraints.maxWidth,
-            maxWidth = constraints.maxWidth,
+            minWidth = childWidth,
+            maxWidth = childWidth,
             minHeight = fixedHeightPx ?: 0,
             maxHeight = fixedHeightPx ?: Constraints.Infinity
         )
@@ -269,7 +304,12 @@ private fun PlayerSheetLayer(
         onMeasured(placeables.maxOfOrNull { it.height } ?: 0)
         layout(constraints.maxWidth, constraints.maxHeight) {
             if (placeContent) {
-                placeables.forEach { it.place(0, 0) }
+                val xOffset = if (fixedWidthPx != null) {
+                    (constraints.maxWidth - fixedWidthPx) / 2
+                } else {
+                    0
+                }
+                placeables.forEach { it.place(xOffset, 0) }
             }
         }
     }

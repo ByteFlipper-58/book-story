@@ -22,6 +22,7 @@ import com.byteflipper.everbook.domain.history.GroupedHistory
 import com.byteflipper.everbook.presentation.core.components.common.LazyColumnWithScrollbar
 import com.byteflipper.everbook.presentation.core.constants.providePrimaryScrollbar
 import com.byteflipper.everbook.presentation.core.util.LocalActivity
+import com.byteflipper.everbook.presentation.navigator.LocalFloatingNavBottomInset
 import com.byteflipper.everbook.presentation.settings.components.SettingsSubcategoryTitle
 import com.byteflipper.everbook.ui.history.HistoryEvent
 import com.byteflipper.everbook.ui.theme.DefaultTransition
@@ -38,6 +39,7 @@ fun HistoryLayout(
     navigateToReader: (Int) -> Unit,
 ) {
     val context = LocalActivity.current
+    val floatingBottomInset = LocalFloatingNavBottomInset.current
 
     DefaultTransition(visible = !isLoading) {
         LazyColumnWithScrollbar(
@@ -95,7 +97,7 @@ fun HistoryLayout(
             }
 
             item {
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(12.dp + floatingBottomInset))
             }
         }
     }

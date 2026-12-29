@@ -20,6 +20,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -37,6 +38,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -94,6 +96,7 @@ fun ReaderTtsMiniPlayer(
     coverUri: Uri? = null,
     isAudiobook: Boolean = false,
     bottomInset: Dp = 0.dp,
+    floating: Boolean = false,
     onStop: (() -> Unit)? = null
 ) {
     val duration = totalDurationMs.coerceAtLeast(0L)
@@ -109,11 +112,31 @@ fun ReaderTtsMiniPlayer(
         label = "tts_mini_progress"
     )
 
+    val surfaceShape = if (floating) RoundedCornerShape(34.dp) else RectangleShape
+    val surfaceColor = if (floating) {
+        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
+    val surfaceBorder = if (floating) {
+        BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+        )
+    } else {
+        null
+    }
+
     Surface(
         onClick = onExpand,
-        modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = 0.dp
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (floating) Modifier.padding(horizontal = 16.dp) else Modifier),
+        shape = surfaceShape,
+        color = surfaceColor,
+        tonalElevation = if (floating) 2.dp else 0.dp,
+        shadowElevation = if (floating) 6.dp else 0.dp,
+        border = surfaceBorder
     ) {
         Row(
             modifier = Modifier.padding(

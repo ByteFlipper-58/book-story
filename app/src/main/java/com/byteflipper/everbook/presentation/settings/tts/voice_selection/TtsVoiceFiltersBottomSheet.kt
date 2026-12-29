@@ -56,6 +56,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalToggleButton
+import androidx.compose.material3.FilledTonalToggleButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,9 +67,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
-import androidx.compose.material3.TonalToggleButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -695,11 +695,11 @@ private fun <T> ExpressiveConnectedToggleRow(
                 items.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                 else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
             }
-            TonalToggleButton(
+            FilledTonalToggleButton(
                 checked = checked,
                 onCheckedChange = { onSelect(item) },
                 shapes = shapes,
-                colors = ToggleButtonDefaults.tonalToggleButtonColors(
+                colors = FilledTonalToggleButtonDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     checkedContainerColor = MaterialTheme.colorScheme.primary,
@@ -755,15 +755,15 @@ private fun ExpressiveOptionPill(
     label: String,
     onClick: () -> Unit
 ) {
-    TonalToggleButton(
+    FilledTonalToggleButton(
         checked = checked,
         onCheckedChange = { onClick() },
-        shapes = ToggleButtonDefaults.shapes(
+        shapes = ToggleButtonShapes(
             shape = RoundedCornerShape(14.dp),
             pressedShape = RoundedCornerShape(10.dp),
             checkedShape = CircleShape
         ),
-        colors = ToggleButtonDefaults.tonalToggleButtonColors(
+        colors = FilledTonalToggleButtonDefaults.colors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,

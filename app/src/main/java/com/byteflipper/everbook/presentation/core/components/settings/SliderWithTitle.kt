@@ -22,7 +22,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -63,6 +65,19 @@ fun SliderWithTitle(
     onValueChange: (Int) -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val sliderState = remember(fromValue, toValue) {
+        SliderState(
+            value = value.first.toFloat(),
+            steps = (toValue - fromValue - 1).coerceAtLeast(0),
+            trackRange = fromValue.toFloat()..toValue.toFloat()
+        )
+    }
+    LaunchedEffect(value.first) {
+        val target = value.first.toFloat()
+        if (sliderState.value != target) {
+            sliderState.value = target
+        }
+    }
     val placeholder = remember(showPlaceholder, value, valuePlaceholder) {
         derivedStateOf {
             if (!showPlaceholder) "${value.first}${value.second}"
@@ -88,9 +103,9 @@ fun SliderWithTitle(
         }
         Spacer(modifier = Modifier.width(8.dp))
         Slider(
-            valueRange = fromValue.toFloat()..toValue.toFloat(),
-            value = value.first.toFloat(),
+            state = sliderState,
             onValueChange = {
+                sliderState.value = it
                 onValueChange(it.roundToInt())
             },
             interactionSource = interactionSource,
@@ -116,7 +131,6 @@ fun SliderWithTitle(
                     )
                 }
             },
-            steps = toValue - fromValue - 1,
             colors = SliderDefaults.colors(
                 activeTrackColor = MaterialTheme.colorScheme.secondary,
                 thumbColor = MaterialTheme.colorScheme.secondary,
@@ -155,6 +169,17 @@ fun SliderWithTitle(
     onValueChange: (Float) -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val sliderState = remember {
+        SliderState(
+            value = value.first,
+            trackRange = 0f..1f
+        )
+    }
+    LaunchedEffect(value.first) {
+        if (sliderState.value != value.first) {
+            sliderState.value = value.first
+        }
+    }
     val placeholder = remember(showPlaceholder, value, toValue, valuePlaceholder) {
         derivedStateOf {
             if (!showPlaceholder) "${(value.first * toValue).roundToInt()}${value.second}"
@@ -180,9 +205,9 @@ fun SliderWithTitle(
         }
         Spacer(modifier = Modifier.width(8.dp))
         Slider(
-            valueRange = 0f..1f,
-            value = value.first,
+            state = sliderState,
             onValueChange = {
+                sliderState.value = it
                 onValueChange(it)
             },
             interactionSource = interactionSource,

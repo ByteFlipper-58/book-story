@@ -3,10 +3,8 @@
 # Cronet references these legacy annotations only as metadata; AndroidX apps do not package them.
 -dontwarn android.support.annotation.Nullable
 -dontwarn android.support.annotation.VisibleForTesting
--dontwarn androidx.window.extensions.area.ExtensionWindowAreaPresentation
--dontwarn androidx.window.extensions.core.util.function.Consumer
--dontwarn androidx.window.extensions.core.util.function.Function
--dontwarn androidx.window.extensions.core.util.function.Predicate
+-dontwarn androidx.window.extensions.**
+-dontwarn androidx.window.sidecar.**
 -dontwarn com.gemalto.jp2.JP2Decoder
 -dontwarn com.google.auto.service.AutoService
 -dontwarn javax.lang.model.SourceVersion

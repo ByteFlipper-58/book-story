@@ -66,6 +66,7 @@ internal fun ImportDialog(
     ) {
         MaterialExpressiveTheme(
             colorScheme = MaterialTheme.colorScheme,
+            motionScheme = MaterialTheme.motionScheme,
             typography = MaterialTheme.typography,
             shapes = MaterialTheme.shapes,
         ) {

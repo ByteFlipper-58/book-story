@@ -10,7 +10,9 @@ package com.byteflipper.everbook.ui.theme
 import android.app.Activity
 import android.os.Build
 import android.view.View
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
@@ -19,6 +21,11 @@ import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import com.byteflipper.everbook.domain.ui.ThemeContrast
 
+private val EverBookMotionScheme = MotionScheme.expressive()
+private val EverBookShapes = Shapes()
+private val EverBookTypography = Typography()
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BookStoryTheme(
     theme: Theme,
@@ -54,10 +61,11 @@ fun BookStoryTheme(
     )
     val animatedColorScheme = animateColorScheme(targetColorScheme = colorScheme)
 
-    MaterialTheme(
+    MaterialExpressiveTheme(
         colorScheme = animatedColorScheme,
-        shapes = Shapes(),
-        typography = Typography(),
+        motionScheme = EverBookMotionScheme,
+        shapes = EverBookShapes,
+        typography = EverBookTypography,
         content = content
     )
 }

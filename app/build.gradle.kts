@@ -26,7 +26,11 @@ if (!isGoogleFreeOnlyBuild) {
 
 android {
     namespace = "com.byteflipper.everbook"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.byteflipper.everbook"
@@ -196,8 +200,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-process:2.10.0")
     implementation("androidx.activity:activity-compose:1.13.0")
 
-    // Compose BOM — alpha
-    val composeBom = platform("androidx.compose:compose-bom-alpha:2025.12.01")
+    // Compose BOM (Compose 1.13.1 + Material 3 1.5.0 with M3 Expressive)
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
 
     // Compose libraries

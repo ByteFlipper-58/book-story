@@ -31,11 +31,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,6 +57,7 @@ import com.byteflipper.everbook.domain.statistics.defaultStatSections
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveLargeTopAppBar
 import com.byteflipper.everbook.presentation.navigator.NavigatorBackIconButton
 import com.byteflipper.everbook.ui.statistics.StatisticsEvent
 import com.byteflipper.everbook.ui.statistics.StatisticsState
@@ -191,10 +190,11 @@ fun StatisticsContent(
             .windowInsetsPadding(WindowInsets.navigationBars),
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            LargeTopAppBar(
+            ExpressiveLargeTopAppBar(
                 title = { StyledText(stringResource(id = R.string.statistics_screen)) },
                 navigationIcon = {
                     NavigatorBackIconButton(
+                        disableOnClick = false,
                         navigateBack = {
                             when {
                                 metricEditPhase != MetricEditPhase.Normal -> exitMetricEditMode()
@@ -234,11 +234,7 @@ fun StatisticsContent(
                         }
                     }
                 },
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
+                scrollBehavior = scrollBehavior
             )
         }
     ) { paddingValues ->

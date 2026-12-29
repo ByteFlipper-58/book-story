@@ -8,14 +8,12 @@
 package com.byteflipper.everbook.presentation.settings.translator
 
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LargeTopAppBar
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveLargeTopAppBar
 import com.byteflipper.everbook.presentation.navigator.NavigatorBackIconButton
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -24,7 +22,7 @@ fun TranslatorSettingsTopBar(
     scrollBehavior: TopAppBarScrollBehavior,
     navigateBack: () -> Unit
 ) {
-    LargeTopAppBar(
+    ExpressiveLargeTopAppBar(
         title = {
             StyledText(stringResource(id = R.string.translator_settings))
         },
@@ -33,10 +31,6 @@ fun TranslatorSettingsTopBar(
                 navigateBack = navigateBack
             )
         },
-        scrollBehavior = scrollBehavior,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
+        scrollBehavior = scrollBehavior
     )
 }

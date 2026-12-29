@@ -11,15 +11,13 @@ package com.byteflipper.everbook.presentation.settings.tts.voice_selection
 
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.LargeTopAppBar
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.presentation.core.components.common.IconButton
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveLargeTopAppBar
 import com.byteflipper.everbook.presentation.navigator.NavigatorBackIconButton
 
 @Composable
@@ -32,7 +30,7 @@ internal fun TtsVoiceSelectionTopBar(
     onRefresh: () -> Unit,
     onOpenFilters: () -> Unit
 ) {
-    LargeTopAppBar(
+    ExpressiveLargeTopAppBar(
         title = {
             StyledText(text = stringResource(id = R.string.tts_voice_selection_title))
         },
@@ -63,10 +61,6 @@ internal fun TtsVoiceSelectionTopBar(
                 onClick = onRefresh
             )
         },
-        scrollBehavior = scrollBehavior,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
+        scrollBehavior = scrollBehavior
     )
 }

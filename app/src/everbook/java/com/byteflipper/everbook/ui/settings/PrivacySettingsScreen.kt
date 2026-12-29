@@ -11,8 +11,8 @@ import android.os.Parcelable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -21,6 +21,7 @@ import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.navigator.Screen
 import com.byteflipper.everbook.presentation.core.components.common.PrivacyPolicyWebView
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveLargeTopAppBar
 import com.byteflipper.everbook.presentation.navigator.LocalNavigator
 import com.byteflipper.everbook.presentation.navigator.NavigatorBackIconButton
 import kotlinx.parcelize.Parcelize
@@ -33,8 +34,9 @@ object PrivacySettingsScreen : Screen, Parcelable {
     override fun Content() {
         val navigator = LocalNavigator.current
         Scaffold(
+            containerColor = MaterialTheme.colorScheme.surface,
             topBar = {
-                TopAppBar(
+                ExpressiveLargeTopAppBar(
                     title = { StyledText(stringResource(R.string.start_privacy_policy_title)) },
                     navigationIcon = { NavigatorBackIconButton(navigateBack = { navigator.pop() }) }
                 )

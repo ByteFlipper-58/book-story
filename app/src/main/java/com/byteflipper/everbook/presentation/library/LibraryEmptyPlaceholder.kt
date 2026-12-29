@@ -11,8 +11,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -31,14 +31,13 @@ fun BoxScope.LibraryEmptyPlaceholder(
         visible = !isLoading
                 && !isRefreshing
                 && isBooksEmpty,
-        modifier = Modifier.align(Alignment.Center),
+        modifier = Modifier.fillMaxSize(),
         enter = Transitions.DefaultTransitionIn,
         exit = fadeOut(tween(0))
     ) {
         EmptyPlaceholder(
             message = stringResource(id = R.string.library_empty),
             icon = painterResource(id = R.drawable.empty_library),
-            modifier = Modifier.align(Alignment.Center),
             actionTitle = stringResource(id = R.string.add_book)
         ) {
             navigateToBrowse()

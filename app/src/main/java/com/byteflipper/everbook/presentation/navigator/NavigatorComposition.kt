@@ -14,8 +14,20 @@ import com.byteflipper.everbook.domain.navigator.Navigator
 val LocalNavigator = compositionLocalOf<Navigator> { error("Navigator was not passed.") }
 
 /**
+ * Total height occupied at the top of the screen by the overlaid floating top bar
+ * (and optional category pill tabs) so scrolling lists clear it while gliding behind it.
+ */
+val LocalFloatingTopBarInset = compositionLocalOf { 0.dp }
+
+/**
+ * Total width occupied at the start edge by the overlaid floating vertical navigation rail
+ * on landscape/tablet screens, or 0.dp on compact portrait phones.
+ */
+val LocalFloatingNavStartInset = compositionLocalOf { 0.dp }
+
+/**
  * Total height occupied at the bottom of the screen by the overlaid floating navigation dock
- * (and any floating playback bar stacked above it) on compact screens, or 0.dp when docked/rail.
+ * (or bottom system bar + playback bar in landscape/tablet) so lists clear it while gliding behind it.
  */
 val LocalFloatingNavBottomInset = compositionLocalOf { 0.dp }
 

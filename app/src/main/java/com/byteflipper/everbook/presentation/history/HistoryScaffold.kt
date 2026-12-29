@@ -7,7 +7,6 @@
 
 package com.byteflipper.everbook.presentation.history
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -23,7 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import com.byteflipper.everbook.domain.history.GroupedHistory
 import com.byteflipper.everbook.presentation.core.components.common.Snackbar
+import com.byteflipper.everbook.presentation.core.components.top_bar.FloatingTopBarHost
 import com.byteflipper.everbook.presentation.navigator.LocalFloatingNavBottomInset
+import com.byteflipper.everbook.presentation.navigator.LocalFloatingNavStartInset
 import com.byteflipper.everbook.ui.history.HistoryEvent
 
 @OptIn(ExperimentalMaterialApi::class)
@@ -49,6 +50,7 @@ fun HistoryScaffold(
     navigateToBookInfo: (Int) -> Unit,
     navigateToReader: (Int) -> Unit
 ) {
+    val floatingStartInset = LocalFloatingNavStartInset.current
     val floatingBottomInset = LocalFloatingNavBottomInset.current
     Scaffold(
         Modifier
@@ -56,33 +58,34 @@ fun HistoryScaffold(
             .pullRefresh(refreshState),
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            HistoryTopBar(
-                canScrollBackward = canScrollBackward,
-                showSearch = showSearch,
-                isLoading = isLoading,
-                isRefreshing = isRefreshing,
-                historyIsNotEmpty = !historyIsEmpty,
-                focusRequester = focusRequester,
-                searchQuery = searchQuery,
-                searchVisibility = searchVisibility,
-                requestFocus = requestFocus,
-                searchQueryChange = searchQueryChange,
-                showDeleteWholeHistoryDialog = showDeleteWholeHistoryDialog,
-                search = search
-            )
-        },
         bottomBar = {
             Snackbar(
-                modifier = Modifier.padding(bottom = floatingBottomInset),
+                modifier = Modifier.padding(
+                    start = floatingStartInset,
+                    bottom = floatingBottomInset
+                ),
                 snackbarState = snackbarState
             )
         }
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = paddingValues.calculateTopPadding())
+    ) { _ ->
+        FloatingTopBarHost(
+            modifier = Modifier.fillMaxSize(),
+            topBar = {
+                HistoryTopBar(
+                    canScrollBackward = canScrollBackward,
+                    showSearch = showSearch,
+                    isLoading = isLoading,
+                    isRefreshing = isRefreshing,
+                    historyIsNotEmpty = !historyIsEmpty,
+                    focusRequester = focusRequester,
+                    searchQuery = searchQuery,
+                    searchVisibility = searchVisibility,
+                    requestFocus = requestFocus,
+                    searchQueryChange = searchQueryChange,
+                    showDeleteWholeHistoryDialog = showDeleteWholeHistoryDialog,
+                    search = search
+                )
+            }
         ) {
             HistoryLayout(
                 listState = listState,

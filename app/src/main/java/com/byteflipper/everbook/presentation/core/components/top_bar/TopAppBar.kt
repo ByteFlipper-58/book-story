@@ -18,8 +18,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBar
@@ -74,6 +78,8 @@ fun TopAppBar(
             )
         ).value
     )
+    val insets = WindowInsets.statusBars
+        .union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
 
     Column(
         Modifier
@@ -88,7 +94,7 @@ fun TopAppBar(
                     exit = fadeOut(spring(stiffness = Spring.StiffnessMediumLow))
                 ) {
                     TopAppBar(
-                        windowInsets = WindowInsets.statusBars,
+                        windowInsets = insets,
                         navigationIcon = data.contentNavigationIcon,
                         title = data.contentTitle,
                         actions = data.contentActions,

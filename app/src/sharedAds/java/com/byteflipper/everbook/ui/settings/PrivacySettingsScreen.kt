@@ -27,7 +27,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -62,6 +61,7 @@ import com.byteflipper.everbook.presentation.core.components.common.PrivacyPolic
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
 import com.byteflipper.everbook.presentation.core.components.modal_bottom_sheet.ModalBottomSheet
 import com.byteflipper.everbook.presentation.core.components.settings.SwitchWithTitle
+import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveLargeTopAppBar
 import com.byteflipper.everbook.presentation.core.components.top_bar.collapsibleTopAppBarScrollBehavior
 import com.byteflipper.everbook.presentation.core.util.LocalActivity
 import com.byteflipper.everbook.presentation.core.util.showToast
@@ -218,7 +218,7 @@ private fun PrivacySettingsContent(
             .windowInsetsPadding(WindowInsets.navigationBars),
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            LargeTopAppBar(
+            ExpressiveLargeTopAppBar(
                 title = {
                     Box(
                         modifier = Modifier.pointerInput(Unit) {
@@ -231,11 +231,7 @@ private fun PrivacySettingsContent(
                 navigationIcon = {
                     NavigatorBackIconButton(navigateBack = navigateBack)
                 },
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
+                scrollBehavior = scrollBehavior
             )
         }
     ) { paddingValues ->

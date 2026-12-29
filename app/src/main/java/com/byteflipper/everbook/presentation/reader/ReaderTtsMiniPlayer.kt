@@ -113,11 +113,7 @@ fun ReaderTtsMiniPlayer(
     )
 
     val surfaceShape = if (floating) RoundedCornerShape(34.dp) else RectangleShape
-    val surfaceColor = if (floating) {
-        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    }
+    val surfaceColor = MaterialTheme.colorScheme.surfaceContainerHigh
     val surfaceBorder = if (floating) {
         BorderStroke(
             width = 1.dp,

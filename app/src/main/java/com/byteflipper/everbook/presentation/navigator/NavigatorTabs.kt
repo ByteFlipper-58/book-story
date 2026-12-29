@@ -13,15 +13,21 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
@@ -39,11 +45,12 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.flow.receiveAsFlow
 import com.byteflipper.everbook.domain.navigator.Screen
 import com.byteflipper.everbook.presentation.core.util.LocalActivity
+import kotlinx.coroutines.flow.receiveAsFlow
 
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @Composable
@@ -64,8 +71,15 @@ fun NavigatorTabs(
     val layoutDirection = LocalLayoutDirection.current
     var navBarHeightPx by remember { mutableIntStateOf(0) }
     var bottomChromeHeightPx by remember { mutableIntStateOf(0) }
+    var tabletBottomChromeHeightPx by remember { mutableIntStateOf(0) }
+    var navRailWidthPx by remember { mutableIntStateOf(0) }
+
     val collapsedBottom = if (tabletUI) 0.dp else with(density) { navBarHeightPx.toDp() }
-    val floatingBottomInset = if (tabletUI) 0.dp else with(density) { bottomChromeHeightPx.toDp() }
+    val floatingBottomInset = with(density) {
+        if (tabletUI) tabletBottomChromeHeightPx.toDp() else bottomChromeHeightPx.toDp()
+    }
+    val floatingStartInset = if (tabletUI) with(density) { navRailWidthPx.toDp() } else 0.dp
+
     val showNavigatorBottomSheet = navigatorBottomSheetChannel
         .receiveAsFlow()
         .collectAsStateWithLifecycle(false)
@@ -74,47 +88,110 @@ fun NavigatorTabs(
         NavigatorBottomSheet()
     }
 
+    val scrimSurface = MaterialTheme.colorScheme.surface
+
     CompositionLocalProvider(
+        LocalFloatingNavStartInset provides floatingStartInset,
         LocalFloatingNavBottomInset provides floatingBottomInset,
         LocalFloatingNavEnabled provides !tabletUI
     ) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surface)
+                .background(scrimSurface)
         ) {
             if (tabletUI) {
-                Scaffold(
-                    modifier = Modifier.fillMaxSize(),
-                    containerColor = MaterialTheme.colorScheme.surface
-                ) { paddingValues ->
-                    Row(modifier = Modifier.fillMaxSize()) {
-                        navigationRail()
+                val railClearedStartInsets = WindowInsets.navigationBars
+                    .only(WindowInsetsSides.Start)
+                    .union(WindowInsets.displayCutout.only(WindowInsetsSides.Start))
+                val endEdgeInsets = WindowInsets.navigationBars
+                    .only(WindowInsetsSides.End)
+                    .union(WindowInsets.displayCutout.only(WindowInsetsSides.End))
+                val bottomNavInsets = WindowInsets.navigationBars
+                    .only(WindowInsetsSides.Bottom)
 
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxSize()
-                                .padding(
-                                    end = paddingValues.calculateEndPadding(layoutDirection),
-                                    bottom = paddingValues.calculateBottomPadding(),
-                                    start = paddingValues.calculateStartPadding(layoutDirection)
-                                )
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxSize()
-                            ) {
-                                AnimatedContent(
-                                    targetState = currentTab,
-                                    transitionSpec = transitionSpec,
-                                    content = { content(it) }
-                                )
-                            }
-                            playbackBar()
-                        }
+                // Full edge-to-edge content on Start & Bottom so scrolling lists and pager swipes
+                // glide smoothly behind the side floating rail and bottom gradient scrim.
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(endEdgeInsets)
+                        .consumeWindowInsets(railClearedStartInsets)
+                        .consumeWindowInsets(bottomNavInsets)
+                ) {
+                    AnimatedContent(
+                        targetState = currentTab,
+                        transitionSpec = transitionSpec,
+                        content = { content(it) }
+                    )
+                }
+
+                // Soft non-interactive bottom gradient scrim matching portrait & top scrim.
+                val bottomScrimHeight = maxOf(floatingBottomInset + 28.dp, 48.dp)
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(bottomScrimHeight)
+                        .background(
+                            Brush.verticalGradient(
+                                0f to Color.Transparent,
+                                0.35f to scrimSurface.copy(alpha = 0.28f),
+                                0.72f to scrimSurface.copy(alpha = 0.72f),
+                                1f to scrimSurface.copy(alpha = 0.94f)
+                            )
+                        )
+                )
+
+                // Soft non-interactive start-edge gradient scrim behind the floating NavigationRail.
+                if (floatingStartInset > 0.dp) {
+                    val isRtl = layoutDirection == LayoutDirection.Rtl
+                    val railScrimBrush = if (isRtl) {
+                        Brush.horizontalGradient(
+                            0f to Color.Transparent,
+                            0.28f to scrimSurface.copy(alpha = 0.36f),
+                            0.62f to scrimSurface.copy(alpha = 0.74f),
+                            1f to scrimSurface.copy(alpha = 0.94f)
+                        )
+                    } else {
+                        Brush.horizontalGradient(
+                            0f to scrimSurface.copy(alpha = 0.94f),
+                            0.38f to scrimSurface.copy(alpha = 0.74f),
+                            0.72f to scrimSurface.copy(alpha = 0.36f),
+                            1f to Color.Transparent
+                        )
                     }
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .fillMaxHeight()
+                            .width(floatingStartInset + 14.dp)
+                            .background(railScrimBrush)
+                    )
+                }
+
+                // Overlaid bottom chrome (playback bar + bottom gesture bar height measurement).
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .padding(start = floatingStartInset)
+                        .windowInsetsPadding(endEdgeInsets)
+                        .onSizeChanged { tabletBottomChromeHeightPx = it.height },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    playbackBar()
+                    Box(modifier = Modifier.windowInsetsPadding(bottomNavInsets))
+                }
+
+                // Overlaid floating vertical NavigationRail capsule.
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .fillMaxHeight()
+                        .onSizeChanged { navRailWidthPx = it.width }
+                ) {
+                    navigationRail()
                 }
             } else {
                 // Full edge-to-edge tab content; scrolling lists read LocalFloatingNavBottomInset
@@ -128,7 +205,6 @@ fun NavigatorTabs(
                 }
 
                 // Soft non-interactive bottom gradient scrim for readability behind the floating capsule.
-                val scrimSurface = MaterialTheme.colorScheme.surface
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)

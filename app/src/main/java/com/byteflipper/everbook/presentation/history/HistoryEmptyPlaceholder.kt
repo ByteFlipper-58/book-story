@@ -10,8 +10,8 @@ package com.byteflipper.everbook.presentation.history
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -30,12 +30,11 @@ fun BoxScope.HistoryEmptyPlaceholder(
         visible = !isLoading
                 && isHistoryEmpty
                 && !isRefreshing,
-        modifier = Modifier.align(Alignment.Center),
+        modifier = Modifier.fillMaxSize(),
         enter = Transitions.DefaultTransitionIn,
         exit = fadeOut(tween(0))
     ) {
         EmptyPlaceholder(
-            modifier = Modifier.align(Alignment.Center),
             message = stringResource(id = R.string.history_empty),
             icon = painterResource(id = R.drawable.empty_history)
         )

@@ -24,6 +24,8 @@ import com.byteflipper.everbook.presentation.core.components.common.LazyVertical
 import com.byteflipper.everbook.presentation.core.components.common.header
 import com.byteflipper.everbook.presentation.core.constants.providePrimaryScrollbar
 import com.byteflipper.everbook.presentation.navigator.LocalFloatingNavBottomInset
+import com.byteflipper.everbook.presentation.navigator.LocalFloatingNavStartInset
+import com.byteflipper.everbook.presentation.navigator.LocalFloatingTopBarInset
 
 @Composable
 fun BrowseGridLayout(
@@ -34,17 +36,23 @@ fun BrowseGridLayout(
     headerContent: @Composable (header: String, pinned: Boolean) -> Unit,
     itemContent: @Composable (file: SelectableFile, files: List<SelectableFile>) -> Unit
 ) {
+    val floatingStartInset = LocalFloatingNavStartInset.current
+    val floatingTopInset = LocalFloatingTopBarInset.current
     val floatingBottomInset = LocalFloatingNavBottomInset.current
     LazyVerticalGridWithScrollbar(
         columns = if (autoGridSize) GridCells.Adaptive(170.dp)
         else GridCells.Fixed(gridSize.coerceAtLeast(1)),
         state = gridState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 8.dp),
+        contentPadding = PaddingValues(
+            start = 8.dp + floatingStartInset,
+            top = floatingTopInset,
+            end = 8.dp
+        ),
         scrollbarSettings = providePrimaryScrollbar(false)
     ) {
         groupedFiles.forEach { group ->
-            stickyHeader {
+            header {
                 Box(Modifier.animateItem()) {
                     headerContent(group.header, group.pinned)
                 }

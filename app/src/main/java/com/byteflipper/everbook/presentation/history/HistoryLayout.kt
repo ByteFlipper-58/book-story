@@ -7,6 +7,7 @@
 
 package com.byteflipper.everbook.presentation.history
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -23,6 +24,8 @@ import com.byteflipper.everbook.presentation.core.components.common.LazyColumnWi
 import com.byteflipper.everbook.presentation.core.constants.providePrimaryScrollbar
 import com.byteflipper.everbook.presentation.core.util.LocalActivity
 import com.byteflipper.everbook.presentation.navigator.LocalFloatingNavBottomInset
+import com.byteflipper.everbook.presentation.navigator.LocalFloatingNavStartInset
+import com.byteflipper.everbook.presentation.navigator.LocalFloatingTopBarInset
 import com.byteflipper.everbook.presentation.settings.components.SettingsSubcategoryTitle
 import com.byteflipper.everbook.ui.history.HistoryEvent
 import com.byteflipper.everbook.ui.theme.DefaultTransition
@@ -39,12 +42,18 @@ fun HistoryLayout(
     navigateToReader: (Int) -> Unit,
 ) {
     val context = LocalActivity.current
+    val floatingStartInset = LocalFloatingNavStartInset.current
+    val floatingTopInset = LocalFloatingTopBarInset.current
     val floatingBottomInset = LocalFloatingNavBottomInset.current
 
     DefaultTransition(visible = !isLoading) {
         LazyColumnWithScrollbar(
             modifier = Modifier.fillMaxSize(),
             state = listState,
+            contentPadding = PaddingValues(
+                start = floatingStartInset,
+                top = floatingTopInset
+            ),
             scrollbarSettings = providePrimaryScrollbar(false)
         ) {
             item {

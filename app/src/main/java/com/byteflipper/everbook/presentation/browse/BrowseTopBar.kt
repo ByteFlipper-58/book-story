@@ -7,31 +7,20 @@
 
 package com.byteflipper.everbook.presentation.browse
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.byteflipper.everbook.R
-import com.byteflipper.everbook.domain.browse.display.BrowseLayout
 import com.byteflipper.everbook.domain.browse.SelectableFile
-import com.byteflipper.everbook.presentation.core.components.common.IconButton
-import com.byteflipper.everbook.presentation.core.components.common.SearchTextField
-import com.byteflipper.everbook.presentation.core.components.common.StyledText
-import com.byteflipper.everbook.presentation.core.components.top_bar.TopAppBar
-import com.byteflipper.everbook.presentation.core.components.top_bar.TopAppBarData
-import com.byteflipper.everbook.presentation.navigator.NavigatorIconButton
+import com.byteflipper.everbook.domain.browse.display.BrowseLayout
+import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveCapsuleIconButton
+import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveFilterToggleButton
+import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveSearchTopBar
 import com.byteflipper.everbook.ui.browse.BrowseEvent
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BrowseTopBar(
     files: List<SelectableFile>,
@@ -62,126 +51,48 @@ fun BrowseTopBar(
         }
     }
 
-    val animatedFilterIconColor = animateColorAsState(
-        if (includedFilterItems.isNotEmpty()) {
-            MaterialTheme.colorScheme.primary
-        } else LocalContentColor.current
-    )
-
-    TopAppBar(
-        scrollBehavior = null,
-        isTopBarScrolled = isScrolled.value || hasSelectedItems,
-
-        shownTopBar = when {
-            hasSelectedItems -> 2
-            showSearch -> 1
-            else -> 0
+    ExpressiveSearchTopBar(
+        title = stringResource(id = R.string.browse_screen),
+        isScrolled = isScrolled.value,
+        showSearch = showSearch,
+        searchQuery = searchQuery,
+        focusRequester = focusRequester,
+        onSearchVisibilityChange = { searchVisibility(BrowseEvent.OnSearchVisibility(it)) },
+        onRequestFocus = { requestFocus(BrowseEvent.OnRequestFocus(focusRequester)) },
+        onSearchQueryChange = { searchQueryChange(BrowseEvent.OnSearchQueryChange(it)) },
+        onSearch = { search(BrowseEvent.OnSearch) },
+        hasSelectedItems = hasSelectedItems,
+        selectionTitle = pluralStringResource(
+            id = R.plurals.selected_items_count_query,
+            count = selectedItemsCount.coerceAtLeast(1),
+            selectedItemsCount.coerceAtLeast(1)
+        ),
+        onClearSelection = { clearSelectedFiles(BrowseEvent.OnClearSelectedFiles) },
+        idleActions = {
+            ExpressiveFilterToggleButton(
+                checked = includedFilterItems.isNotEmpty(),
+                contentDescription = R.string.filter_content_desc,
+                onClick = { showFilterBottomSheet(BrowseEvent.OnShowFilterBottomSheet) }
+            )
         },
-        topBars = listOf(
-            TopAppBarData(
-                contentID = 0,
-                contentNavigationIcon = {},
-                contentTitle = {
-                    StyledText(
-                        text = stringResource(id = R.string.browse_screen),
-                        maxLines = 1
-                    )
-                },
-                contentActions = {
-                    IconButton(
-                        icon = R.drawable.ic_search_rounded_24px,
-                        contentDescription = R.string.search_content_desc,
-                        disableOnClick = true
-                    ) {
-                        searchVisibility(BrowseEvent.OnSearchVisibility(true))
-                    }
-                    IconButton(
-                        icon = R.drawable.ic_filter_list_rounded_24px,
-                        contentDescription = R.string.filter_content_desc,
-                        disableOnClick = false,
-                        color = animatedFilterIconColor.value
-                    ) {
-                        showFilterBottomSheet(BrowseEvent.OnShowFilterBottomSheet)
-                    }
-                    NavigatorIconButton()
-                }
-            ),
-
-            TopAppBarData(
-                contentID = 1,
-                contentNavigationIcon = {
-                    IconButton(
-                        icon = R.drawable.ic_arrow_back_rounded_24px,
-                        contentDescription = R.string.exit_search_content_desc,
-                        disableOnClick = true
-                    ) {
-                        searchVisibility(BrowseEvent.OnSearchVisibility(false))
-                    }
-                },
-                contentTitle = {
-                    SearchTextField(
-                        modifier = Modifier
-                            .focusRequester(focusRequester)
-                            .onGloballyPositioned {
-                                requestFocus(BrowseEvent.OnRequestFocus(focusRequester))
-                            },
-                        initialQuery = searchQuery,
-                        onQueryChange = {
-                            searchQueryChange(BrowseEvent.OnSearchQueryChange(it))
-                        },
-                        onSearch = {
-                            search(BrowseEvent.OnSearch)
-                        }
-                    )
-                },
-                contentActions = {
-                    NavigatorIconButton()
-                }
-            ),
-
-            TopAppBarData(
-                contentID = 2,
-                contentNavigationIcon = {
-                    IconButton(
-                        icon = R.drawable.ic_close_rounded_24px,
-                        contentDescription = R.string.clear_selected_items_content_desc,
-                        disableOnClick = true
-                    ) {
-                        clearSelectedFiles(BrowseEvent.OnClearSelectedFiles)
-                    }
-                },
-                contentTitle = {
-                    StyledText(
-                        text = pluralStringResource(
-                            id = R.plurals.selected_items_count_query,
-                            count = selectedItemsCount.coerceAtLeast(1),
-                            selectedItemsCount.coerceAtLeast(1)
-                        ),
-                        maxLines = 1
-                    )
-                },
-                contentActions = {
-                    IconButton(
-                        icon = R.drawable.ic_select_all_rounded_24px,
-                        contentDescription = R.string.select_all_files_content_desc,
-                        disableOnClick = false,
-                    ) {
-                        selectFiles(
-                            BrowseEvent.OnSelectFiles(
-                                includedFileFormats = includedFilterItems,
-                                files = files
-                            )
+        selectionActions = {
+            ExpressiveCapsuleIconButton(
+                icon = R.drawable.ic_select_all_rounded_24px,
+                contentDescription = R.string.select_all_files_content_desc,
+                onClick = {
+                    selectFiles(
+                        BrowseEvent.OnSelectFiles(
+                            includedFileFormats = includedFilterItems,
+                            files = files
                         )
-                    }
-                    IconButton(
-                        icon = R.drawable.ic_check_rounded_24px,
-                        contentDescription = R.string.add_files_content_desc,
-                        disableOnClick = false
-                    ) {
-                        showAddDialog(BrowseEvent.OnShowAddDialog)
-                    }
+                    )
                 }
             )
-        )
+            ExpressiveCapsuleIconButton(
+                icon = R.drawable.ic_check_rounded_24px,
+                contentDescription = R.string.add_files_content_desc,
+                onClick = { showAddDialog(BrowseEvent.OnShowAddDialog) }
+            )
+        }
     )
 }

@@ -7,7 +7,6 @@
 
 package com.byteflipper.everbook.presentation.browse
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -30,9 +29,10 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.byteflipper.everbook.R
-import com.byteflipper.everbook.domain.browse.display.BrowseLayout
 import com.byteflipper.everbook.domain.browse.SelectableFile
+import com.byteflipper.everbook.domain.browse.display.BrowseLayout
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.components.top_bar.FloatingTopBarHost
 import com.byteflipper.everbook.presentation.navigator.LocalFloatingNavBottomInset
 import com.byteflipper.everbook.ui.browse.BrowseEvent
 import com.byteflipper.everbook.ui.main.MainEvent
@@ -99,34 +99,32 @@ fun BrowseScaffold(
                     text = { StyledText(stringResource(R.string.book_guide_label)) }
                 )
             }
-        },
-        topBar = {
-            BrowseTopBar(
-                files = files,
-                layout = layout,
-                includedFilterItems = includedFilterItems,
-                canScrollBackList = canScrollBackList,
-                canScrollBackGrid = canScrollBackGrid,
-                hasSelectedItems = hasSelectedItems,
-                selectedItemsCount = selectedItemsCount,
-                showSearch = showSearch,
-                searchQuery = searchQuery,
-                focusRequester = focusRequester,
-                searchVisibility = searchVisibility,
-                searchQueryChange = searchQueryChange,
-                search = search,
-                requestFocus = requestFocus,
-                clearSelectedFiles = clearSelectedFiles,
-                selectFiles = selectFiles,
-                showFilterBottomSheet = showFilterBottomSheet,
-                showAddDialog = showAddDialog
-            )
         }
-    ) { padding ->
-        Box(
-            Modifier
-                .fillMaxSize()
-                .padding(top = padding.calculateTopPadding())
+    ) { _ ->
+        FloatingTopBarHost(
+            modifier = Modifier.fillMaxSize(),
+            topBar = {
+                BrowseTopBar(
+                    files = files,
+                    layout = layout,
+                    includedFilterItems = includedFilterItems,
+                    canScrollBackList = canScrollBackList,
+                    canScrollBackGrid = canScrollBackGrid,
+                    hasSelectedItems = hasSelectedItems,
+                    selectedItemsCount = selectedItemsCount,
+                    showSearch = showSearch,
+                    searchQuery = searchQuery,
+                    focusRequester = focusRequester,
+                    searchVisibility = searchVisibility,
+                    searchQueryChange = searchQueryChange,
+                    search = search,
+                    requestFocus = requestFocus,
+                    clearSelectedFiles = clearSelectedFiles,
+                    selectFiles = selectFiles,
+                    showFilterBottomSheet = showFilterBottomSheet,
+                    showAddDialog = showAddDialog
+                )
+            }
         ) {
             DefaultTransition(visible = !isLoading) {
                 BrowseLayout(

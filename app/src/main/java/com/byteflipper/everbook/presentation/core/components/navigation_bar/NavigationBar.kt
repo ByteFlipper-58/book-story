@@ -85,7 +85,7 @@ fun NavigationBar(
                 .fillMaxWidth()
                 .widthIn(max = 360.dp),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.96f),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
             tonalElevation = 2.dp,
             shadowElevation = 6.dp,
             border = BorderStroke(

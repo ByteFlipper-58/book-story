@@ -7,7 +7,6 @@
 
 package com.byteflipper.everbook.presentation.library
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -23,6 +22,7 @@ import androidx.compose.ui.focus.FocusRequester
 import com.byteflipper.everbook.domain.library.category.CategoryWithBooks
 import com.byteflipper.everbook.domain.library.display.LibraryLayout
 import com.byteflipper.everbook.domain.library.display.LibraryTitlePosition
+import com.byteflipper.everbook.presentation.core.components.top_bar.FloatingTopBarHost
 import com.byteflipper.everbook.ui.library.LibraryEvent
 
 @OptIn(ExperimentalMaterialApi::class)
@@ -68,37 +68,37 @@ fun LibraryScaffold(
             .pullRefresh(refreshState),
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = playbackBar,
-        topBar = {
-            LibraryTopBar(
-                selectedItemsCount = selectedItemsCount,
-                hasSelectedItems = hasSelectedItems,
-                showBookCount = showBookCount,
-                showCategoryTabs = showCategoryTabs,
-                showSearch = showSearch,
-                searchQuery = searchQuery,
-                bookCount = bookCount,
-                focusRequester = focusRequester,
-                pagerState = pagerState,
-                isLoading = isLoading,
-                isRefreshing = isRefreshing,
-                filterActive = filterActive,
-                categories = categories,
-                searchVisibility = searchVisibility,
-                requestFocus = requestFocus,
-                searchQueryChange = searchQueryChange,
-                search = search,
-                clearSelectedBooks = clearSelectedBooks,
-                showCategoriesDialog = showCategoriesDialog,
-                showDeleteDialog = showDeleteDialog,
-                showFilterBottomSheet = showFilterBottomSheet
-            )
-        }
+        bottomBar = playbackBar
     ) { paddingValues ->
-        Box(
-            Modifier
+        FloatingTopBarHost(
+            modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
+                .padding(paddingValues),
+            topBar = {
+                LibraryTopBar(
+                    selectedItemsCount = selectedItemsCount,
+                    hasSelectedItems = hasSelectedItems,
+                    showBookCount = showBookCount,
+                    showCategoryTabs = showCategoryTabs,
+                    showSearch = showSearch,
+                    searchQuery = searchQuery,
+                    bookCount = bookCount,
+                    focusRequester = focusRequester,
+                    pagerState = pagerState,
+                    isLoading = isLoading,
+                    isRefreshing = isRefreshing,
+                    filterActive = filterActive,
+                    categories = categories,
+                    searchVisibility = searchVisibility,
+                    requestFocus = requestFocus,
+                    searchQueryChange = searchQueryChange,
+                    search = search,
+                    clearSelectedBooks = clearSelectedBooks,
+                    showCategoriesDialog = showCategoriesDialog,
+                    showDeleteDialog = showDeleteDialog,
+                    showFilterBottomSheet = showFilterBottomSheet
+                )
+            }
         ) {
             LibraryPager(
                 pagerState = pagerState,

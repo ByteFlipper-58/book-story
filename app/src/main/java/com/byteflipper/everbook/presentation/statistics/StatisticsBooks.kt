@@ -43,11 +43,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -124,7 +122,9 @@ import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import com.byteflipper.everbook.presentation.core.components.common.AsyncCoverImage
+import com.byteflipper.everbook.presentation.core.components.common.EdgeToEdgeContentBox
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.components.common.adaptiveEdgeToEdgeContentPadding
 import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveLargeTopAppBar
 import com.byteflipper.everbook.presentation.navigator.NavigatorBackIconButton
 import com.byteflipper.everbook.ui.statistics.StatisticsEvent
@@ -274,9 +274,9 @@ fun StatisticsBooksContent(
     Scaffold(
         Modifier
             .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection)
-            .windowInsetsPadding(WindowInsets.navigationBars),
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             ExpressiveLargeTopAppBar(
                 title = { StyledText(stringResource(id = R.string.statistics_by_books)) },
@@ -285,57 +285,63 @@ fun StatisticsBooksContent(
             )
         }
     ) { padding ->
-        when {
-            isLoading -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
+        EdgeToEdgeContentBox(
+            paddingValues = padding,
+            showBottomScrim = !isLoading && perBook.isNotEmpty()
+        ) {
+            when {
+                isLoading -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(adaptiveEdgeToEdgeContentPadding(scaffoldPadding = padding)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
                 }
-            }
 
-            perBook.isEmpty() -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(padding),
-                    contentAlignment = Alignment.Center
-                ) {
-                    StyledText(
-                        text = stringResource(id = R.string.statistics_empty),
-                        modifier = Modifier.padding(horizontal = 24.dp),
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
+                perBook.isEmpty() -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(adaptiveEdgeToEdgeContentPadding(scaffoldPadding = padding)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        StyledText(
+                            text = stringResource(id = R.string.statistics_empty),
+                            modifier = Modifier.padding(horizontal = 24.dp),
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
                         )
-                    )
+                    }
                 }
-            }
 
-            else -> {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    state = listState,
-                    contentPadding = PaddingValues(
-                        start = 16.dp,
-                        top = padding.calculateTopPadding() + 12.dp,
-                        end = 16.dp,
-                        bottom = padding.calculateBottomPadding() + 16.dp
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    itemsIndexed(
-                        items = perBook,
-                        key = { _, book -> "statistics_book_${book.bookId}" }
-                    ) { index, book ->
-                        BookReadTimeItem(
-                            rank = index + 1,
-                            book = book,
-                            onClick = { navigateToBookInfo(book.bookId) }
-                        )
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        state = listState,
+                        contentPadding = adaptiveEdgeToEdgeContentPadding(
+                            scaffoldPadding = padding,
+                            start = 16.dp,
+                            top = 12.dp,
+                            end = 16.dp,
+                            bottom = 16.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        itemsIndexed(
+                            items = perBook,
+                            key = { _, book -> "statistics_book_${book.bookId}" }
+                        ) { index, book ->
+                            BookReadTimeItem(
+                                rank = index + 1,
+                                book = book,
+                                onClick = { navigateToBookInfo(book.bookId) }
+                            )
+                        }
                     }
                 }
             }

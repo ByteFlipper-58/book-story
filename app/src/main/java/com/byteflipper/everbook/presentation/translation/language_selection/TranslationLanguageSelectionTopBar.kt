@@ -14,9 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.translation.TranslationProviderMode
-import com.byteflipper.everbook.presentation.core.components.common.IconButton
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
 import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveLargeTopAppBar
+import com.byteflipper.everbook.presentation.core.components.top_bar.TopBarActionIconButton
 import com.byteflipper.everbook.presentation.navigator.NavigatorBackIconButton
 
 @Composable
@@ -48,10 +48,11 @@ internal fun TranslationLanguageSelectionTopBar(
         },
         actions = {
             if (providerMode == TranslationProviderMode.IN_APP) {
-                IconButton(
+                TopBarActionIconButton(
                     icon = R.drawable.ic_refresh_rounded_24px,
-                    contentDescription = R.string.translation_refresh_models_content_desc,
-                    disableOnClick = false,
+                    contentDescription = stringResource(
+                        id = R.string.translation_refresh_models_content_desc
+                    ),
                     enabled = modelManagerAvailable && !isLoadingModels,
                     onClick = refreshModels
                 )

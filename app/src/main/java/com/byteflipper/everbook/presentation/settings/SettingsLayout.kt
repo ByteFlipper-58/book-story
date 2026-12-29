@@ -9,7 +9,6 @@ package com.byteflipper.everbook.presentation.settings
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,7 +16,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.translation.TranslationFeature
+import com.byteflipper.everbook.presentation.core.components.common.EdgeToEdgeContentBox
 import com.byteflipper.everbook.presentation.core.components.common.LazyColumnWithScrollbar
+import com.byteflipper.everbook.presentation.core.components.common.adaptiveEdgeToEdgeContentPadding
 import com.byteflipper.everbook.ui.settings.PrivacySettingsEntry
 
 @Composable
@@ -33,13 +34,17 @@ fun SettingsLayout(
     navigateToLibrarySettings: () -> Unit,
     navigateToPrivacySettings: () -> Unit
 ) {
-    LazyColumnWithScrollbar(
-        Modifier
-            .fillMaxSize()
-            .padding(top = paddingValues.calculateTopPadding()),
-        state = listState,
-        contentPadding = PaddingValues(vertical = 16.dp)
-    ) {
+    EdgeToEdgeContentBox(paddingValues = paddingValues) {
+        LazyColumnWithScrollbar(
+            parentModifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = adaptiveEdgeToEdgeContentPadding(
+                scaffoldPadding = paddingValues,
+                top = 16.dp,
+                bottom = 16.dp
+            )
+        ) {
         item {
             SettingsLayoutItem(
                 index = 0,
@@ -119,11 +124,12 @@ fun SettingsLayout(
             }
         }
 
-        item {
-            PrivacySettingsEntry(
-                index = if (TranslationFeature.INLINE_TRANSLATION_ENABLED) 7 else 6,
-                navigateToPrivacySettings = navigateToPrivacySettings
-            )
+            item {
+                PrivacySettingsEntry(
+                    index = if (TranslationFeature.INLINE_TRANSLATION_ENABLED) 7 else 6,
+                    navigateToPrivacySettings = navigateToPrivacySettings
+                )
+            }
         }
     }
 }

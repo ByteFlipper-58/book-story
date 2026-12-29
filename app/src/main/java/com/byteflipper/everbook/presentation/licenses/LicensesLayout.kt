@@ -11,7 +11,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
@@ -19,7 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.mikepenz.aboutlibraries.entity.Library
 import com.byteflipper.everbook.presentation.core.components.common.AnimatedVisibility
+import com.byteflipper.everbook.presentation.core.components.common.EdgeToEdgeContentBox
 import com.byteflipper.everbook.presentation.core.components.common.LazyColumnWithScrollbar
+import com.byteflipper.everbook.presentation.core.components.common.adaptiveEdgeToEdgeContentPadding
 
 @Composable
 fun LicensesLayout(
@@ -28,24 +29,32 @@ fun LicensesLayout(
     listState: LazyListState,
     navigateToLicenseInfo: (Library) -> Unit
 ) {
-    AnimatedVisibility(
-        visible = licenses.isNotEmpty(),
-        enter = fadeIn(),
-        exit = fadeOut()
+    EdgeToEdgeContentBox(
+        paddingValues = paddingValues,
+        showBottomScrim = licenses.isNotEmpty()
     ) {
-        LazyColumnWithScrollbar(
-            Modifier
-                .fillMaxSize()
-                .padding(top = paddingValues.calculateTopPadding()),
-            state = listState,
-            contentPadding = PaddingValues(vertical = 12.dp)
+        AnimatedVisibility(
+            visible = licenses.isNotEmpty(),
+            enter = fadeIn(),
+            exit = fadeOut()
         ) {
-            items(
-                licenses,
-                key = { it.uniqueId }
-            ) { library ->
-                LicensesItem(library = library) {
-                    navigateToLicenseInfo(library)
+            LazyColumnWithScrollbar(
+                parentModifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize(),
+                state = listState,
+                contentPadding = adaptiveEdgeToEdgeContentPadding(
+                    scaffoldPadding = paddingValues,
+                    top = 12.dp,
+                    bottom = 12.dp
+                )
+            ) {
+                items(
+                    licenses,
+                    key = { it.uniqueId }
+                ) { library ->
+                    LicensesItem(library = library) {
+                        navigateToLicenseInfo(library)
+                    }
                 }
             }
         }

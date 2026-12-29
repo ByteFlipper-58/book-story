@@ -14,9 +14,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.byteflipper.everbook.R
-import com.byteflipper.everbook.presentation.core.components.common.IconButton
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
 import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveLargeTopAppBar
+import com.byteflipper.everbook.presentation.core.components.top_bar.TopBarActionIconButton
 import com.byteflipper.everbook.presentation.navigator.NavigatorBackIconButton
 import com.byteflipper.everbook.ui.settings.TranslatorSettingsEvent
 import com.byteflipper.everbook.ui.settings.TranslatorSettingsModel
@@ -40,10 +40,11 @@ fun TranslationModelsSettingsTopBar(
             )
         },
         actions = {
-            IconButton(
+            TopBarActionIconButton(
                 icon = R.drawable.ic_refresh_rounded_24px,
-                contentDescription = R.string.translation_refresh_models_content_desc,
-                disableOnClick = false,
+                contentDescription = stringResource(
+                    id = R.string.translation_refresh_models_content_desc
+                ),
                 enabled = state.value.modelManagerAvailable && !state.value.isLoadingModels,
                 onClick = {
                     model.onEvent(TranslatorSettingsEvent.OnRefreshModels)

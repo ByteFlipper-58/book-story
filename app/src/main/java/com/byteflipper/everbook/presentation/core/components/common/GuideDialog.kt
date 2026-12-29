@@ -12,11 +12,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,6 +57,7 @@ internal fun GuideDialog(
 ) {
     val colors = MaterialTheme.colorScheme
     val behavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val fabInsets = horizontalEdgeToEdgeInsets().union(bottomEdgeToEdgeInsets())
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -64,8 +67,13 @@ internal fun GuideDialog(
         Scaffold(
             modifier = Modifier.fillMaxSize().nestedScroll(behavior.nestedScrollConnection),
             containerColor = colors.surface,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
             floatingActionButtonPosition = FabPosition.Center,
-            floatingActionButton = floatingActionButton,
+            floatingActionButton = {
+                Box(modifier = Modifier.windowInsetsPadding(fabInsets)) {
+                    floatingActionButton()
+                }
+            },
             topBar = {
                 ExpressiveLargeTopAppBar(
                     title = { StyledText(title) },
@@ -74,12 +82,19 @@ internal fun GuideDialog(
                 )
             },
         ) { padding ->
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+            EdgeToEdgeContentBox(paddingValues = padding) {
+                val contentPadding = adaptiveEdgeToEdgeContentPadding(
+                    scaffoldPadding = padding,
+                    start = 16.dp,
+                    top = 16.dp,
+                    end = 16.dp,
+                    bottom = bottomPadding
+                )
                 Column(
-                    Modifier.widthIn(max = 600.dp)
-                        .fillMaxWidth()
+                    Modifier
+                        .fillMaxSize()
                         .verticalScroll(scrollState)
-                        .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = bottomPadding),
+                        .padding(contentPadding),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     content()

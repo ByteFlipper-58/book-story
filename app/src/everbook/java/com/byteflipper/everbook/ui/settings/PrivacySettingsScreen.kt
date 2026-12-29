@@ -8,6 +8,7 @@
 package com.byteflipper.everbook.ui.settings
 
 import android.os.Parcelable
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -19,8 +20,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.navigator.Screen
+import com.byteflipper.everbook.presentation.core.components.common.EdgeToEdgeContentBox
 import com.byteflipper.everbook.presentation.core.components.common.PrivacyPolicyWebView
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.components.common.adaptiveEdgeToEdgeContentPadding
 import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveLargeTopAppBar
 import com.byteflipper.everbook.presentation.navigator.LocalNavigator
 import com.byteflipper.everbook.presentation.navigator.NavigatorBackIconButton
@@ -34,17 +37,35 @@ object PrivacySettingsScreen : Screen, Parcelable {
     override fun Content() {
         val navigator = LocalNavigator.current
         Scaffold(
+            modifier = Modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.surface,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
                 ExpressiveLargeTopAppBar(
                     title = { StyledText(stringResource(R.string.start_privacy_policy_title)) },
-                    navigationIcon = { NavigatorBackIconButton(navigateBack = { navigator.pop() }) }
+                    navigationIcon = { NavigatorBackIconButton(navigateBack = { navigator.pop() }) },
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
                 )
             }
         ) { padding ->
-            PrivacyPolicyWebView(
-                modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)
-            )
+            EdgeToEdgeContentBox(
+                paddingValues = padding,
+                showTopScrim = false,
+                showBottomScrim = false
+            ) {
+                PrivacyPolicyWebView(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(
+                            adaptiveEdgeToEdgeContentPadding(
+                                scaffoldPadding = padding,
+                                start = 16.dp,
+                                end = 16.dp
+                            )
+                        )
+                )
+            }
         }
     }
 }

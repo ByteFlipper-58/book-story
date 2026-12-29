@@ -10,28 +10,25 @@ import androidx.compose.ui.res.painterResource
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarScrollBehavior
@@ -56,15 +53,19 @@ import com.byteflipper.everbook.domain.statistics.defaultStatMetrics
 import com.byteflipper.everbook.domain.statistics.defaultStatSections
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import com.byteflipper.everbook.presentation.core.components.common.EdgeToEdgeContentBox
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.components.common.adaptiveEdgeToEdgeContentPadding
 import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveLargeTopAppBar
+import com.byteflipper.everbook.presentation.core.components.top_bar.LocalTopBarPillContainerColor
+import com.byteflipper.everbook.presentation.core.components.top_bar.TopBarActionIconButton
 import com.byteflipper.everbook.presentation.navigator.NavigatorBackIconButton
 import com.byteflipper.everbook.ui.statistics.StatisticsEvent
 import com.byteflipper.everbook.ui.statistics.StatisticsState
 import kotlinx.coroutines.delay
 
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun StatisticsContent(
     listState: LazyListState,
@@ -186,9 +187,9 @@ fun StatisticsContent(
     Scaffold(
         Modifier
             .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection)
-            .windowInsetsPadding(WindowInsets.navigationBars),
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             ExpressiveLargeTopAppBar(
                 title = { StyledText(stringResource(id = R.string.statistics_screen)) },
@@ -207,19 +208,43 @@ fun StatisticsContent(
                 actions = {
                     if (!state.isLoading && !isEmpty && metricEditPhase == MetricEditPhase.Normal) {
                         if (editMode) {
-                            IconButton(
+                            TopBarActionIconButton(
+                                icon = R.drawable.ic_restart_alt_rounded_24px,
+                                contentDescription = stringResource(
+                                    id = R.string.statistics_reset_layout_content_desc
+                                ),
                                 enabled = canResetLayout,
                                 onClick = { showResetLayoutDialog = true }
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_restart_alt_rounded_24px),
-                                    contentDescription = stringResource(
-                                        id = R.string.statistics_reset_layout_content_desc
-                                    )
-                                )
-                            }
+                            )
                         }
-                        IconButton(onClick = { editMode = !editMode }) {
+                        val defaultPillContainer = LocalTopBarPillContainerColor.current
+                            ?: MaterialTheme.colorScheme.surfaceContainerHighest
+                        val customizeContainerColor by animateColorAsState(
+                            targetValue = if (editMode) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                defaultPillContainer
+                            },
+                            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                            label = "StatisticsCustomizePillContainer"
+                        )
+                        val customizeContentColor by animateColorAsState(
+                            targetValue = if (editMode) {
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                            animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+                            label = "StatisticsCustomizePillContent"
+                        )
+                        TopBarActionIconButton(
+                            contentDescription = stringResource(
+                                id = R.string.statistics_customize_content_desc
+                            ),
+                            containerColor = customizeContainerColor,
+                            contentColor = customizeContentColor,
+                            onClick = { editMode = !editMode }
+                        ) {
                             Crossfade(targetState = editMode, label = "editIcon") { editing ->
                                 Icon(
                                     painter = if (editing) painterResource(R.drawable.ic_done_rounded_24px)
@@ -227,8 +252,7 @@ fun StatisticsContent(
                                     contentDescription = stringResource(
                                         id = R.string.statistics_customize_content_desc
                                     ),
-                                    tint = if (editing) MaterialTheme.colorScheme.primary
-                                    else LocalContentColor.current
+                                    modifier = Modifier.size(22.dp)
                                 )
                             }
                         }
@@ -238,55 +262,68 @@ fun StatisticsContent(
             )
         }
     ) { paddingValues ->
-        when {
-            state.isLoading -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
+        EdgeToEdgeContentBox(
+            paddingValues = paddingValues,
+            showBottomScrim = !state.isLoading && !isEmpty
+        ) {
+            when {
+                state.isLoading -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(adaptiveEdgeToEdgeContentPadding(scaffoldPadding = paddingValues)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
                 }
-            }
 
-            isEmpty -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                        .padding(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_insights_rounded_24px),
-                        contentDescription = null,
-                        modifier = Modifier.size(64.dp),
-                        tint = MaterialTheme.colorScheme.surfaceContainerHighest
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    StyledText(
-                        text = stringResource(id = R.string.statistics_empty),
-                        style = MaterialTheme.typography.bodyLarge.copy(
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center
+                isEmpty -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(
+                                adaptiveEdgeToEdgeContentPadding(
+                                    scaffoldPadding = paddingValues,
+                                    start = 32.dp,
+                                    top = 32.dp,
+                                    end = 32.dp,
+                                    bottom = 32.dp
+                                )
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_insights_rounded_24px),
+                            contentDescription = null,
+                            modifier = Modifier.size(64.dp),
+                            tint = MaterialTheme.colorScheme.surfaceContainerHighest
                         )
-                    )
+                        Spacer(Modifier.height(16.dp))
+                        StyledText(
+                            text = stringResource(id = R.string.statistics_empty),
+                            style = MaterialTheme.typography.bodyLarge.copy(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center
+                            )
+                        )
+                    }
                 }
-            }
 
-            else -> {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues),
-                    contentPadding = PaddingValues(
-                        start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+                else -> {
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = adaptiveEdgeToEdgeContentPadding(
+                            scaffoldPadding = paddingValues,
+                            start = 16.dp,
+                            top = 8.dp,
+                            end = 16.dp,
+                            bottom = 24.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
                     item(key = "top_panel") {
                         StatisticsTopPanel(
                             metrics = state.metrics,
@@ -392,6 +429,7 @@ fun StatisticsContent(
                     }
                 }
             }
+        }
         }
     }
 }

@@ -9,7 +9,6 @@ package com.byteflipper.everbook.presentation.translation.language_selection
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -27,6 +26,7 @@ import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.translation.TranslationProviderMode
 import com.byteflipper.everbook.presentation.core.components.common.LazyColumnWithScrollbar
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.components.common.adaptiveEdgeToEdgeContentPadding
 
 @Composable
 internal fun TranslationLanguageSelectionList(
@@ -43,9 +43,10 @@ internal fun TranslationLanguageSelectionList(
         parentModifier = Modifier.fillMaxSize(),
         modifier = Modifier.fillMaxSize(),
         state = listState,
-        contentPadding = PaddingValues(
+        contentPadding = adaptiveEdgeToEdgeContentPadding(
             top = topContentPadding,
-            bottom = bottomContentPadding
+            bottom = bottomContentPadding,
+            includeBottomSafeInsets = false
         )
     ) {
         errorMessage?.let { error ->

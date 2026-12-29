@@ -9,12 +9,13 @@ package com.byteflipper.everbook.presentation.settings.library
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.byteflipper.everbook.domain.library.custom_category.Category
+import com.byteflipper.everbook.presentation.core.components.common.EdgeToEdgeContentBox
 import com.byteflipper.everbook.presentation.core.components.common.LazyColumnWithScrollbar
+import com.byteflipper.everbook.presentation.core.components.common.adaptiveEdgeToEdgeContentPadding
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
@@ -108,36 +109,41 @@ fun LibrarySettingsLayout(
         )
     }
 
-    LazyColumnWithScrollbar(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = paddingValues.calculateTopPadding()),
-        state = listState,
-        contentPadding = PaddingValues(horizontal = 16.dp)
-    ) {
-        LibrarySettingsCategory(
-            categories = categories,
-            onToggleVisibility = onToggleVisibility,
-            onDelete = onDelete,
-            onRequestCreate = {
-                dialogData = CategoryDialogData(
-                    id = null,
-                    name = ""
-                )
-            },
-            onRequestRename = { id, current ->
-                val category = categories.firstOrNull { it.id == id }
-                dialogData = CategoryDialogData(
-                    id = id,
-                    name = current,
-                    canRename = category?.isDefault?.not() ?: true
-                )
-            },
-            onSaveOrder = { onSaveOrder(currentCategoryOrder) },
-            reorderableState = reorderableState,
-            currentOrder = currentCategoryOrder,
-            isReorderMode = isReorderMode,
-            onReorderModeChanged = { isReorderMode = it }
-        )
+    EdgeToEdgeContentBox(paddingValues = paddingValues) {
+        LazyColumnWithScrollbar(
+            parentModifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = adaptiveEdgeToEdgeContentPadding(
+                scaffoldPadding = paddingValues,
+                bottom = 16.dp,
+                includeIme = true
+            )
+        ) {
+            LibrarySettingsCategory(
+                categories = categories,
+                onToggleVisibility = onToggleVisibility,
+                onDelete = onDelete,
+                onRequestCreate = {
+                    dialogData = CategoryDialogData(
+                        id = null,
+                        name = ""
+                    )
+                },
+                onRequestRename = { id, current ->
+                    val category = categories.firstOrNull { it.id == id }
+                    dialogData = CategoryDialogData(
+                        id = id,
+                        name = current,
+                        canRename = category?.isDefault?.not() ?: true
+                    )
+                },
+                onSaveOrder = { onSaveOrder(currentCategoryOrder) },
+                reorderableState = reorderableState,
+                currentOrder = currentCategoryOrder,
+                isReorderMode = isReorderMode,
+                onReorderModeChanged = { isReorderMode = it }
+            )
+        }
     }
-} 
+}

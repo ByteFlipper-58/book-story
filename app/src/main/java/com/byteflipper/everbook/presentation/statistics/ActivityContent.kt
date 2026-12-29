@@ -11,12 +11,9 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -33,7 +30,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.statistics.ActivityRange
+import com.byteflipper.everbook.presentation.core.components.common.EdgeToEdgeContentBox
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.components.common.adaptiveEdgeToEdgeContentPadding
 import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveLargeTopAppBar
 import com.byteflipper.everbook.presentation.navigator.NavigatorBackIconButton
 import com.byteflipper.everbook.ui.statistics.ActivityState
@@ -75,9 +74,9 @@ fun ActivityContent(
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection)
-            .windowInsetsPadding(WindowInsets.navigationBars),
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             ExpressiveLargeTopAppBar(
                 title = { StyledText(stringResource(id = R.string.activity_screen)) },
@@ -86,37 +85,42 @@ fun ActivityContent(
             )
         }
     ) { padding ->
-        if (state.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator()
+        EdgeToEdgeContentBox(
+            paddingValues = padding,
+            showBottomScrim = !state.isLoading
+        ) {
+            if (state.isLoading) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(adaptiveEdgeToEdgeContentPadding(scaffoldPadding = padding)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator()
+                }
+                return@EdgeToEdgeContentBox
             }
-            return@Scaffold
-        }
 
-        Crossfade(
-            targetState = state.range,
-            animationSpec = tween(300),
-            label = "range_crossfade"
-        ) { targetRange ->
-            val isDay = targetRange == ActivityRange.DAY
-            val rangeStats = state.rangeStats
+            Crossfade(
+                targetState = state.range,
+                animationSpec = tween(300),
+                label = "range_crossfade"
+            ) { targetRange ->
+                val isDay = targetRange == ActivityRange.DAY
+                val rangeStats = state.rangeStats
 
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                state = listState,
-                contentPadding = PaddingValues(
-                    start = 16.dp,
-                    top = padding.calculateTopPadding() + 12.dp,
-                    end = 16.dp,
-                    bottom = padding.calculateBottomPadding() + 20.dp
-                ),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    state = listState,
+                    contentPadding = adaptiveEdgeToEdgeContentPadding(
+                        scaffoldPadding = padding,
+                        start = 16.dp,
+                        top = 12.dp,
+                        end = 16.dp,
+                        bottom = 20.dp
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
                 item(key = "nav_row") {
                     ActivityNavigationRow(
                         state = state,
@@ -221,6 +225,7 @@ fun ActivityContent(
                         }
                     }
                 }
+            }
             }
         }
     }

@@ -10,6 +10,14 @@ package com.byteflipper.everbook.presentation.core.components.common
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -40,6 +48,10 @@ fun LazyVerticalGridWithScrollbar(
             enableScrollbar && (state.canScrollBackward || state.canScrollForward)
         }
     }
+    val topInset = LocalEdgeToEdgeTopInset.current
+    val scrollbarInsets = WindowInsets.navigationBars
+        .union(WindowInsets.displayCutout)
+        .only(WindowInsetsSides.End + WindowInsetsSides.Bottom)
 
     Box {
         LazyVerticalGrid(
@@ -52,10 +64,17 @@ fun LazyVerticalGridWithScrollbar(
             content()
         }
         if (enabled.value) {
-            InternalLazyVerticalGridScrollbar(
-                state = state,
-                settings = scrollbarSettings
-            )
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .padding(top = topInset)
+                    .windowInsetsPadding(scrollbarInsets)
+            ) {
+                InternalLazyVerticalGridScrollbar(
+                    state = state,
+                    settings = scrollbarSettings
+                )
+            }
         }
     }
 }

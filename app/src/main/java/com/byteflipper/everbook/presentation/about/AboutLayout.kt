@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,7 +36,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.BuildConfig
 import com.byteflipper.everbook.R
+import com.byteflipper.everbook.presentation.core.components.common.EdgeToEdgeContentBox
 import com.byteflipper.everbook.presentation.core.components.common.LazyColumnWithScrollbar
+import com.byteflipper.everbook.presentation.core.components.common.adaptiveHorizontalEdgePadding
+import com.byteflipper.everbook.presentation.core.components.common.bottomEdgeToEdgeInsets
 import com.byteflipper.everbook.presentation.core.constants.provideContributorsPage
 import com.byteflipper.everbook.presentation.core.constants.provideIssuesPage
 import com.byteflipper.everbook.presentation.core.constants.provideSupportPage
@@ -56,46 +60,59 @@ fun AboutLayout(
     navigateToChangelog: () -> Unit
 ) {
     val context = LocalContext.current
+    val (edgeStart, edgeEnd) = adaptiveHorizontalEdgePadding(scaffoldPadding = paddingValues)
+    val bottomSafePadding = bottomEdgeToEdgeInsets().asPaddingValues().calculateBottomPadding()
 
-    LazyColumnWithScrollbar(
-        Modifier
-            .fillMaxSize()
-            .padding(top = paddingValues.calculateTopPadding()),
-        state = listState
+    EdgeToEdgeContentBox(
+        paddingValues = paddingValues,
+        bottomScrimColor = MaterialTheme.colorScheme.surfaceContainer
     ) {
-        item {
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
-        item {
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painterResource(id = R.drawable.everbook),
-                    contentDescription = stringResource(id = R.string.app_icon_content_desc),
-                    modifier = Modifier
-                        .padding(8.dp)
-                        .size(121.dp)
-                        .scale(2f),
-                    //tint = MaterialTheme.colorScheme.secondary
-                )
+        LazyColumnWithScrollbar(
+            parentModifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = PaddingValues(top = paddingValues.calculateTopPadding())
+        ) {
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
             }
-        }
 
-        item {
-            Spacer(modifier = Modifier.height(16.dp))
-        }
+            item {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(start = edgeStart, end = edgeEnd),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painterResource(id = R.drawable.everbook),
+                        contentDescription = stringResource(id = R.string.app_icon_content_desc),
+                        modifier = Modifier
+                            .padding(8.dp)
+                            .size(121.dp)
+                            .scale(2f),
+                        //tint = MaterialTheme.colorScheme.secondary
+                    )
+                }
+            }
 
-        item {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                    .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 16.dp)
-            ) {
+            item {
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .padding(
+                            start = 16.dp + edgeStart,
+                            end = 16.dp + edgeEnd,
+                            top = 24.dp,
+                            bottom = 16.dp + bottomSafePadding
+                        )
+                ) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     AboutItem(
                         title = stringResource(id = R.string.app_version_option),
@@ -208,6 +225,7 @@ fun AboutLayout(
                     )
                 }
             }
+        }
         }
     }
 }

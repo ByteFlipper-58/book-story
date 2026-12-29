@@ -9,7 +9,6 @@ package com.byteflipper.everbook.presentation.settings.tts.voice_selection
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +30,7 @@ import com.byteflipper.everbook.domain.tts.TtsProviderId
 import com.byteflipper.everbook.domain.tts.TtsVoice
 import com.byteflipper.everbook.presentation.core.components.common.LazyColumnWithScrollbar
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.components.common.adaptiveEdgeToEdgeContentPadding
 import com.byteflipper.everbook.ui.settings.TtsVoiceSelectionState
 
 @Composable
@@ -47,9 +47,10 @@ internal fun TtsVoiceSelectionList(
         parentModifier = Modifier.fillMaxSize(),
         modifier = Modifier.fillMaxSize(),
         state = listState,
-        contentPadding = PaddingValues(
+        contentPadding = adaptiveEdgeToEdgeContentPadding(
             top = topContentPadding,
-            bottom = bottomContentPadding
+            bottom = bottomContentPadding,
+            includeBottomSafeInsets = false
         )
     ) {
         if (state.apiKeyMissing) {

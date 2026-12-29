@@ -11,21 +11,16 @@ package com.byteflipper.everbook.presentation.settings.tts.voice_selection
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -44,9 +39,16 @@ import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.tts.TtsProviderId
 import com.byteflipper.everbook.domain.tts.TtsVoice
 import com.byteflipper.everbook.domain.tts.TtsVoiceFilters
+import com.byteflipper.everbook.presentation.core.components.common.EdgeToEdgeBottomScrim
+import com.byteflipper.everbook.presentation.core.components.common.EdgeToEdgeTopScrim
 import com.byteflipper.everbook.presentation.core.components.common.FloatingIslandOption
 import com.byteflipper.everbook.presentation.core.components.common.FloatingSearchBar
 import com.byteflipper.everbook.presentation.core.components.common.FloatingSegmentedIsland
+import com.byteflipper.everbook.presentation.core.components.common.LocalEdgeToEdgeTopInset
+import com.byteflipper.everbook.presentation.core.components.common.adaptiveHorizontalEdgePadding
+import com.byteflipper.everbook.presentation.core.components.common.bottomEdgeToEdgeInsets
+import com.byteflipper.everbook.presentation.core.components.common.horizontalEdgeToEdgeInsets
+import com.byteflipper.everbook.presentation.core.components.top_bar.collapsibleTopAppBarScrollBehavior
 import com.byteflipper.everbook.ui.settings.TtsVoiceSelectionState
 
 @Composable
@@ -66,8 +68,7 @@ fun TtsVoiceSelectionLayout(
     onSelect: (TtsVoice) -> Unit,
     onClearSelection: () -> Unit
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val listState = rememberLazyListState()
+    val (scrollBehavior, listState) = TopAppBarDefaults.collapsibleTopAppBarScrollBehavior()
     val density = LocalDensity.current
     var topOverlayHeightPx by remember { mutableIntStateOf(0) }
     var bottomOverlayHeightPx by remember { mutableIntStateOf(0) }
@@ -106,12 +107,8 @@ fun TtsVoiceSelectionLayout(
     } else {
         96.dp
     }
-    val horizontalSafeInsets = WindowInsets.navigationBars
-        .union(WindowInsets.displayCutout)
-        .only(WindowInsetsSides.Horizontal)
-    val bottomSafeInsets = WindowInsets.navigationBars
-        .union(WindowInsets.ime)
-        .union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+    val bottomSafeInsets = horizontalEdgeToEdgeInsets()
+        .union(bottomEdgeToEdgeInsets(includeIme = true))
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -132,59 +129,73 @@ fun TtsVoiceSelectionLayout(
                 )
             }
         ) { paddingValues ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = paddingValues.calculateTopPadding())
-            ) {
-                TtsVoiceSelectionList(
-                    state = state,
-                    listState = listState,
-                    topContentPadding = topContentPadding,
-                    bottomContentPadding = bottomContentPadding,
-                    onPreview = onPreview,
-                    onSelect = onSelect,
-                    onClearSelection = onClearSelection
-                )
-
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth()
-                        .onSizeChanged { topOverlayHeightPx = it.height }
-                        .windowInsetsPadding(horizontalSafeInsets)
-                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp)
-                ) {
-                    FloatingSearchBar(
-                        query = state.query,
-                        onQueryChange = onQueryChange
+            val topBarHeight = paddingValues.calculateTopPadding()
+            val (edgeStart, edgeEnd) = adaptiveHorizontalEdgePadding(scaffoldPadding = paddingValues)
+            val totalTopInset = topBarHeight + topContentPadding
+            CompositionLocalProvider(LocalEdgeToEdgeTopInset provides totalTopInset) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    TtsVoiceSelectionList(
+                        state = state,
+                        listState = listState,
+                        topContentPadding = totalTopInset,
+                        bottomContentPadding = bottomContentPadding,
+                        onPreview = onPreview,
+                        onSelect = onSelect,
+                        onClearSelection = onClearSelection
                     )
-                }
 
-                val providerOptions = listOf(
-                    FloatingIslandOption(
-                        value = TtsProviderId.SYSTEM,
-                        label = stringResource(id = R.string.tts_provider_system)
-                    ),
-                    FloatingIslandOption(
-                        value = TtsProviderId.FISH_AUDIO,
-                        label = stringResource(id = R.string.tts_provider_fish_audio)
+                    EdgeToEdgeTopScrim(
+                        topBarHeight = topBarHeight + (if (topOverlayHeightPx > 0) with(density) { topOverlayHeightPx.toDp() } else 64.dp)
                     )
-                )
 
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .onSizeChanged { bottomOverlayHeightPx = it.height }
-                        .windowInsetsPadding(bottomSafeInsets)
-                        .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 14.dp)
-                ) {
-                    FloatingSegmentedIsland(
-                        options = providerOptions,
-                        selectedValue = state.providerId,
-                        onSelect = onChangeProvider,
-                        equalWidth = true
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .padding(top = topBarHeight)
+                            .onSizeChanged { topOverlayHeightPx = it.height }
+                            .padding(
+                                start = edgeStart + 16.dp,
+                                end = edgeEnd + 16.dp,
+                                top = 8.dp,
+                                bottom = 6.dp
+                            )
+                    ) {
+                        FloatingSearchBar(
+                            query = state.query,
+                            onQueryChange = onQueryChange
+                        )
+                    }
+
+                    EdgeToEdgeBottomScrim(
+                        minHeight = bottomContentPadding.coerceAtMost(96.dp)
                     )
+
+                    val providerOptions = listOf(
+                        FloatingIslandOption(
+                            value = TtsProviderId.SYSTEM,
+                            label = stringResource(id = R.string.tts_provider_system)
+                        ),
+                        FloatingIslandOption(
+                            value = TtsProviderId.FISH_AUDIO,
+                            label = stringResource(id = R.string.tts_provider_fish_audio)
+                        )
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .onSizeChanged { bottomOverlayHeightPx = it.height }
+                            .windowInsetsPadding(bottomSafeInsets)
+                            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 14.dp)
+                    ) {
+                        FloatingSegmentedIsland(
+                            options = providerOptions,
+                            selectedValue = state.providerId,
+                            onSelect = onChangeProvider,
+                            equalWidth = true
+                        )
+                    }
                 }
             }
         }

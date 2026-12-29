@@ -17,13 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.union
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBar
@@ -35,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import com.byteflipper.everbook.domain.util.ID
 import com.byteflipper.everbook.presentation.core.components.common.AnimatedVisibility
+import com.byteflipper.everbook.presentation.core.components.common.topBarEdgeToEdgeInsets
 
 data class TopAppBarData(
     val contentID: ID,
@@ -78,8 +73,7 @@ fun TopAppBar(
             )
         ).value
     )
-    val insets = WindowInsets.statusBars
-        .union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+    val insets = topBarEdgeToEdgeInsets()
 
     Column(
         Modifier

@@ -11,11 +11,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import com.mikepenz.aboutlibraries.entity.Library
 import com.byteflipper.everbook.R
-import com.byteflipper.everbook.presentation.core.components.common.IconButton
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
 import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveLargeTopAppBar
+import com.byteflipper.everbook.presentation.core.components.top_bar.TopBarActionIconButton
 import com.byteflipper.everbook.presentation.navigator.NavigatorBackIconButton
 import com.byteflipper.everbook.ui.about.AboutEvent
 
@@ -40,19 +41,20 @@ fun LicenseInfoTopBar(
             NavigatorBackIconButton(navigateBack = navigateBack)
         },
         actions = {
-            if (library.website?.isNotBlank() == true) {
-                IconButton(
+            val website = library.website
+            if (!website.isNullOrBlank()) {
+                TopBarActionIconButton(
                     icon = R.drawable.ic_language_rounded_24px,
-                    contentDescription = R.string.open_in_web_content_desc,
-                    disableOnClick = false
-                ) {
-                    navigateToBrowserPage(
-                        AboutEvent.OnNavigateToBrowserPage(
-                            page = library.website!!,
-                            context = context
+                    contentDescription = stringResource(id = R.string.open_in_web_content_desc),
+                    onClick = {
+                        navigateToBrowserPage(
+                            AboutEvent.OnNavigateToBrowserPage(
+                                page = website,
+                                context = context
+                            )
                         )
-                    )
-                }
+                    }
+                )
             }
         },
         scrollBehavior = scrollBehavior

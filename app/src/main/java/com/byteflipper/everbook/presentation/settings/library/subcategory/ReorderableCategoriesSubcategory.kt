@@ -88,7 +88,7 @@ fun LazyListScope.ReorderableCategoriesSubcategory(
             text = stringResource(R.string.categories_title),
             style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp)
         )
     }
     
@@ -106,11 +106,13 @@ fun LazyListScope.ReorderableCategoriesSubcategory(
                 state = reorderableState,
                 key = category.id
             ) { isDragging ->
-                DraggableCategoryItem(
-                    category = category,
-                    onToggleVisibility = { onToggleVisibility(category.id, !category.isVisible) },
-                    onEdit = { onRequestRename(category.id, category.name) }
-                )
+                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                    DraggableCategoryItem(
+                        category = category,
+                        onToggleVisibility = { onToggleVisibility(category.id, !category.isVisible) },
+                        onEdit = { onRequestRename(category.id, category.name) }
+                    )
+                }
             }
             
             Spacer(Modifier.height(12.dp))
@@ -120,14 +122,16 @@ fun LazyListScope.ReorderableCategoriesSubcategory(
             items = sortedCategories,
             key = { _, category -> category.id }
         ) { index, category ->
-            CategoryItem(
-                category = category,
-                onToggleVisibility = { onToggleVisibility(category.id, !category.isVisible) },
-                onEdit = { onRequestRename(category.id, category.name) },
-                onDelete = { onDelete(category.id, null) },
-                isReorderMode = false,
-                dragModifier = Modifier
-            )
+            Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                CategoryItem(
+                    category = category,
+                    onToggleVisibility = { onToggleVisibility(category.id, !category.isVisible) },
+                    onEdit = { onRequestRename(category.id, category.name) },
+                    onDelete = { onDelete(category.id, null) },
+                    isReorderMode = false,
+                    dragModifier = Modifier
+                )
+            }
             
             Spacer(Modifier.height(12.dp))
         }
@@ -135,12 +139,14 @@ fun LazyListScope.ReorderableCategoriesSubcategory(
     
     item {
         Spacer(Modifier.height(8.dp))
-        AnimatedButtonsRow(
-            isReorderMode = isReorderMode,
-            onRequestCreate = onRequestCreate,
-            onToggleReorderMode = onReorderModeChanged,
-            onSaveOrder = onSaveOrder
-        )
+        Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+            AnimatedButtonsRow(
+                isReorderMode = isReorderMode,
+                onRequestCreate = onRequestCreate,
+                onToggleReorderMode = onReorderModeChanged,
+                onSaveOrder = onSaveOrder
+            )
+        }
         Spacer(Modifier.height(8.dp))
     }
     
@@ -149,7 +155,7 @@ fun LazyListScope.ReorderableCategoriesSubcategory(
             text = stringResource(id = R.string.categories_settings_description),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp)
+            modifier = Modifier.padding(horizontal = 18.dp)
         )
         
         Spacer(Modifier.height(18.dp))

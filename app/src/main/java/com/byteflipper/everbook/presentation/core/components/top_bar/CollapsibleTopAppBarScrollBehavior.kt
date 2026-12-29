@@ -34,7 +34,7 @@ fun TopAppBarDefaults.collapsibleTopAppBarScrollBehavior(
     var canScroll by remember { mutableStateOf(false) }
     val scrollBehavior = exitUntilCollapsedScrollBehavior(
         canScroll = {
-            lazyListState.canScrollForward || canScroll
+            lazyListState.canScrollForward || lazyListState.canScrollBackward || canScroll
         }
     )
 
@@ -43,6 +43,16 @@ fun TopAppBarDefaults.collapsibleTopAppBarScrollBehavior(
             scrollBehavior.state.collapsedFraction
         }.collectLatest { fraction ->
             canScroll = fraction > 0.01f
+        }
+    }
+
+    LaunchedEffect(lazyListState, scrollBehavior.state) {
+        snapshotFlow {
+            lazyListState.canScrollBackward
+        }.collectLatest { canScrollBackward ->
+            if (!canScrollBackward && scrollBehavior.state.heightOffset == 0f) {
+                scrollBehavior.state.contentOffset = 0f
+            }
         }
     }
 

@@ -8,8 +8,8 @@
 package com.byteflipper.everbook.presentation.start
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
@@ -20,14 +20,24 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.components.common.adaptiveHorizontalEdgePadding
+import com.byteflipper.everbook.presentation.core.components.common.bottomEdgeToEdgeInsets
 
 @Composable
 fun StartDoneBottomBar(
     navigateToBrowse: () -> Unit,
     openGuide: () -> Unit
 ) {
+    val (edgeStart, edgeEnd) = adaptiveHorizontalEdgePadding()
+    val bottomSafe = bottomEdgeToEdgeInsets().asPaddingValues().calculateBottomPadding()
     Column(
-        modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                start = edgeStart + 24.dp,
+                end = edgeEnd + 24.dp,
+                bottom = bottomSafe + 4.dp
+            ),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Button(onClick = openGuide, modifier = Modifier.fillMaxWidth()) {

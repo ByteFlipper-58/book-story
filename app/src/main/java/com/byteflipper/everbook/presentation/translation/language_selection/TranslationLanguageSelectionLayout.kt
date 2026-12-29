@@ -11,22 +11,17 @@ package com.byteflipper.everbook.presentation.translation.language_selection
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -44,9 +39,16 @@ import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.data.translation.isConnectedToValidatedWifi
 import com.byteflipper.everbook.domain.translation.TranslationProviderMode
+import com.byteflipper.everbook.presentation.core.components.common.EdgeToEdgeBottomScrim
+import com.byteflipper.everbook.presentation.core.components.common.EdgeToEdgeTopScrim
 import com.byteflipper.everbook.presentation.core.components.common.FloatingIslandOption
 import com.byteflipper.everbook.presentation.core.components.common.FloatingSearchBar
 import com.byteflipper.everbook.presentation.core.components.common.FloatingSegmentedIsland
+import com.byteflipper.everbook.presentation.core.components.common.LocalEdgeToEdgeTopInset
+import com.byteflipper.everbook.presentation.core.components.common.adaptiveHorizontalEdgePadding
+import com.byteflipper.everbook.presentation.core.components.common.bottomEdgeToEdgeInsets
+import com.byteflipper.everbook.presentation.core.components.common.horizontalEdgeToEdgeInsets
+import com.byteflipper.everbook.presentation.core.components.top_bar.collapsibleTopAppBarScrollBehavior
 import com.byteflipper.everbook.presentation.translation.TranslationWifiRequiredBottomSheet
 import com.byteflipper.everbook.ui.settings.TranslationModelFilter
 import com.byteflipper.everbook.ui.settings.TranslatorSettingsState
@@ -65,8 +67,7 @@ fun TranslationLanguageSelectionLayout(
     onWifiOnlyChange: (Boolean) -> Unit,
     onSelectLanguage: (String) -> Unit
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
-    val listState = rememberLazyListState()
+    val (scrollBehavior, listState) = TopAppBarDefaults.collapsibleTopAppBarScrollBehavior()
     val density = LocalDensity.current
     var query by remember { mutableStateOf("") }
     var selectedFilter by remember { mutableStateOf(TranslationModelFilter.ALL) }
@@ -126,12 +127,8 @@ fun TranslationLanguageSelectionLayout(
         }
     }
 
-    val horizontalSafeInsets = WindowInsets.navigationBars
-        .union(WindowInsets.displayCutout)
-        .only(WindowInsetsSides.Horizontal)
-    val bottomSafeInsets = WindowInsets.navigationBars
-        .union(WindowInsets.ime)
-        .union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))
+    val bottomSafeInsets = horizontalEdgeToEdgeInsets()
+        .union(bottomEdgeToEdgeInsets(includeIme = true))
 
     val topContentPadding = if (!showSearchBar) {
         0.dp
@@ -141,8 +138,7 @@ fun TranslationLanguageSelectionLayout(
         68.dp
     }
     val bottomContentPadding = if (!showFilterIsland) {
-        WindowInsets.navigationBars
-            .union(WindowInsets.ime)
+        bottomEdgeToEdgeInsets(includeIme = true)
             .asPaddingValues()
             .calculateBottomPadding() + 16.dp
     } else if (bottomOverlayHeightPx > 0) {
@@ -187,85 +183,102 @@ fun TranslationLanguageSelectionLayout(
             )
         }
     ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = paddingValues.calculateTopPadding())
-        ) {
-            TranslationLanguageSelectionList(
-                providerMode = providerMode,
-                modelManagerAvailable = translatorState.modelManagerAvailable,
-                errorMessage = translatorState.errorMessage,
-                items = filteredItems,
-                listState = listState,
-                topContentPadding = topContentPadding,
-                bottomContentPadding = bottomContentPadding,
-                onItemClick = { item ->
-                    if (providerMode == TranslationProviderMode.IN_APP &&
-                        item.downloadLanguageCode != null &&
-                        item.downloaded == false
-                    ) {
-                        if (requireWifi && !context.isConnectedToValidatedWifi()) {
-                            wifiBlockedDownloadCode = item.downloadLanguageCode
+        val topBarHeight = paddingValues.calculateTopPadding()
+        val (edgeStart, edgeEnd) = adaptiveHorizontalEdgePadding(scaffoldPadding = paddingValues)
+        val totalTopInset = topBarHeight + topContentPadding
+        val topScrimHeight = topBarHeight + if (showSearchBar) {
+            if (topOverlayHeightPx > 0) with(density) { topOverlayHeightPx.toDp() } else 64.dp
+        } else {
+            0.dp
+        }
+        CompositionLocalProvider(LocalEdgeToEdgeTopInset provides totalTopInset) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                TranslationLanguageSelectionList(
+                    providerMode = providerMode,
+                    modelManagerAvailable = translatorState.modelManagerAvailable,
+                    errorMessage = translatorState.errorMessage,
+                    items = filteredItems,
+                    listState = listState,
+                    topContentPadding = totalTopInset,
+                    bottomContentPadding = bottomContentPadding,
+                    onItemClick = { item ->
+                        if (providerMode == TranslationProviderMode.IN_APP &&
+                            item.downloadLanguageCode != null &&
+                            item.downloaded == false
+                        ) {
+                            if (requireWifi && !context.isConnectedToValidatedWifi()) {
+                                wifiBlockedDownloadCode = item.downloadLanguageCode
+                            } else {
+                                pendingSelection = PendingLanguageSelection(
+                                    selectedLanguageCode = item.code,
+                                    downloadLanguageCode = item.downloadLanguageCode
+                                )
+                                onDownloadModel(item.downloadLanguageCode)
+                            }
                         } else {
-                            pendingSelection = PendingLanguageSelection(
-                                selectedLanguageCode = item.code,
-                                downloadLanguageCode = item.downloadLanguageCode
-                            )
-                            onDownloadModel(item.downloadLanguageCode)
+                            onSelectLanguage(item.code)
+                            navigateBack()
                         }
-                    } else {
-                        onSelectLanguage(item.code)
-                        navigateBack()
                     }
-                }
-            )
-
-            if (showSearchBar) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth()
-                        .onSizeChanged { topOverlayHeightPx = it.height }
-                        .windowInsetsPadding(horizontalSafeInsets)
-                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp)
-                ) {
-                    FloatingSearchBar(
-                        query = query,
-                        onQueryChange = { query = it }
-                    )
-                }
-            }
-
-            if (showFilterIsland) {
-                val filterOptions = listOf(
-                    FloatingIslandOption(
-                        value = TranslationModelFilter.ALL,
-                        label = stringResource(id = R.string.translation_models_filter_all)
-                    ),
-                    FloatingIslandOption(
-                        value = TranslationModelFilter.DOWNLOADED,
-                        label = stringResource(id = R.string.translation_models_filter_downloaded)
-                    ),
-                    FloatingIslandOption(
-                        value = TranslationModelFilter.NOT_DOWNLOADED,
-                        label = stringResource(id = R.string.translation_models_filter_not_downloaded)
-                    )
                 )
 
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .onSizeChanged { bottomOverlayHeightPx = it.height }
-                        .windowInsetsPadding(bottomSafeInsets)
-                        .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp)
-                ) {
-                    FloatingSegmentedIsland(
-                        options = filterOptions,
-                        selectedValue = selectedFilter,
-                        onSelect = { selectedFilter = it },
-                        equalWidth = false
+                EdgeToEdgeTopScrim(topBarHeight = topScrimHeight)
+
+                if (showSearchBar) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .padding(top = topBarHeight)
+                            .onSizeChanged { topOverlayHeightPx = it.height }
+                            .padding(
+                                start = edgeStart + 16.dp,
+                                end = edgeEnd + 16.dp,
+                                top = 8.dp,
+                                bottom = 6.dp
+                            )
+                    ) {
+                        FloatingSearchBar(
+                            query = query,
+                            onQueryChange = { query = it }
+                        )
+                    }
+                }
+
+                EdgeToEdgeBottomScrim(
+                    minHeight = if (showFilterIsland) bottomContentPadding.coerceAtMost(96.dp) else 0.dp
+                )
+
+                if (showFilterIsland) {
+                    val filterOptions = listOf(
+                        FloatingIslandOption(
+                            value = TranslationModelFilter.ALL,
+                            label = stringResource(id = R.string.translation_models_filter_all)
+                        ),
+                        FloatingIslandOption(
+                            value = TranslationModelFilter.DOWNLOADED,
+                            label = stringResource(id = R.string.translation_models_filter_downloaded)
+                        ),
+                        FloatingIslandOption(
+                            value = TranslationModelFilter.NOT_DOWNLOADED,
+                            label = stringResource(id = R.string.translation_models_filter_not_downloaded)
+                        )
                     )
+
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .onSizeChanged { bottomOverlayHeightPx = it.height }
+                            .windowInsetsPadding(bottomSafeInsets)
+                            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp)
+                    ) {
+                        FloatingSegmentedIsland(
+                            options = filterOptions,
+                            selectedValue = selectedFilter,
+                            onSelect = { selectedFilter = it },
+                            equalWidth = false
+                        )
+                    }
                 }
             }
         }

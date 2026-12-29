@@ -20,9 +20,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -56,9 +54,11 @@ import com.byteflipper.everbook.data.ads.AdMobAppOpenAdManager
 import com.byteflipper.everbook.domain.navigator.Screen
 import com.byteflipper.everbook.domain.privacy.PrivacyConsentManager
 import com.google.android.gms.ads.MobileAds
+import com.byteflipper.everbook.presentation.core.components.common.EdgeToEdgeContentBox
 import com.byteflipper.everbook.presentation.core.components.common.LazyColumnWithScrollbar
 import com.byteflipper.everbook.presentation.core.components.common.PrivacyPolicyWebView
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.components.common.adaptiveEdgeToEdgeContentPadding
 import com.byteflipper.everbook.presentation.core.components.modal_bottom_sheet.ModalBottomSheet
 import com.byteflipper.everbook.presentation.core.components.settings.SwitchWithTitle
 import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveLargeTopAppBar
@@ -214,9 +214,9 @@ private fun PrivacySettingsContent(
     Scaffold(
         Modifier
             .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection)
-            .windowInsetsPadding(WindowInsets.navigationBars),
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             ExpressiveLargeTopAppBar(
                 title = {
@@ -235,59 +235,64 @@ private fun PrivacySettingsContent(
             )
         }
     ) { paddingValues ->
-        LazyColumnWithScrollbar(
-            Modifier
-                .fillMaxSize()
-                .padding(top = paddingValues.calculateTopPadding()),
-            state = listState
-        ) {
-            SettingsSubcategory(
-                titleColor = { MaterialTheme.colorScheme.primary },
-                title = { stringResource(id = R.string.privacy_ads_subcategory) },
-                showTitle = true,
-                showDivider = true
+        EdgeToEdgeContentBox(paddingValues = paddingValues) {
+            LazyColumnWithScrollbar(
+                parentModifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize(),
+                state = listState,
+                contentPadding = adaptiveEdgeToEdgeContentPadding(
+                    scaffoldPadding = paddingValues,
+                    bottom = 16.dp
+                )
             ) {
-                item {
-                    PrivacyOptionsItem(
-                        isLoading = isLoading,
-                        canRequestAds = canRequestAds,
-                        privacyOptionsRequired = privacyOptionsRequired,
-                        showAdInspector = showAdInspector,
-                        refresh = refresh,
-                        showPrivacyOptions = showPrivacyOptions,
-                        openAdInspector = openAdInspector
-                    )
+                SettingsSubcategory(
+                    titleColor = { MaterialTheme.colorScheme.primary },
+                    title = { stringResource(id = R.string.privacy_ads_subcategory) },
+                    showTitle = true,
+                    showDivider = true
+                ) {
+                    item {
+                        PrivacyOptionsItem(
+                            isLoading = isLoading,
+                            canRequestAds = canRequestAds,
+                            privacyOptionsRequired = privacyOptionsRequired,
+                            showAdInspector = showAdInspector,
+                            refresh = refresh,
+                            showPrivacyOptions = showPrivacyOptions,
+                            openAdInspector = openAdInspector
+                        )
+                    }
+                    item {
+                        SettingsSubcategoryNote(
+                            text = stringResource(
+                                id = if (privacyOptionsRequired) {
+                                    R.string.privacy_options_required_note
+                                } else {
+                                    R.string.privacy_options_not_required_note
+                                }
+                            )
+                        )
+                    }
+                    item {
+                        AppOpenAdsItem(
+                            enabled = appOpenAdsEnabled,
+                            onEnabledChange = setAppOpenAdsEnabled
+                        )
+                    }
                 }
-                item {
-                    SettingsSubcategoryNote(
-                        text = stringResource(
-                            id = if (privacyOptionsRequired) {
-                                R.string.privacy_options_required_note
-                            } else {
-                                R.string.privacy_options_not_required_note
+                SettingsSubcategory(
+                    titleColor = { MaterialTheme.colorScheme.primary },
+                    title = { stringResource(id = R.string.privacy_policy_subcategory) },
+                    showTitle = true,
+                    showDivider = false
+                ) {
+                    item {
+                        PrivacyPolicyItem(
+                            showPrivacyPolicy = {
+                                showPrivacyPolicy.value = true
                             }
                         )
-                    )
-                }
-                item {
-                    AppOpenAdsItem(
-                        enabled = appOpenAdsEnabled,
-                        onEnabledChange = setAppOpenAdsEnabled
-                    )
-                }
-            }
-            SettingsSubcategory(
-                titleColor = { MaterialTheme.colorScheme.primary },
-                title = { stringResource(id = R.string.privacy_policy_subcategory) },
-                showTitle = true,
-                showDivider = false
-            ) {
-                item {
-                    PrivacyPolicyItem(
-                        showPrivacyPolicy = {
-                            showPrivacyPolicy.value = true
-                        }
-                    )
+                    }
                 }
             }
         }

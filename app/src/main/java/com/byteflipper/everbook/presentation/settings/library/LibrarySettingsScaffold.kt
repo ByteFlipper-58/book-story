@@ -10,10 +10,8 @@ package com.byteflipper.everbook.presentation.settings.library
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -33,6 +31,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.byteflipper.everbook.R
+import com.byteflipper.everbook.presentation.core.components.common.bottomEdgeToEdgeInsets
+import com.byteflipper.everbook.presentation.core.components.common.horizontalEdgeToEdgeInsets
+import com.byteflipper.everbook.presentation.core.components.top_bar.collapsibleTopAppBarScrollBehavior
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,8 +41,7 @@ fun LibrarySettingsScaffold(onBackPressed: () -> Unit) {
     val viewModel = hiltViewModel<LibrarySettingsViewModel>()
     val categories by viewModel.categories.collectAsStateWithLifecycle()
     val settingsCategories = categories.filterNot { it.id == 0 }
-    val scrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
-    val listState = rememberLazyListState()
+    val (scrollBehavior, listState) = TopAppBarDefaults.collapsibleTopAppBarScrollBehavior()
     
     var showOrderSavedMessage by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -64,20 +64,27 @@ fun LibrarySettingsScaffold(onBackPressed: () -> Unit) {
         }
     }
 
+    val snackbarInsets = horizontalEdgeToEdgeInsets()
+        .union(bottomEdgeToEdgeInsets(includeIme = true))
+
     Scaffold(
         modifier = Modifier
             .fillMaxSize()
-            .nestedScroll(scrollBehavior.nestedScrollConnection)
-            .windowInsetsPadding(WindowInsets.navigationBars)
-            .imePadding(),
+            .nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surface,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             LibrarySettingsTopBar(
                 scrollBehavior = scrollBehavior,
                 navigateBack = onBackPressed
             )
         },
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.windowInsetsPadding(snackbarInsets)
+            )
+        }
     ) { paddingValues ->
         LibrarySettingsLayout(
             listState = listState,

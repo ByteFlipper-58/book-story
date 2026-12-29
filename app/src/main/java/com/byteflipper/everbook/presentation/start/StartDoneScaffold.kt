@@ -7,6 +7,7 @@
 
 package com.byteflipper.everbook.presentation.start
 
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -28,8 +29,8 @@ fun StartDoneScaffold(
         AddBookGuide(onDismiss = { showGuide = false })
     }
     Scaffold(
-        modifier = Modifier
-            .fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             StartDoneBottomBar(
                 navigateToBrowse = navigateToBrowse,

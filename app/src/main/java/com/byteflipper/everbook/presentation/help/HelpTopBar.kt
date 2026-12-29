@@ -12,9 +12,9 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import com.byteflipper.everbook.R
-import com.byteflipper.everbook.presentation.core.components.common.IconButton
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
 import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveLargeTopAppBar
+import com.byteflipper.everbook.presentation.core.components.top_bar.TopBarActionIconButton
 import com.byteflipper.everbook.presentation.navigator.NavigatorBackIconButton
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -34,13 +34,11 @@ fun HelpTopBar(
         },
         actions = {
             if (!fromStart) {
-                IconButton(
+                TopBarActionIconButton(
                     icon = R.drawable.ic_restart_alt_rounded_24px,
-                    contentDescription = R.string.reset_start_content_desc,
-                    disableOnClick = false
-                ) {
-                    navigateToStart()
-                }
+                    contentDescription = stringResource(id = R.string.reset_start_content_desc),
+                    onClick = navigateToStart
+                )
             }
         },
         scrollBehavior = scrollBehavior

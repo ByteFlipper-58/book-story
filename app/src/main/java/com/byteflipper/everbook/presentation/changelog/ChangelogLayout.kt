@@ -46,8 +46,10 @@ import com.byteflipper.everbook.domain.util.Position
 import com.byteflipper.everbook.domain.changelog.ChangelogBlock
 import com.byteflipper.everbook.domain.changelog.ChangelogPage
 import com.byteflipper.everbook.domain.changelog.ChangelogRelease
+import com.byteflipper.everbook.presentation.core.components.common.EdgeToEdgeContentBox
 import com.byteflipper.everbook.presentation.core.components.common.LazyColumnWithScrollbar
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
+import com.byteflipper.everbook.presentation.core.components.common.adaptiveEdgeToEdgeContentPadding
 import com.byteflipper.everbook.presentation.core.constants.provideLanguages
 import com.byteflipper.everbook.ui.changelog.ChangelogEvent
 import com.byteflipper.everbook.ui.changelog.ChangelogState
@@ -80,13 +82,15 @@ fun ChangelogLayout(
 
 @Composable
 private fun ChangelogLoading(paddingValues: PaddingValues) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(paddingValues),
-        contentAlignment = Alignment.Center
-    ) {
-        CircularProgressIndicator()
+    EdgeToEdgeContentBox(paddingValues = paddingValues, showBottomScrim = false) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(adaptiveEdgeToEdgeContentPadding(scaffoldPadding = paddingValues)),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator()
+        }
     }
 }
 
@@ -95,21 +99,28 @@ private fun ChangelogEmpty(
     paddingValues: PaddingValues,
     listState: LazyListState
 ) {
-    LazyColumnWithScrollbar(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = paddingValues.calculateTopPadding()),
-        state = listState,
-        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 40.dp)
-    ) {
-        item {
-            StyledText(
-                text = stringResource(id = R.string.changelog_empty),
-                modifier = Modifier.fillMaxWidth(),
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+    EdgeToEdgeContentBox(paddingValues = paddingValues) {
+        LazyColumnWithScrollbar(
+            parentModifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = adaptiveEdgeToEdgeContentPadding(
+                scaffoldPadding = paddingValues,
+                start = 24.dp,
+                top = 40.dp,
+                end = 24.dp,
+                bottom = 40.dp
             )
+        ) {
+            item {
+                StyledText(
+                    text = stringResource(id = R.string.changelog_empty),
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                )
+            }
         }
     }
 }
@@ -128,37 +139,42 @@ private fun ChangelogReleaseLayout(
         listState.scrollToItem(0)
     }
 
-    LazyColumnWithScrollbar(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(top = paddingValues.calculateTopPadding()),
-        state = listState,
-        contentPadding = PaddingValues(vertical = 16.dp)
-    ) {
-        itemsIndexed(
-            pages,
-            key = { index, page -> "${release.versionCode}-$index-${page.title}" }
-        ) { index, page ->
-            ChangelogPageItem(
-                index = index,
-                page = page,
-                position = when (index) {
-                    0 -> if (pages.size == 1) Position.SOLO else Position.TOP
-                    pages.lastIndex -> Position.BOTTOM
-                    else -> Position.CENTER
-                }
+    EdgeToEdgeContentBox(paddingValues = paddingValues) {
+        LazyColumnWithScrollbar(
+            parentModifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = adaptiveEdgeToEdgeContentPadding(
+                scaffoldPadding = paddingValues,
+                top = 16.dp,
+                bottom = 16.dp
             )
-        }
+        ) {
+            itemsIndexed(
+                pages,
+                key = { index, page -> "${release.versionCode}-$index-${page.title}" }
+            ) { index, page ->
+                ChangelogPageItem(
+                    index = index,
+                    page = page,
+                    position = when (index) {
+                        0 -> if (pages.size == 1) Position.SOLO else Position.TOP
+                        pages.lastIndex -> Position.BOTTOM
+                        else -> Position.CENTER
+                    }
+                )
+            }
 
-        item {
-            ChangelogLanguageSelector(
-                release = release,
-                onEvent = onEvent
-            )
-        }
+            item {
+                ChangelogLanguageSelector(
+                    release = release,
+                    onEvent = onEvent
+                )
+            }
 
-        item {
-            ChangelogDoneButton(navigateBack = navigateBack)
+            item {
+                ChangelogDoneButton(navigateBack = navigateBack)
+            }
         }
     }
 }

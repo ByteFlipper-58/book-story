@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,26 +25,30 @@ fun LazyListScope.SettingsSubcategory(
     showDivider: Boolean,
     content: LazyListScope.() -> Unit
 ) {
+    val entries = RecordingSettingsListScope().apply(content).entries
+
     item {
         if (showTitle) {
-            SettingsSubcategoryTitle(
+            SettingsSectionHeader(
                 title = title.invoke(),
-                color = titleColor.invoke(),
-                modifier = Modifier
-                    .padding(
-                        top = 18.dp,
-                        bottom = 8.dp
-                    )
+                color = titleColor.invoke()
             )
         } else {
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(12.dp))
         }
     }
 
-    content()
+    if (entries.isNotEmpty()) {
+        item {
+            SettingsSegmentedGroup(
+                entries = entries,
+                lazyItemScope = this,
+                modifier = Modifier.padding(horizontal = SettingsSectionHorizontalPadding)
+            )
+        }
+    }
 
     item {
-        Spacer(modifier = Modifier.height(18.dp))
-        if (showDivider) HorizontalDivider()
+        Spacer(modifier = Modifier.height(if (showDivider) 4.dp else 12.dp))
     }
 }

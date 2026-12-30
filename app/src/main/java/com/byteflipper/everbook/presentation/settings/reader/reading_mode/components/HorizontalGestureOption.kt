@@ -15,7 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.reader.ReaderHorizontalGesture
 import com.byteflipper.everbook.domain.ui.ButtonItem
-import com.byteflipper.everbook.presentation.core.components.settings.ChipsWithTitle
+import com.byteflipper.everbook.presentation.core.components.settings.SegmentedButtonWithTitle
 import com.byteflipper.everbook.ui.main.MainEvent
 import com.byteflipper.everbook.ui.main.MainModel
 
@@ -24,9 +24,9 @@ fun HorizontalGestureOption() {
     val mainModel = hiltViewModel<MainModel>()
     val state = mainModel.state.collectAsStateWithLifecycle()
 
-    ChipsWithTitle(
+    SegmentedButtonWithTitle(
         title = stringResource(id = R.string.horizontal_gesture_option),
-        chips = ReaderHorizontalGesture.entries.map {
+        buttons = ReaderHorizontalGesture.entries.map {
             ButtonItem(
                 id = it.toString(),
                 title = when (it) {

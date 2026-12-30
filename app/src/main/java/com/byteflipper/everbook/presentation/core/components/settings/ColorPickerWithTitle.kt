@@ -16,6 +16,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,6 +34,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -35,7 +42,6 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import com.byteflipper.everbook.R
-import com.byteflipper.everbook.presentation.core.components.common.IconButton
 import com.byteflipper.everbook.presentation.settings.components.SettingsSubcategoryTitle
 
 @OptIn(FlowPreview::class)
@@ -45,8 +51,8 @@ fun ColorPickerWithTitle(
     value: Color,
     presetId: Int,
     title: String,
-    horizontalPadding: Dp = 18.dp,
-    verticalPadding: Dp = 8.dp,
+    horizontalPadding: Dp = 16.dp,
+    verticalPadding: Dp = 10.dp,
     onValueChange: (Color) -> Unit
 ) {
     val initialValue = rememberSaveable(presetId) { value.value.toString() }
@@ -69,7 +75,7 @@ fun ColorPickerWithTitle(
             title = title,
             padding = 0.dp
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(6.dp))
         RevertibleSlider(
             value = color.red to "",
             initialValue = Color(initialValue.toULong()).red,
@@ -97,13 +103,14 @@ fun ColorPickerWithTitle(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun RevertibleSlider(
     value: Pair<Float, String>,
     initialValue: Float,
     title: String,
     horizontalPadding: Dp = 0.dp,
-    verticalPadding: Dp = 8.dp,
+    verticalPadding: Dp = 6.dp,
     onValueChange: (Float) -> Unit
 ) {
     Row(
@@ -127,16 +134,24 @@ private fun RevertibleSlider(
         )
 
         Spacer(modifier = Modifier.width(10.dp))
-        IconButton(
-            modifier = Modifier.size(28.dp),
-            icon = R.drawable.ic_history_rounded_24px,
-            contentDescription = R.string.revert_content_desc,
-            disableOnClick = false,
+        FilledTonalIconButton(
+            onClick = { onValueChange(initialValue) },
             enabled = initialValue != value.first,
-            color = if (initialValue == value.first) MaterialTheme.colorScheme.onSurfaceVariant
-            else MaterialTheme.colorScheme.onSurface
+            shapes = IconButtonDefaults.shapes(
+                shape = CircleShape,
+                pressedShape = RoundedCornerShape(10.dp)
+            ),
+            modifier = Modifier.size(36.dp),
+            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                contentColor = MaterialTheme.colorScheme.onSurface
+            )
         ) {
-            onValueChange(initialValue)
+            Icon(
+                painter = painterResource(id = R.drawable.ic_history_rounded_24px),
+                contentDescription = stringResource(id = R.string.revert_content_desc),
+                modifier = Modifier.size(18.dp)
+            )
         }
     }
 }

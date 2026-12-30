@@ -61,17 +61,17 @@ fun AppThemeOption() {
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
+            .padding(vertical = 12.dp)
     ) {
         SettingsSubcategoryTitle(
             title = stringResource(id = R.string.app_theme_option),
-            padding = 18.dp
+            padding = 16.dp
         )
         Spacer(modifier = Modifier.height(10.dp))
         LazyRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(horizontal = 18.dp)
+            contentPadding = PaddingValues(horizontal = 16.dp)
         ) {
             items(
                 Theme.entries(),

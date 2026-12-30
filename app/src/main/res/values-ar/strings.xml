@@ -1133,4 +1133,7 @@
     <string name="player_seek_forward_seconds_desc">تقديم %d ثانية</string>
     <string name="player_seek_step_long_press_desc">اختيار خطوة التقديم والترجيع</string>
     <string name="audio_minimize">تصغير المشغّل</string>
+    <string name="settings_section_interface">الواجهة</string>
+    <string name="settings_section_reading">القراءة والمكتبة</string>
+    <string name="settings_section_files_privacy">الملفات والخصوصية</string>
 </resources>

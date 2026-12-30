@@ -6,12 +6,12 @@
  */
 
 package com.byteflipper.everbook.presentation.settings
-import androidx.compose.ui.res.painterResource
-import androidx.annotation.DrawableRes
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,22 +19,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.byteflipper.everbook.R
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
-import com.byteflipper.everbook.ui.theme.dynamicListItemColor
 
 @Composable
 fun SettingsLayoutItem(
-    index: Int,
-    @androidx.annotation.DrawableRes icon: Int,
+    @DrawableRes icon: Int,
     title: String,
     description: String,
     onClick: () -> Unit
@@ -42,38 +42,53 @@ fun SettingsLayoutItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(MaterialTheme.shapes.extraLarge)
-            .clickable { onClick() }
-            .padding(vertical = 18.dp, horizontal = 24.dp),
+            .clickable(onClick = onClick)
+            .padding(vertical = 14.dp, horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(18.dp)
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Icon(
-            painter = androidx.compose.ui.res.painterResource(id = icon),
-            contentDescription = null,
+        Box(
             modifier = Modifier
+                .size(44.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.dynamicListItemColor(index))
-                .padding(12.dp)
-                .size(24.dp),
-            tint = MaterialTheme.colorScheme.onSurface
-        )
-        Column {
+                .background(MaterialTheme.colorScheme.secondaryContainer),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                painter = painterResource(id = icon),
+                contentDescription = null,
+                modifier = Modifier.size(22.dp),
+                tint = MaterialTheme.colorScheme.onSecondaryContainer
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
             StyledText(
                 text = title,
-                style = LocalTextStyle.current.copy(
-                    fontSize = 19.sp,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Medium,
                     color = MaterialTheme.colorScheme.onSurface
                 ),
-                maxLines = 1
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             StyledText(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 ),
-                maxLines = 1
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
         }
+        Icon(
+            painter = painterResource(id = R.drawable.ic_keyboard_arrow_right_rounded_24px),
+            contentDescription = null,
+            modifier = Modifier.size(22.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
+        )
     }
 }

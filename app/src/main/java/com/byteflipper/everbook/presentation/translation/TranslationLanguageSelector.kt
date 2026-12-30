@@ -85,7 +85,7 @@ fun TranslationLanguageSelector(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 8.dp)
+            .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         val gap = 8.dp
         val swapButtonSize = 48.dp
@@ -159,10 +159,10 @@ private fun LanguageButton(
     Surface(
         modifier = modifier
             .heightIn(min = 56.dp)
-            .clip(MaterialTheme.shapes.medium)
+            .clip(MaterialTheme.shapes.large)
             .clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
         contentColor = MaterialTheme.colorScheme.onSurface
     ) {
         Box(

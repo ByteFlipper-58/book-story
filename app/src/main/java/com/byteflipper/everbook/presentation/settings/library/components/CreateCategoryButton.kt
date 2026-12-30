@@ -11,6 +11,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun CreateCategoryButton(
     modifier: Modifier = Modifier,
@@ -28,6 +31,7 @@ fun CreateCategoryButton(
 ) {
     FilledTonalButton(
         onClick = onClick,
+        shapes = ButtonDefaults.shapes(),
         modifier = modifier.height(56.dp)
     ) {
         Icon(

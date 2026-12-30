@@ -1130,4 +1130,7 @@
     <string name="player_seek_forward_seconds_desc">%d Sekunden vor</string>
     <string name="player_seek_step_long_press_desc">Sprungintervall wählen</string>
     <string name="audio_minimize">Player minimieren</string>
+    <string name="settings_section_interface">Oberfläche</string>
+    <string name="settings_section_reading">Lesen &amp; Bibliothek</string>
+    <string name="settings_section_files_privacy">Dateien &amp; Datenschutz</string>
 </resources>

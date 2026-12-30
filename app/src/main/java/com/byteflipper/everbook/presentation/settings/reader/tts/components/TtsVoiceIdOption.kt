@@ -48,20 +48,20 @@ fun TtsVoiceIdOption() {
         modifier = Modifier
             .fillMaxWidth()
             .clickable { navigator.push(TtsVoiceSelectionScreen) }
-            .padding(horizontal = 18.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_person_rounded_24px),
             contentDescription = null,
-            modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.tertiary
+            modifier = Modifier.size(22.dp),
+            tint = MaterialTheme.colorScheme.primary
         )
 
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             StyledText(
                 text = stringResource(id = R.string.tts_voice_option),
@@ -82,8 +82,8 @@ fun TtsVoiceIdOption() {
         Icon(
             painter = painterResource(R.drawable.ic_keyboard_arrow_right_rounded_24px),
             contentDescription = null,
-            modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant
+            modifier = Modifier.size(22.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
         )
     }
 }

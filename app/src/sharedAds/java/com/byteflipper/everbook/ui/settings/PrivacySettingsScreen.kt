@@ -21,8 +21,11 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +47,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -312,6 +316,7 @@ private fun AppOpenAdsItem(
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PrivacyOptionsItem(
     isLoading: Boolean,
@@ -325,13 +330,14 @@ private fun PrivacyOptionsItem(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         StyledText(
             text = stringResource(id = R.string.privacy_ads_consent_title),
             style = MaterialTheme.typography.titleMedium.copy(
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface
             )
         )
         StyledText(
@@ -347,18 +353,22 @@ private fun PrivacyOptionsItem(
             )
         )
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
             horizontalAlignment = Alignment.End
         ) {
             OutlinedButton(
                 enabled = !isLoading,
                 onClick = refresh,
+                shapes = ButtonDefaults.shapes(),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_refresh_rounded_24px),
-                    contentDescription = null
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.padding(horizontal = 4.dp))
                 Text(text = stringResource(id = R.string.refresh))
@@ -366,11 +376,13 @@ private fun PrivacyOptionsItem(
             FilledTonalButton(
                 enabled = privacyOptionsRequired && !isLoading,
                 onClick = showPrivacyOptions,
+                shapes = ButtonDefaults.shapes(),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_tune_rounded_24px),
-                    contentDescription = null
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.padding(horizontal = 4.dp))
                 Text(text = stringResource(id = R.string.privacy_options_manage))
@@ -379,6 +391,7 @@ private fun PrivacyOptionsItem(
                 OutlinedButton(
                     enabled = !isLoading,
                     onClick = openAdInspector,
+                    shapes = ButtonDefaults.shapes(),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(text = stringResource(id = R.string.ad_inspector_open))
@@ -395,18 +408,20 @@ private fun PrivacyPolicyItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { showPrivacyPolicy() }
-            .padding(horizontal = 18.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .clickable(onClick = showPrivacyPolicy)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             StyledText(
                 text = stringResource(id = R.string.privacy_policy_title),
                 style = MaterialTheme.typography.titleMedium.copy(
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             )
             StyledText(
@@ -416,6 +431,12 @@ private fun PrivacyPolicyItem(
                 )
             )
         }
+        Icon(
+            painter = painterResource(id = R.drawable.ic_keyboard_arrow_right_rounded_24px),
+            contentDescription = null,
+            modifier = Modifier.size(22.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
+        )
     }
 }
 

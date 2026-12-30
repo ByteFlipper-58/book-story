@@ -1132,4 +1132,7 @@
     <string name="player_seek_forward_seconds_desc">快进 %d 秒</string>
     <string name="player_seek_step_long_press_desc">选择跳转间隔</string>
     <string name="audio_minimize">收起播放器</string>
+    <string name="settings_section_interface">界面</string>
+    <string name="settings_section_reading">阅读与书库</string>
+    <string name="settings_section_files_privacy">文件与隐私</string>
 </resources>

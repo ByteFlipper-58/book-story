@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.UriPermission
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,11 +42,9 @@ import com.byteflipper.everbook.presentation.core.components.common.IconButton
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
 import com.byteflipper.everbook.presentation.core.components.common.rememberScanFolderPicker
 import com.byteflipper.everbook.presentation.core.components.common.scanFolders
-import com.byteflipper.everbook.presentation.core.util.noRippleClickable
 import com.byteflipper.everbook.ui.browse.BrowseScreen
 import com.byteflipper.everbook.ui.settings.SettingsEvent
 import com.byteflipper.everbook.ui.settings.SettingsModel
-import com.byteflipper.everbook.ui.theme.dynamicListItemColor
 
 @Composable
 fun BrowseScanOption() {
@@ -56,9 +55,8 @@ fun BrowseScanOption() {
     val chooseFolder = rememberScanFolderPicker { persistedUriPermissions = context.scanFolders() }
 
     Column(modifier = Modifier.fillMaxWidth().animateContentSize()) {
-        persistedUriPermissions.forEachIndexed { index, permission ->
+        persistedUriPermissions.forEach { permission ->
             BrowseScanFolderItem(
-                index = index,
                 permission = permission,
                 context = context,
                 releasePersistableUriPermission = {
@@ -78,7 +76,6 @@ fun BrowseScanOption() {
 
 @Composable
 private fun BrowseScanFolderItem(
-    index: Int,
     permission: UriPermission,
     context: Context,
     releasePersistableUriPermission: () -> Unit,
@@ -86,19 +83,19 @@ private fun BrowseScanFolderItem(
     val permissionFile = DocumentFileCompat.fromUri(context, permission.uri) ?: return
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(18.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_folder_rounded_24px),
             contentDescription = null,
             modifier =
                 Modifier.clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.dynamicListItemColor(index))
-                    .padding(11.dp)
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+                    .padding(10.dp)
                     .size(22.dp),
-            tint = MaterialTheme.colorScheme.onSurface,
+            tint = MaterialTheme.colorScheme.onSecondaryContainer,
         )
 
         Column(modifier = Modifier.weight(1f)) {
@@ -123,7 +120,7 @@ private fun BrowseScanFolderItem(
             icon = R.drawable.ic_close_rounded_24px,
             contentDescription = R.string.remove_content_desc,
             disableOnClick = false,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         ) {
             releasePersistableUriPermission()
         }
@@ -133,24 +130,24 @@ private fun BrowseScanFolderItem(
 @Composable
 private fun BrowseScanAction(requestPersistableUriPermission: () -> Unit) {
     Row(
-        modifier =
-            Modifier.padding(horizontal = 18.dp, vertical = 18.dp).noRippleClickable {
-                requestPersistableUriPermission()
-            },
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = requestPersistableUriPermission)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(
-            modifier = Modifier.size(24.dp),
+            modifier = Modifier.size(22.dp),
             painter = painterResource(R.drawable.ic_add_rounded_24px),
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.secondary,
+            tint = MaterialTheme.colorScheme.primary,
         )
         StyledText(
             text = stringResource(id = R.string.add_folder),
             style =
                 MaterialTheme.typography.labelLarge.copy(
-                    color = MaterialTheme.colorScheme.secondary
+                    color = MaterialTheme.colorScheme.primary
                 ),
         )
     }

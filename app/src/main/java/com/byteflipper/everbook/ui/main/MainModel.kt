@@ -52,7 +52,6 @@ import com.byteflipper.everbook.domain.use_case.changelog.GetLatestChangelogRele
 import com.byteflipper.everbook.domain.changelog.ChangelogRelease
 import com.byteflipper.everbook.domain.util.toHorizontalAlignment
 import com.byteflipper.everbook.presentation.core.constants.DataStoreConstants
-import com.byteflipper.everbook.presentation.core.constants.provideFonts
 import com.byteflipper.everbook.presentation.core.constants.provideMainState
 import com.byteflipper.everbook.domain.ui.toDarkTheme
 import com.byteflipper.everbook.domain.ui.toPureDark
@@ -89,6 +88,8 @@ class MainModel @Inject constructor(
     }.stateIn(viewModelScope, SharingStarted.Eagerly, initialState)
 
     private val mutex = Mutex()
+    private val languageMutex = Mutex()
+    private var isInitialized = false
 
     init {
         com.byteflipper.everbook.math.MathConfig.enabled = initialState.renderMath
@@ -801,6 +802,9 @@ class MainModel @Inject constructor(
     }
 
     fun init(settingsModelReady: StateFlow<Boolean>) {
+        if (isInitialized) return
+        isInitialized = true
+
         viewModelScope.launch(Dispatchers.Main) {
             val settings = getAllSettings.execute()
 
@@ -832,10 +836,14 @@ class MainModel @Inject constructor(
     }
 
     private fun handleLanguageUpdate(event: MainEvent.OnChangeLanguage) {
+        if (_state.value.language == event.value) return
         viewModelScope.launch(Dispatchers.Main.immediate) {
-            changeLanguage.execute(event.value)
-            updateStateWithSavedHandle {
-                it.copy(language = event.value)
+            languageMutex.withLock {
+                if (_state.value.language == event.value) return@withLock
+                updateStateWithSavedHandle {
+                    it.copy(language = event.value)
+                }
+                changeLanguage.execute(event.value)
             }
         }
     }

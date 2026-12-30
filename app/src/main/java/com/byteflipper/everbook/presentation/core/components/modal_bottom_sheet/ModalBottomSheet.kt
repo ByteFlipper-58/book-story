@@ -18,11 +18,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
+import com.byteflipper.everbook.presentation.settings.components.LocalSettingsCardContainerColor
 
 /**
  * Bottom Sheet.
@@ -78,7 +80,11 @@ fun ModalBottomSheet(
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded),
             containerColor = containerColor
         ) {
-            content()
+            CompositionLocalProvider(
+                LocalSettingsCardContainerColor provides MaterialTheme.colorScheme.surfaceContainerHigh
+            ) {
+                content()
+            }
         }
     }
 }

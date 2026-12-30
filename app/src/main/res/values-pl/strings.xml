@@ -1134,4 +1134,7 @@
     <string name="player_seek_forward_seconds_desc">Przewiń o %d s</string>
     <string name="player_seek_step_long_press_desc">Wybierz krok przewijania</string>
     <string name="audio_minimize">Zminimalizuj odtwarzacz</string>
+    <string name="settings_section_interface">Interfejs</string>
+    <string name="settings_section_reading">Czytanie i biblioteka</string>
+    <string name="settings_section_files_privacy">Pliki i prywatność</string>
 </resources>

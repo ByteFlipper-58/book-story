@@ -1131,4 +1131,7 @@
     <string name="player_seek_forward_seconds_desc">%d सेकंड आगे जाएँ</string>
     <string name="player_seek_step_long_press_desc">स्किप अंतराल चुनें</string>
     <string name="audio_minimize">प्लेयर छोटा करें</string>
+    <string name="settings_section_interface">इंटरफ़ेस</string>
+    <string name="settings_section_reading">पठन और पुस्तकालय</string>
+    <string name="settings_section_files_privacy">फ़ाइलें और गोपनीयता</string>
 </resources>

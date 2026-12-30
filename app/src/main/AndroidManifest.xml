@@ -42,7 +42,7 @@
         <!-- Release lint does not resolve the Hilt/AppCompat superclass chain here. -->
         <activity
             android:name=".ui.main.MainActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|locale|density|uiMode"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|locale|layoutDirection|density|uiMode"
             android:exported="true"
             android:theme="@style/Theme.Start.Splash"
             android:windowSoftInputMode="adjustResize"

@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -69,22 +70,19 @@ private fun BrowseSortOptionItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable {
-                onClick()
-            }
-            .padding(horizontal = 24.dp, vertical = 12.dp),
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             painter = if (isDescending) painterResource(R.drawable.ic_arrow_downward_rounded_24px)
             else painterResource(R.drawable.ic_arrow_upward_rounded_24px),
             contentDescription = stringResource(id = R.string.sort_order_content_desc),
-            modifier = Modifier
-                .size(28.dp),
-            tint = if (isSelected) MaterialTheme.colorScheme.secondary
+            modifier = Modifier.size(22.dp),
+            tint = if (isSelected) MaterialTheme.colorScheme.primary
             else Color.Transparent
         )
-        Spacer(modifier = Modifier.width(24.dp))
+        Spacer(modifier = Modifier.width(16.dp))
 
         StyledText(
             text = stringResource(
@@ -95,7 +93,10 @@ private fun BrowseSortOptionItem(
                     BrowseSortOrder.FILE_SIZE -> R.string.browse_sort_order_file_size
                 }
             ),
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+            ),
             maxLines = 1
         )
     }

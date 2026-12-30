@@ -1148,4 +1148,7 @@
     <string name="player_seek_forward_seconds_desc">Вперёд на %d сек</string>
     <string name="player_seek_step_long_press_desc">Выбрать шаг перемотки</string>
     <string name="audio_minimize">Свернуть плеер</string>
+    <string name="settings_section_interface">Интерфейс</string>
+    <string name="settings_section_reading">Чтение и библиотека</string>
+    <string name="settings_section_files_privacy">Файлы и приватность</string>
 </resources>

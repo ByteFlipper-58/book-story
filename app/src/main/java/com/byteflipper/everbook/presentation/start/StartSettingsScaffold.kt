@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
 import com.byteflipper.everbook.presentation.core.components.common.adaptiveHorizontalEdgePadding
+import com.byteflipper.everbook.presentation.settings.components.LocalSettingsCardContainerColor
 
 @Composable
 fun StartSettingsScaffold(
@@ -134,7 +136,11 @@ fun StartSettingsScaffold(
                     .clip(MaterialTheme.shapes.large)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
             ) {
-                content()
+                CompositionLocalProvider(
+                    LocalSettingsCardContainerColor provides MaterialTheme.colorScheme.surfaceContainerHigh
+                ) {
+                    content()
+                }
             }
         }
     }

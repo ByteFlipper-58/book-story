@@ -8,13 +8,13 @@
 package com.byteflipper.everbook.presentation.core.components.settings
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Label
@@ -23,6 +23,7 @@ import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -30,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
@@ -60,11 +62,10 @@ fun SliderWithTitle(
     fromValue: Int,
     toValue: Int,
     title: String,
-    horizontalPadding: Dp = 18.dp,
-    verticalPadding: Dp = 8.dp,
+    horizontalPadding: Dp = 16.dp,
+    verticalPadding: Dp = 12.dp,
     onValueChange: (Int) -> Unit
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
     val sliderState = remember(fromValue, toValue) {
         SliderState(
             value = value.first.toFloat(),
@@ -85,61 +86,18 @@ fun SliderWithTitle(
         }
     }
 
-    Row(
-        modifier
-            .fillMaxWidth()
-            .padding(horizontal = horizontalPadding, vertical = verticalPadding),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(Modifier.fillMaxWidth(0.2f)) {
-            SettingsSubcategoryTitle(title = title, padding = 0.dp)
-            Spacer(modifier = Modifier.height(4.dp))
-            StyledText(
-                text = placeholder.value,
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            )
+    SliderWithTitleContent(
+        modifier = modifier,
+        title = title,
+        valueText = placeholder.value,
+        sliderState = sliderState,
+        horizontalPadding = horizontalPadding,
+        verticalPadding = verticalPadding,
+        onValueChange = {
+            sliderState.value = it
+            onValueChange(it.roundToInt())
         }
-        Spacer(modifier = Modifier.width(8.dp))
-        Slider(
-            state = sliderState,
-            onValueChange = {
-                sliderState.value = it
-                onValueChange(it.roundToInt())
-            },
-            interactionSource = interactionSource,
-            thumb = {
-                Label(
-                    label = {
-                        PlainTooltip(
-                            modifier = Modifier.clip(CircleShape)
-                        ) {
-                            StyledText(
-                                text = placeholder.value,
-                                modifier = Modifier.padding(
-                                    vertical = 6.dp,
-                                    horizontal = 4.dp
-                                )
-                            )
-                        }
-                    },
-                    interactionSource = interactionSource
-                ) {
-                    SliderDefaults.Thumb(
-                        interactionSource = interactionSource
-                    )
-                }
-            },
-            colors = SliderDefaults.colors(
-                activeTrackColor = MaterialTheme.colorScheme.secondary,
-                thumbColor = MaterialTheme.colorScheme.secondary,
-                inactiveTrackColor = MaterialTheme.colorScheme.secondaryContainer,
-                activeTickColor = MaterialTheme.colorScheme.onSecondary,
-                inactiveTickColor = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        )
-    }
+    )
 }
 
 /**
@@ -164,11 +122,10 @@ fun SliderWithTitle(
     showPlaceholder: Boolean = false,
     title: String,
     toValue: Int,
-    horizontalPadding: Dp = 18.dp,
-    verticalPadding: Dp = 8.dp,
+    horizontalPadding: Dp = 16.dp,
+    verticalPadding: Dp = 12.dp,
     onValueChange: (Float) -> Unit
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
     val sliderState = remember {
         SliderState(
             value = value.first,
@@ -187,30 +144,69 @@ fun SliderWithTitle(
         }
     }
 
-    Row(
-        modifier
-            .fillMaxWidth()
-            .padding(horizontal = horizontalPadding, vertical = verticalPadding),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(Modifier.fillMaxWidth(0.2f)) {
-            SettingsSubcategoryTitle(title = title, padding = 0.dp)
-            Spacer(modifier = Modifier.height(4.dp))
-            StyledText(
-                text = placeholder.value,
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            )
+    SliderWithTitleContent(
+        modifier = modifier,
+        title = title,
+        valueText = placeholder.value,
+        sliderState = sliderState,
+        horizontalPadding = horizontalPadding,
+        verticalPadding = verticalPadding,
+        onValueChange = {
+            sliderState.value = it
+            onValueChange(it)
         }
-        Spacer(modifier = Modifier.width(8.dp))
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SliderWithTitleContent(
+    modifier: Modifier,
+    title: String,
+    valueText: String,
+    sliderState: SliderState,
+    horizontalPadding: Dp,
+    verticalPadding: Dp,
+    onValueChange: (Float) -> Unit
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = horizontalPadding, vertical = verticalPadding)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            SettingsSubcategoryTitle(
+                modifier = Modifier.weight(1f),
+                title = title,
+                padding = 0.dp
+            )
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.secondaryContainer
+            ) {
+                StyledText(
+                    text = valueText,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    ),
+                    maxLines = 1
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(4.dp))
         Slider(
             state = sliderState,
-            onValueChange = {
-                sliderState.value = it
-                onValueChange(it)
-            },
+            onValueChange = onValueChange,
             interactionSource = interactionSource,
+            modifier = Modifier.fillMaxWidth(),
             thumb = {
                 Label(
                     label = {
@@ -218,7 +214,7 @@ fun SliderWithTitle(
                             modifier = Modifier.clip(CircleShape)
                         ) {
                             StyledText(
-                                text = placeholder.value,
+                                text = valueText,
                                 modifier = Modifier.padding(
                                     vertical = 6.dp,
                                     horizontal = 4.dp
@@ -234,11 +230,11 @@ fun SliderWithTitle(
                 }
             },
             colors = SliderDefaults.colors(
-                activeTrackColor = MaterialTheme.colorScheme.secondary,
-                thumbColor = MaterialTheme.colorScheme.secondary,
-                inactiveTrackColor = MaterialTheme.colorScheme.secondaryContainer,
-                activeTickColor = MaterialTheme.colorScheme.onSecondary,
-                inactiveTickColor = MaterialTheme.colorScheme.onSurfaceVariant
+                activeTrackColor = MaterialTheme.colorScheme.primary,
+                thumbColor = MaterialTheme.colorScheme.primary,
+                inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                activeTickColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.65f),
+                inactiveTickColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
             )
         )
     }

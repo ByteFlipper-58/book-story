@@ -12,22 +12,27 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.byteflipper.everbook.R
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
 
 /**
- * Checkbox with title.
+ * Switch row with title and optional description.
  *
  * @param selected Whether [Switch] has checked state.
  * @param title Title.
@@ -42,26 +47,32 @@ fun SwitchWithTitle(
     selected: Boolean,
     title: String,
     description: String? = null,
-    horizontalPadding: Dp = 18.dp,
-    verticalPadding: Dp = 8.dp,
+    horizontalPadding: Dp = 16.dp,
+    verticalPadding: Dp = 14.dp,
     onClick: () -> Unit
 ) {
     Row(
         modifier = modifier
-            .clickable { onClick() }
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(onClick = onClick)
             .padding(horizontal = horizontalPadding, vertical = verticalPadding),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
             StyledText(
                 text = title,
                 style = MaterialTheme.typography.titleMedium.copy(
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             )
-            description?.let {
+            if (!description.isNullOrBlank()) {
                 StyledText(
-                    text = it,
+                    text = description,
                     style = MaterialTheme.typography.bodySmall.copy(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -69,20 +80,28 @@ fun SwitchWithTitle(
             }
         }
 
-        if (description.isNullOrBlank()) {
-            Spacer(modifier = Modifier.width(18.dp))
-            VerticalDivider(
-                modifier = Modifier.height(34.dp)
-            )
-        }
-
-        Spacer(modifier = Modifier.width(18.dp))
+        Spacer(modifier = Modifier.width(16.dp))
         Switch(
             checked = selected,
             onCheckedChange = null,
+            thumbContent = if (selected) {
+                {
+                    Icon(
+                        painter = painterResource(id = R.drawable.ic_done_rounded_24px),
+                        contentDescription = null,
+                        modifier = Modifier.size(SwitchDefaults.IconSize)
+                    )
+                }
+            } else {
+                null
+            },
             colors = SwitchDefaults.colors(
-                checkedThumbColor = MaterialTheme.colorScheme.secondary,
-                checkedTrackColor = MaterialTheme.colorScheme.secondaryContainer,
+                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                checkedIconColor = MaterialTheme.colorScheme.primary,
+                uncheckedThumbColor = MaterialTheme.colorScheme.outline,
+                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                uncheckedBorderColor = MaterialTheme.colorScheme.outline
             )
         )
     }

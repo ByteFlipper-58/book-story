@@ -11,19 +11,36 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import com.byteflipper.everbook.domain.repository.DataStoreRepository
 import com.byteflipper.everbook.presentation.core.constants.DataStoreConstants
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-class ChangeLanguage @Inject constructor(
-    private val repository: DataStoreRepository
+class ChangeLanguage internal constructor(
+    private val repository: DataStoreRepository,
+    private val getCurrentLocales: () -> LocaleListCompat,
+    private val setApplicationLocales: (LocaleListCompat) -> Unit
 ) {
+    @Inject
+    constructor(repository: DataStoreRepository) : this(
+        repository = repository,
+        getCurrentLocales = AppCompatDelegate::getApplicationLocales,
+        setApplicationLocales = AppCompatDelegate::setApplicationLocales
+    )
 
     suspend fun execute(language: String) {
-        val appLocale = LocaleListCompat.forLanguageTags(language)
-        AppCompatDelegate.setApplicationLocales(appLocale)
-
+        // Persist first so any Activity recreation triggered by setApplicationLocales
+        // always observes the newly selected language in DataStore.
         repository.putDataToDataStore(
             DataStoreConstants.LANGUAGE,
             language
         )
+
+        val appLocale = LocaleListCompat.forLanguageTags(language)
+        withContext(Dispatchers.Main.immediate) {
+            val currentLocales = getCurrentLocales()
+            if (!currentLocales.toLanguageTags().equals(appLocale.toLanguageTags(), ignoreCase = true)) {
+                setApplicationLocales(appLocale)
+            }
+        }
     }
 }

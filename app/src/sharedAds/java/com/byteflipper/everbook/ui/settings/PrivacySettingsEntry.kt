@@ -14,11 +14,9 @@ import com.byteflipper.everbook.presentation.settings.SettingsLayoutItem
 
 @Composable
 fun PrivacySettingsEntry(
-    index: Int,
     navigateToPrivacySettings: () -> Unit
 ) {
     SettingsLayoutItem(
-        index = index,
         icon = R.drawable.ic_privacy_tip_rounded_24px,
         title = stringResource(id = R.string.privacy_settings),
         description = stringResource(id = R.string.privacy_settings_desc),

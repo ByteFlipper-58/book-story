@@ -8,21 +8,18 @@
 package com.byteflipper.everbook.presentation.settings.library.subcategory
 import androidx.compose.ui.res.painterResource
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.with
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +28,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -42,26 +43,28 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.library.custom_category.Category
+import com.byteflipper.everbook.presentation.settings.components.SettingsCardGap
+import com.byteflipper.everbook.presentation.settings.components.SettingsSectionHeader
+import com.byteflipper.everbook.presentation.settings.components.SettingsSectionHorizontalPadding
+import com.byteflipper.everbook.presentation.settings.components.SettingsSubcategoryNote
+import com.byteflipper.everbook.presentation.settings.components.settingsSegmentedShape
 import com.byteflipper.everbook.presentation.settings.library.components.CategoryItem
 import com.byteflipper.everbook.presentation.settings.library.components.CreateCategoryButton
 import com.byteflipper.everbook.presentation.settings.library.components.DraggableCategoryItem
-import sh.calvin.reorderable.ReorderableItem
-import sh.calvin.reorderable.ReorderableLazyListState
-import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import androidx.compose.animation.Crossfade
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.ReorderableLazyListState
 
 /**
  * Реализация подкатегории настроек категорий с поддержкой переупорядочивания.
@@ -81,22 +84,20 @@ fun LazyListScope.ReorderableCategoriesSubcategory(
     isReorderMode: Boolean,
     onReorderModeChanged: (Boolean) -> Unit
 ) {
-    item { Spacer(Modifier.height(4.dp)) }
-    
+    // Keep 2 leading items (Spacer + header) so LibrarySettingsLayout drag offset (index - 2) stays exact.
+    item { Spacer(Modifier.height(0.dp)) }
+
     item {
-        Text(
-            text = stringResource(R.string.categories_title),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp)
+        SettingsSectionHeader(
+            title = stringResource(R.string.categories_title)
         )
     }
-    
+
     val sortedCategories = categories.sortedBy { category ->
         val index = currentOrder.indexOf(category.id)
         if (index == -1) Int.MAX_VALUE else index
     }
-    
+
     if (isReorderMode) {
         itemsIndexed(
             items = sortedCategories,
@@ -105,26 +106,30 @@ fun LazyListScope.ReorderableCategoriesSubcategory(
             ReorderableItem(
                 state = reorderableState,
                 key = category.id
-            ) { isDragging ->
-                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+            ) {
+                Box(modifier = Modifier.padding(horizontal = SettingsSectionHorizontalPadding)) {
                     DraggableCategoryItem(
                         category = category,
+                        shape = RoundedCornerShape(20.dp),
                         onToggleVisibility = { onToggleVisibility(category.id, !category.isVisible) },
                         onEdit = { onRequestRename(category.id, category.name) }
                     )
                 }
             }
-            
-            Spacer(Modifier.height(12.dp))
+
+            if (index < sortedCategories.lastIndex) {
+                Spacer(Modifier.height(8.dp))
+            }
         }
     } else {
         itemsIndexed(
             items = sortedCategories,
             key = { _, category -> category.id }
         ) { index, category ->
-            Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+            Box(modifier = Modifier.padding(horizontal = SettingsSectionHorizontalPadding)) {
                 CategoryItem(
                     category = category,
+                    shape = settingsSegmentedShape(index, sortedCategories.size),
                     onToggleVisibility = { onToggleVisibility(category.id, !category.isVisible) },
                     onEdit = { onRequestRename(category.id, category.name) },
                     onDelete = { onDelete(category.id, null) },
@@ -132,14 +137,16 @@ fun LazyListScope.ReorderableCategoriesSubcategory(
                     dragModifier = Modifier
                 )
             }
-            
-            Spacer(Modifier.height(12.dp))
+
+            if (index < sortedCategories.lastIndex) {
+                Spacer(Modifier.height(SettingsCardGap))
+            }
         }
     }
-    
+
     item {
-        Spacer(Modifier.height(8.dp))
-        Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+        Spacer(Modifier.height(12.dp))
+        Box(modifier = Modifier.padding(horizontal = SettingsSectionHorizontalPadding)) {
             AnimatedButtonsRow(
                 isReorderMode = isReorderMode,
                 onRequestCreate = onRequestCreate,
@@ -147,18 +154,15 @@ fun LazyListScope.ReorderableCategoriesSubcategory(
                 onSaveOrder = onSaveOrder
             )
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
     }
-    
+
     item {
-        Text(
+        SettingsSubcategoryNote(
             text = stringResource(id = R.string.categories_settings_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 18.dp)
+            horizontalPadding = 20.dp,
+            verticalPadding = 8.dp
         )
-        
-        Spacer(Modifier.height(18.dp))
     }
 }
 
@@ -247,6 +251,7 @@ private fun AnimatedButtonsRow(
 /**
  * Кнопка для входа в режим переупорядочивания
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun ReorderButton(
     modifier: Modifier = Modifier,
@@ -259,6 +264,10 @@ private fun ReorderButton(
             onClick()
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         },
+        shapes = IconButtonDefaults.shapes(
+            shape = CircleShape,
+            pressedShape = RoundedCornerShape(14.dp)
+        ),
         modifier = modifier.size(56.dp),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -276,6 +285,7 @@ private fun ReorderButton(
 /**
  * Кнопка сохранения порядка
  */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SaveOrderButton(
     modifier: Modifier = Modifier,
@@ -288,6 +298,7 @@ private fun SaveOrderButton(
             onSave()
             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
         },
+        shapes = ButtonDefaults.shapes(),
         modifier = modifier.height(56.dp)
     ) {
         Icon(

@@ -6,9 +6,8 @@
  */
 
 package com.byteflipper.everbook.presentation.settings.library.components
-import androidx.compose.ui.res.painterResource
-import androidx.annotation.DrawableRes
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
@@ -25,15 +24,16 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
@@ -42,25 +42,27 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.library.custom_category.Category
-import sh.calvin.reorderable.ReorderableCollectionItemScope
 import com.byteflipper.everbook.presentation.core.components.dialog.Dialog
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.launch
+import sh.calvin.reorderable.ReorderableCollectionItemScope
 
 /**
  * Элемент категории с поддержкой drag and drop
@@ -68,13 +70,15 @@ import kotlinx.coroutines.launch
 @Composable
 fun ReorderableCollectionItemScope.DraggableCategoryItem(
     category: Category,
+    shape: Shape = RoundedCornerShape(20.dp),
     onToggleVisibility: () -> Unit,
     onEdit: () -> Unit
 ) {
     val hapticFeedback = LocalHapticFeedback.current
-    
+
     CategoryItem(
         category = category,
+        shape = shape,
         onToggleVisibility = onToggleVisibility,
         onEdit = onEdit,
         onDelete = {},
@@ -94,6 +98,7 @@ fun ReorderableCollectionItemScope.DraggableCategoryItem(
 @Composable
 fun CategoryItem(
     category: Category,
+    shape: Shape = RoundedCornerShape(20.dp),
     onToggleVisibility: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit = {},
@@ -101,16 +106,17 @@ fun CategoryItem(
     dragModifier: Modifier = Modifier,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
-    
+
     val canDelete = !isReorderMode && !category.isDefault
     var showConfirmDelete by remember(category, canDelete) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val dismissState = rememberSwipeToDismissBoxState(
         positionalThreshold = { totalDistance -> totalDistance * 0.5f }
     )
-    
+
     SwipeToDismissBox(
         state = dismissState,
+        modifier = Modifier.clip(shape),
         enableDismissFromStartToEnd = false,
         // Default (system) categories are not deletable — keep the swipe gesture off for them,
         // consistent with rename/edit already being hidden for defaults.
@@ -132,14 +138,11 @@ fun CategoryItem(
                 0f
             }
             val scale by animateFloatAsState(
-                targetValue = when {
-                    progress > 0.7f -> 1.2f
-                    else -> 1f
-                },
+                targetValue = if (progress > 0.7f) 1.2f else 1f,
                 animationSpec = tween(200),
                 label = "delete_icon_scale"
             )
-            
+
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -151,7 +154,7 @@ fun CategoryItem(
                                 label = "background_alpha"
                             ).value
                         ),
-                        shape = RoundedCornerShape(0.dp)
+                        shape = shape
                     )
                     .padding(horizontal = 20.dp),
                 contentAlignment = Alignment.CenterEnd
@@ -160,8 +163,7 @@ fun CategoryItem(
                     CircularProgressIndicator(
                         progress = { progress },
                         strokeWidth = 2.dp,
-                        modifier = Modifier
-                            .size(36.dp),
+                        modifier = Modifier.size(36.dp),
                         color = MaterialTheme.colorScheme.onErrorContainer
                     )
                     Icon(
@@ -185,6 +187,7 @@ fun CategoryItem(
         content = {
             CategoryContent(
                 category = category,
+                shape = shape,
                 onToggleVisibility = onToggleVisibility,
                 onEdit = onEdit,
                 isReorderMode = isReorderMode,
@@ -213,28 +216,22 @@ fun CategoryItem(
 @Composable
 private fun CategoryContent(
     category: Category,
+    shape: Shape,
     onToggleVisibility: () -> Unit,
     onEdit: () -> Unit,
     isReorderMode: Boolean,
     dragModifier: Modifier
 ) {
-    ElevatedCard(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
-        elevation = CardDefaults.elevatedCardElevation(
-            defaultElevation = if (category.isDefault) 1.dp else 2.dp
-        ),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = if (category.isDefault) {
-                MaterialTheme.colorScheme.surfaceContainerLowest
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerLowest
-            }
-        ),
-        shape = RoundedCornerShape(0.dp)
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        tonalElevation = if (isReorderMode) 2.dp else 0.dp
     ) {
         ListItem(
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             headlineContent = {
                 Text(text = category.title.asString())
             },
@@ -266,15 +263,20 @@ private fun CategoryContent(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun DragHandle(modifier: Modifier = Modifier) {
     FilledTonalIconButton(
         onClick = { /* будет перехвачено draggableHandle модификатором */ },
+        shapes = IconButtonDefaults.shapes(
+            shape = CircleShape,
+            pressedShape = RoundedCornerShape(10.dp)
+        ),
         modifier = modifier
             .size(40.dp)
             .clearAndSetSemantics { },
         colors = IconButtonDefaults.filledTonalIconButtonColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant
         )
     ) {
@@ -288,27 +290,28 @@ private fun DragHandle(modifier: Modifier = Modifier) {
 
 @Composable
 private fun CategoryIcon(isDefault: Boolean) {
-    androidx.compose.material3.Surface(
+    Surface(
         shape = CircleShape,
         color = if (isDefault) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer,
-        modifier = Modifier.size(48.dp)
+        modifier = Modifier.size(44.dp)
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 painter = painterResource(R.drawable.ic_folder_rounded_24px),
                 contentDescription = null,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(22.dp),
                 tint = if (isDefault) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
             )
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun VisibilityButton(visible: Boolean, onClick: () -> Unit) {
     val hapticFeedback = LocalHapticFeedback.current
-    
-    val targetContainer = if (visible) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
+
+    val targetContainer = if (visible) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHighest
     val targetContent = if (visible) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
 
     val containerColor by animateColorAsState(targetContainer, label = "container_anim")
@@ -319,6 +322,10 @@ private fun VisibilityButton(visible: Boolean, onClick: () -> Unit) {
             onClick()
             hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         },
+        shapes = IconButtonDefaults.shapes(
+            shape = CircleShape,
+            pressedShape = RoundedCornerShape(10.dp)
+        ),
         modifier = Modifier.size(40.dp),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = containerColor,
@@ -335,27 +342,30 @@ private fun VisibilityButton(visible: Boolean, onClick: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun SmallIconButton(@androidx.annotation.DrawableRes icon: Int, descRes: Int, onClick: () -> Unit, isError: Boolean = false) {
+private fun SmallIconButton(@DrawableRes icon: Int, descRes: Int, onClick: () -> Unit) {
     val hapticFeedback = LocalHapticFeedback.current
-    
-    val targetContainer = if (isError) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant
-    val targetContent = if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant
-
-    val containerColor by animateColorAsState(targetContainer, label = "small_container_anim")
-    val contentColor by animateColorAsState(targetContent, label = "small_content_anim")
 
     FilledTonalIconButton(
         onClick = {
             onClick()
             hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         },
+        shapes = IconButtonDefaults.shapes(
+            shape = CircleShape,
+            pressedShape = RoundedCornerShape(10.dp)
+        ),
         modifier = Modifier.size(40.dp),
         colors = IconButtonDefaults.filledTonalIconButtonColors(
-            containerColor = containerColor,
-            contentColor = contentColor
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
         )
     ) {
-        Icon(painter = androidx.compose.ui.res.painterResource(id = icon), contentDescription = stringResource(id = descRes), modifier = Modifier.size(20.dp))
+        Icon(
+            painter = painterResource(id = icon),
+            contentDescription = stringResource(id = descRes),
+            modifier = Modifier.size(20.dp)
+        )
     }
 }

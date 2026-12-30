@@ -22,11 +22,33 @@ import androidx.compose.ui.unit.sp
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
 
 @Composable
+fun SettingsSectionHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primary
+) {
+    StyledText(
+        text = title,
+        modifier = modifier.padding(
+            start = 24.dp,
+            end = 24.dp,
+            top = 20.dp,
+            bottom = 8.dp
+        ),
+        style = MaterialTheme.typography.titleSmall.copy(
+            lineBreak = LineBreak.Heading,
+            fontWeight = FontWeight.SemiBold,
+            color = color
+        )
+    )
+}
+
+@Composable
 fun SettingsSubcategoryTitle(
     modifier: Modifier = Modifier,
     title: String,
-    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
-    padding: Dp = 18.dp
+    color: Color = MaterialTheme.colorScheme.onSurface,
+    padding: Dp = 16.dp
 ) {
     StyledText(
         text = title,
@@ -36,7 +58,7 @@ fun SettingsSubcategoryTitle(
             fontFamily = FontFamily.Default,
             fontWeight = FontWeight.Medium,
             fontSize = 16.sp,
-            lineHeight = 20.sp,
+            lineHeight = 22.sp,
             color = color
         )
     )

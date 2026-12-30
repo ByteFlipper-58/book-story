@@ -1132,4 +1132,7 @@
     <string name="player_seek_forward_seconds_desc">Avancer de %d secondes</string>
     <string name="player_seek_step_long_press_desc">Choisir l\'intervalle de saut</string>
     <string name="audio_minimize">Réduire le lecteur</string>
+    <string name="settings_section_interface">Interface</string>
+    <string name="settings_section_reading">Lecture et bibliothèque</string>
+    <string name="settings_section_files_privacy">Fichiers et confidentialité</string>
 </resources>

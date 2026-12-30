@@ -10,6 +10,7 @@ package com.byteflipper.everbook.presentation.settings
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -19,6 +20,7 @@ import com.byteflipper.everbook.domain.translation.TranslationFeature
 import com.byteflipper.everbook.presentation.core.components.common.EdgeToEdgeContentBox
 import com.byteflipper.everbook.presentation.core.components.common.LazyColumnWithScrollbar
 import com.byteflipper.everbook.presentation.core.components.common.adaptiveEdgeToEdgeContentPadding
+import com.byteflipper.everbook.presentation.settings.components.SettingsSubcategory
 import com.byteflipper.everbook.ui.settings.PrivacySettingsEntry
 
 @Composable
@@ -41,94 +43,99 @@ fun SettingsLayout(
             state = listState,
             contentPadding = adaptiveEdgeToEdgeContentPadding(
                 scaffoldPadding = paddingValues,
-                top = 16.dp,
                 bottom = 16.dp
             )
         ) {
-        item {
-            SettingsLayoutItem(
-                index = 0,
-                icon = R.drawable.ic_display_settings_rounded_24px,
-                title = stringResource(id = R.string.general_settings),
-                description = stringResource(id = R.string.general_settings_desc)
+            SettingsSubcategory(
+                titleColor = { MaterialTheme.colorScheme.primary },
+                title = { stringResource(id = R.string.settings_section_interface) },
+                showTitle = true,
+                showDivider = true
             ) {
-                navigateToGeneralSettings()
-            }
-        }
+                item {
+                    SettingsLayoutItem(
+                        icon = R.drawable.ic_display_settings_rounded_24px,
+                        title = stringResource(id = R.string.general_settings),
+                        description = stringResource(id = R.string.general_settings_desc),
+                        onClick = navigateToGeneralSettings
+                    )
+                }
 
-        item {
-            SettingsLayoutItem(
-                index = 1,
-                icon = R.drawable.ic_palette_rounded_24px,
-                title = stringResource(id = R.string.appearance_settings),
-                description = stringResource(id = R.string.appearance_settings_desc)
-            ) {
-                navigateToAppearanceSettings()
-            }
-        }
-
-        item {
-            SettingsLayoutItem(
-                index = 2,
-                icon = R.drawable.ic_local_library_rounded_24px,
-                title = stringResource(id = R.string.library_settings),
-                description = stringResource(id = R.string.library_settings_desc)
-            ) {
-                navigateToLibrarySettings()
-            }
-        }
-
-        item {
-            SettingsLayoutItem(
-                index = 3,
-                icon = R.drawable.ic_menu_book_rounded_24px,
-                title = stringResource(id = R.string.reader_settings),
-                description = stringResource(id = R.string.reader_settings_desc)
-            ) {
-                navigateToReaderSettings()
-            }
-        }
-
-        item {
-            SettingsLayoutItem(
-                index = 4,
-                icon = R.drawable.ic_record_voice_over_rounded_24px,
-                title = stringResource(id = R.string.tts_settings),
-                description = stringResource(id = R.string.tts_settings_desc)
-            ) {
-                navigateToTtsSettings()
-            }
-        }
-
-        item {
-            SettingsLayoutItem(
-                index = 5,
-                icon = R.drawable.ic_explore_rounded_24px,
-                title = stringResource(id = R.string.browse_settings),
-                description = stringResource(id = R.string.browse_settings_desc)
-            ) {
-                navigateToBrowseSettings()
-            }
-        }
-
-        if (TranslationFeature.INLINE_TRANSLATION_ENABLED) {
-            item {
-                SettingsLayoutItem(
-                    index = 6,
-                    icon = R.drawable.ic_language_rounded_24px,
-                    title = stringResource(id = R.string.translator_settings),
-                    description = stringResource(id = R.string.translator_settings_desc)
-                ) {
-                    navigateToTranslatorSettings()
+                item {
+                    SettingsLayoutItem(
+                        icon = R.drawable.ic_palette_rounded_24px,
+                        title = stringResource(id = R.string.appearance_settings),
+                        description = stringResource(id = R.string.appearance_settings_desc),
+                        onClick = navigateToAppearanceSettings
+                    )
                 }
             }
-        }
 
-            item {
-                PrivacySettingsEntry(
-                    index = if (TranslationFeature.INLINE_TRANSLATION_ENABLED) 7 else 6,
-                    navigateToPrivacySettings = navigateToPrivacySettings
-                )
+            SettingsSubcategory(
+                titleColor = { MaterialTheme.colorScheme.primary },
+                title = { stringResource(id = R.string.settings_section_reading) },
+                showTitle = true,
+                showDivider = true
+            ) {
+                item {
+                    SettingsLayoutItem(
+                        icon = R.drawable.ic_local_library_rounded_24px,
+                        title = stringResource(id = R.string.library_settings),
+                        description = stringResource(id = R.string.library_settings_desc),
+                        onClick = navigateToLibrarySettings
+                    )
+                }
+
+                item {
+                    SettingsLayoutItem(
+                        icon = R.drawable.ic_menu_book_rounded_24px,
+                        title = stringResource(id = R.string.reader_settings),
+                        description = stringResource(id = R.string.reader_settings_desc),
+                        onClick = navigateToReaderSettings
+                    )
+                }
+
+                item {
+                    SettingsLayoutItem(
+                        icon = R.drawable.ic_record_voice_over_rounded_24px,
+                        title = stringResource(id = R.string.tts_settings),
+                        description = stringResource(id = R.string.tts_settings_desc),
+                        onClick = navigateToTtsSettings
+                    )
+                }
+
+                if (TranslationFeature.INLINE_TRANSLATION_ENABLED) {
+                    item {
+                        SettingsLayoutItem(
+                            icon = R.drawable.ic_language_rounded_24px,
+                            title = stringResource(id = R.string.translator_settings),
+                            description = stringResource(id = R.string.translator_settings_desc),
+                            onClick = navigateToTranslatorSettings
+                        )
+                    }
+                }
+            }
+
+            SettingsSubcategory(
+                titleColor = { MaterialTheme.colorScheme.primary },
+                title = { stringResource(id = R.string.settings_section_files_privacy) },
+                showTitle = true,
+                showDivider = false
+            ) {
+                item {
+                    SettingsLayoutItem(
+                        icon = R.drawable.ic_explore_rounded_24px,
+                        title = stringResource(id = R.string.browse_settings),
+                        description = stringResource(id = R.string.browse_settings_desc),
+                        onClick = navigateToBrowseSettings
+                    )
+                }
+
+                item {
+                    PrivacySettingsEntry(
+                        navigateToPrivacySettings = navigateToPrivacySettings
+                    )
+                }
             }
         }
     }

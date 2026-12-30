@@ -49,7 +49,7 @@ fun TtsFishApiKeyOption() {
         FishApiKeyHelpDialog(onDismiss = { showHelp = false })
     }
 
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
         SettingsSubcategoryTitle(
             title = stringResource(id = R.string.tts_fish_api_key_option),
             padding = 0.dp,

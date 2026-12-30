@@ -95,11 +95,11 @@ fun ColorPresetOption(
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp)
+            .padding(vertical = 12.dp)
     ) {
         SettingsSubcategoryTitle(
             title = stringResource(id = R.string.color_preset_option),
-            padding = 18.dp
+            padding = 16.dp
         )
         Spacer(modifier = Modifier.height(10.dp))
         LazyRow(
@@ -107,7 +107,7 @@ fun ColorPresetOption(
             state = state.value.colorPresetListState,
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
-            contentPadding = PaddingValues(horizontal = 18.dp)
+            contentPadding = PaddingValues(horizontal = 16.dp)
         ) {
             itemsIndexed(
                 state.value.colorPresets,
@@ -152,7 +152,7 @@ fun ColorPresetOption(
         Column(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp)
+                .padding(horizontal = 16.dp)
                 .clip(MaterialTheme.shapes.large)
                 .background(backgroundColor)
         ) {

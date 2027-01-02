@@ -704,7 +704,6 @@
     <string name="credits_option_desc">See acknowledgements and project credits</string>
     <string name="help_translate_option_desc">Help make EverBook available in more languages</string>
     <string name="support_development_option_desc">Support the project and future EverBook updates</string>
-    <string name="slava_ukraini">Slava Ukraini!</string>
 
     <!-- Badges -->
     <string name="reddit_badge" translatable="false">Reddit</string>

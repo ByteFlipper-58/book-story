@@ -8,59 +8,42 @@
 package com.byteflipper.everbook.presentation.about
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.byteflipper.everbook.R
 import com.byteflipper.everbook.presentation.core.constants.provideAboutBadges
-import com.byteflipper.everbook.presentation.core.util.showToast
 import com.byteflipper.everbook.ui.about.AboutEvent
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AboutBadges(
     navigateToBrowserPage: (AboutEvent.OnNavigateToBrowserPage) -> Unit
 ) {
     val context = LocalContext.current
+    val badges = remember { provideAboutBadges() }
 
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.Center
+    FlowRow(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        LazyRow(
-            Modifier.padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(13.dp)
-        ) {
-            items(
-                provideAboutBadges(),
-                key = { it.id }
-            ) { badge ->
-                AboutBadgeItem(badge = badge) {
-                    when (badge.id) {
-                        "tryzub" -> {
-                            context.getString(R.string.slava_ukraini)
-                                .showToast(context = context, longToast = false)
-                        }
-
-                        else -> {
-                            badge.url?.let {
-                                navigateToBrowserPage(
-                                    AboutEvent.OnNavigateToBrowserPage(
-                                        page = it,
-                                        context = context
-                                    )
-                                )
-                            }
-                        }
-                    }
-                }
+        badges.forEach { badge ->
+            AboutBadgeItem(badge = badge) {
+                navigateToBrowserPage(
+                    AboutEvent.OnNavigateToBrowserPage(
+                        page = badge.url,
+                        context = context
+                    )
+                )
             }
         }
     }

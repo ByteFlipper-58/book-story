@@ -7,18 +7,22 @@
 
 package com.byteflipper.everbook.presentation.help
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.byteflipper.everbook.domain.util.Position
 import com.byteflipper.everbook.presentation.core.components.common.EdgeToEdgeContentBox
 import com.byteflipper.everbook.presentation.core.components.common.LazyColumnWithScrollbar
 import com.byteflipper.everbook.presentation.core.components.common.adaptiveEdgeToEdgeContentPadding
 import com.byteflipper.everbook.presentation.core.constants.provideHelpTips
+import com.byteflipper.everbook.presentation.settings.components.SettingsCardGap
+import com.byteflipper.everbook.presentation.settings.components.SettingsSectionHorizontalPadding
+import com.byteflipper.everbook.presentation.settings.components.settingsSegmentedShape
 
 @Composable
 fun HelpLayout(
@@ -26,6 +30,8 @@ fun HelpLayout(
     listState: LazyListState,
     showBottomScrim: Boolean = true
 ) {
+    val helpTips = remember { provideHelpTips() }
+
     EdgeToEdgeContentBox(
         paddingValues = paddingValues,
         showBottomScrim = showBottomScrim
@@ -34,23 +40,25 @@ fun HelpLayout(
             parentModifier = Modifier.fillMaxSize(),
             modifier = Modifier.fillMaxSize(),
             state = listState,
+            verticalArrangement = Arrangement.spacedBy(SettingsCardGap),
             contentPadding = adaptiveEdgeToEdgeContentPadding(
                 scaffoldPadding = paddingValues,
-                top = 16.dp,
-                bottom = 16.dp
+                start = SettingsSectionHorizontalPadding,
+                top = 12.dp,
+                end = SettingsSectionHorizontalPadding,
+                bottom = 24.dp
             )
         ) {
             itemsIndexed(
-                provideHelpTips(),
+                items = helpTips,
                 key = { _, helpTip -> helpTip.title }
             ) { index, helpTip ->
                 HelpItem(
                     helpTip = helpTip,
-                    position = when (index) {
-                        0 -> Position.TOP
-                        provideHelpTips().lastIndex -> Position.BOTTOM
-                        else -> Position.CENTER
-                    }
+                    shape = settingsSegmentedShape(
+                        index = index,
+                        count = helpTips.size
+                    )
                 )
             }
         }

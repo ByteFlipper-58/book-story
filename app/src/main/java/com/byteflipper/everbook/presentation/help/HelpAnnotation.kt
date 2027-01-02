@@ -20,8 +20,8 @@ fun AnnotatedString.Builder.HelpAnnotation(
 ) {
     withStyle(
         style = SpanStyle(
-            color = MaterialTheme.colorScheme.tertiary,
-            fontWeight = FontWeight.Medium
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.SemiBold
         )
     ) {
         block()

@@ -14,35 +14,30 @@ fun provideAboutBadges() = listOf(
     Badge(
         id = "x",
         drawable = R.drawable.x_logo,
-        imageVector = null,
         contentDescription = R.string.x_content_desc,
         url = "https://www.x.com/byteflipper"
     ),
     Badge(
         id = "vk",
         drawable = R.drawable.vk_24,
-        imageVector = null,
         contentDescription = R.string.vk_content_desc,
         url = "https://vk.com/byteflipper/"
     ),
     Badge(
         id = "byteflipper",
         drawable = R.drawable.byteflipper_logo,
-        imageVector = null,
         contentDescription = R.string.byteflipper_site_content_desc,
         url = "https://byteflipper.com"
     ),
     Badge(
         id = "telegram",
         drawable = R.drawable.telegram_24,
-        imageVector = null,
         contentDescription = R.string.telegram_chennel_content_desc,
         url = "https://t.me/ByteFlipper"
     ),
     Badge(
         id = "github_profile",
         drawable = R.drawable.ic_person_rounded_24px,
-        imageVector = null,
         contentDescription = R.string.github_profile_content_desc,
         url = "https://www.github.com/ByteFlipper-58"
     ),

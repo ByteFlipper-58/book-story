@@ -48,8 +48,7 @@ fun ChangelogScaffold(
             state = state,
             paddingValues = paddingValues,
             listState = listState,
-            onEvent = onEvent,
-            navigateBack = navigateBack
+            onEvent = onEvent
         )
     }
 }

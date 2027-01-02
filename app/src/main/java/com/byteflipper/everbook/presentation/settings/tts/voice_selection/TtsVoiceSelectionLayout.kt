@@ -9,12 +9,19 @@
 
 package com.byteflipper.everbook.presentation.settings.tts.voice_selection
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -32,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -47,7 +55,6 @@ import com.byteflipper.everbook.presentation.core.components.common.FloatingSegm
 import com.byteflipper.everbook.presentation.core.components.common.LocalEdgeToEdgeTopInset
 import com.byteflipper.everbook.presentation.core.components.common.adaptiveHorizontalEdgePadding
 import com.byteflipper.everbook.presentation.core.components.common.bottomEdgeToEdgeInsets
-import com.byteflipper.everbook.presentation.core.components.common.horizontalEdgeToEdgeInsets
 import com.byteflipper.everbook.presentation.core.components.top_bar.collapsibleTopAppBarScrollBehavior
 import com.byteflipper.everbook.ui.settings.TtsVoiceSelectionState
 
@@ -70,6 +77,7 @@ fun TtsVoiceSelectionLayout(
 ) {
     val (scrollBehavior, listState) = TopAppBarDefaults.collapsibleTopAppBarScrollBehavior()
     val density = LocalDensity.current
+    val compactHeight = LocalConfiguration.current.screenHeightDp < 480
     var topOverlayHeightPx by remember { mutableIntStateOf(0) }
     var bottomOverlayHeightPx by remember { mutableIntStateOf(0) }
     var previousProviderId by remember { mutableStateOf(state.providerId) }
@@ -97,18 +105,22 @@ fun TtsVoiceSelectionLayout(
         }
     }
 
+    val bottomSafeInsets = bottomEdgeToEdgeInsets(includeIme = false)
+    val navBarBottom = bottomSafeInsets.asPaddingValues().calculateBottomPadding()
+    val imeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+    val imeVisible = imeBottom > 48.dp
+
     val topContentPadding = if (topOverlayHeightPx > 0) {
         with(density) { topOverlayHeightPx.toDp() } + 4.dp
     } else {
-        68.dp
+        if (compactHeight) 62.dp else 68.dp
     }
-    val bottomContentPadding = if (bottomOverlayHeightPx > 0) {
-        with(density) { bottomOverlayHeightPx.toDp() } + 8.dp
+    val bottomOverlayHeight = if (bottomOverlayHeightPx > 0) {
+        with(density) { bottomOverlayHeightPx.toDp() }
     } else {
-        96.dp
+        navBarBottom + if (compactHeight) 66.dp else 74.dp
     }
-    val bottomSafeInsets = horizontalEdgeToEdgeInsets()
-        .union(bottomEdgeToEdgeInsets(includeIme = true))
+    val listBottomPadding = maxOf(bottomOverlayHeight + 8.dp, imeBottom + 12.dp)
 
     Box(modifier = Modifier.fillMaxSize()) {
         Scaffold(
@@ -138,14 +150,17 @@ fun TtsVoiceSelectionLayout(
                         state = state,
                         listState = listState,
                         topContentPadding = totalTopInset,
-                        bottomContentPadding = bottomContentPadding,
+                        bottomContentPadding = listBottomPadding,
                         onPreview = onPreview,
                         onSelect = onSelect,
                         onClearSelection = onClearSelection
                     )
 
                     EdgeToEdgeTopScrim(
-                        topBarHeight = topBarHeight + (if (topOverlayHeightPx > 0) with(density) { topOverlayHeightPx.toDp() } else 64.dp)
+                        topBarHeight = topBarHeight + (
+                            if (topOverlayHeightPx > 0) with(density) { topOverlayHeightPx.toDp() }
+                            else if (compactHeight) 58.dp else 64.dp
+                        )
                     )
 
                     Box(
@@ -157,8 +172,8 @@ fun TtsVoiceSelectionLayout(
                             .padding(
                                 start = edgeStart + 16.dp,
                                 end = edgeEnd + 16.dp,
-                                top = 8.dp,
-                                bottom = 6.dp
+                                top = if (compactHeight) 4.dp else 8.dp,
+                                bottom = if (compactHeight) 4.dp else 6.dp
                             )
                     ) {
                         FloatingSearchBar(
@@ -168,7 +183,11 @@ fun TtsVoiceSelectionLayout(
                     }
 
                     EdgeToEdgeBottomScrim(
-                        minHeight = bottomContentPadding.coerceAtMost(96.dp)
+                        minHeight = if (imeVisible) {
+                            0.dp
+                        } else {
+                            (bottomOverlayHeight + 16.dp).coerceAtMost(156.dp)
+                        }
                     )
 
                     val providerOptions = listOf(
@@ -182,19 +201,32 @@ fun TtsVoiceSelectionLayout(
                         )
                     )
 
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .onSizeChanged { bottomOverlayHeightPx = it.height }
-                            .windowInsetsPadding(bottomSafeInsets)
-                            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 14.dp)
+                    AnimatedVisibility(
+                        visible = !imeVisible,
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                        enter = fadeIn(tween(180)) + slideInVertically(tween(220)) { it / 2 },
+                        exit = fadeOut(tween(140)) + slideOutVertically(tween(180)) { it / 2 }
                     ) {
-                        FloatingSegmentedIsland(
-                            options = providerOptions,
-                            selectedValue = state.providerId,
-                            onSelect = onChangeProvider,
-                            equalWidth = true
-                        )
+                        Box(
+                            modifier = Modifier
+                                .onSizeChanged {
+                                    if (it.height > 0) bottomOverlayHeightPx = it.height
+                                }
+                                .windowInsetsPadding(bottomSafeInsets)
+                                .padding(
+                                    start = edgeStart + 24.dp,
+                                    end = edgeEnd + 24.dp,
+                                    top = if (compactHeight) 4.dp else 8.dp,
+                                    bottom = if (compactHeight) 10.dp else 14.dp
+                                )
+                        ) {
+                            FloatingSegmentedIsland(
+                                options = providerOptions,
+                                selectedValue = state.providerId,
+                                onSelect = onChangeProvider,
+                                equalWidth = true
+                            )
+                        }
                     }
                 }
             }

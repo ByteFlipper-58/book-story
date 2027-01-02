@@ -520,7 +520,31 @@ data class ReaderScreen(val bookId: Int, val audioChapter: String? = null, val a
                 pdfScreenModel.resetScreen()
             }
         }
+        var restoredBarsForVoiceSelection by remember { mutableStateOf(false) }
+        LaunchedEffect(showVoiceSelection, activePdfMode) {
+            val showingVoiceOverlay = showVoiceSelection && !activePdfMode
+            if (showingVoiceOverlay) {
+                restoredBarsForVoiceSelection = true
+                WindowCompat.getInsetsController(
+                    activity.window,
+                    activity.window.decorView
+                ).show(WindowInsetsCompat.Type.systemBars())
+            } else if (restoredBarsForVoiceSelection) {
+                restoredBarsForVoiceSelection = false
+                if (!activePdfMode) {
+                    screenModel.onEvent(
+                        ReaderEvent.OnMenuVisibility(
+                            show = state.value.showMenu,
+                            fullscreenMode = mainState.value.fullscreen,
+                            saveCheckpoint = false,
+                            activity = activity
+                        )
+                    )
+                }
+            }
+        }
         LaunchedEffect(mainState.value.fullscreen) {
+            if (showVoiceSelection && !activePdfMode) return@LaunchedEffect
             if (activePdfMode) {
                 pdfScreenModel.onEvent(
                     PdfReaderEvent.OnMenuVisibility(

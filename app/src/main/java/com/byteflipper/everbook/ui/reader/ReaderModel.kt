@@ -1170,6 +1170,11 @@ class ReaderModel @Inject constructor(
                             throwable
                         )
                     }
+                    runCatching {
+                        if (ttsPlaybackStore.load()?.textSource?.translationId == target.id) {
+                            ttsPlaybackStore.clear()
+                        }
+                    }
                     refreshBookTranslations(_state.value.book.id)
                 }
 
@@ -1730,32 +1735,42 @@ class ReaderModel @Inject constructor(
         }
 
         val current = _state.value
-        val saved = ttsPlaybackStore.load()?.takeIf {
-            ttsController.state.value.totalUnits == 0 &&
-                it.bookId == current.book.id && it.readerTextIndex == current.book.scrollIndex
-        }
-        val source = saved?.textSource ?: com.byteflipper.everbook.domain.tts.TtsTextSource(
+        val liveSource = com.byteflipper.everbook.domain.tts.TtsTextSource(
             translationId = current.bookTranslation.activeTranslationId.takeIf {
                 !settings.preferOriginal && current.bookTranslation.isTranslatedBookVisible
             }
         )
-        val speakText = if (saved != null) {
-            try {
-                ttsTextSourceResolver.resolve(current.book.id,
-                    current.originalText.ifEmpty { current.text }, source)
-            } catch (error: kotlinx.coroutines.CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                withContext(Dispatchers.Main) {
-                    (error.message ?: "Saved TTS text is unavailable")
-                        .showToast(application, longToast = true)
-                }
-                return
-            }
-        } else if (settings.preferOriginal && current.originalText.isNotEmpty()) {
+        val liveText = if (settings.preferOriginal && current.originalText.isNotEmpty()) {
             current.originalText
         } else {
             current.text
+        }
+        val saved = ttsPlaybackStore.load()?.takeIf {
+            ttsController.state.value.totalUnits == 0 &&
+                it.bookId == current.book.id &&
+                it.readerTextIndex == current.book.scrollIndex &&
+                it.textSource.translationId == liveSource.translationId
+        }
+        var effectiveSource = saved?.textSource ?: liveSource
+        var resumeSnapshot = saved
+        val speakText = if (saved != null) {
+            try {
+                ttsTextSourceResolver.resolve(
+                    current.book.id,
+                    current.originalText.ifEmpty { current.text },
+                    saved.textSource
+                )
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.w(BOOK_TRANSLATION_LOG, "Discarding stale TTS resume snapshot", error)
+                runCatching { ttsPlaybackStore.clear() }
+                effectiveSource = liveSource
+                resumeSnapshot = null
+                liveText
+            }
+        } else {
+            liveText
         }
         if (speakText.isEmpty()) {
             withContext(Dispatchers.Main) {
@@ -1779,8 +1794,8 @@ class ReaderModel @Inject constructor(
             coverArtBytes = coverArtBytes,
             text = speakText,
             startReaderTextIndex = current.book.scrollIndex.coerceAtLeast(0),
-            textSource = source,
-            resumeSnapshot = saved
+            textSource = effectiveSource,
+            resumeSnapshot = resumeSnapshot
         )
         if (!loaded) return
         ttsPlaybackStarter.start(application)

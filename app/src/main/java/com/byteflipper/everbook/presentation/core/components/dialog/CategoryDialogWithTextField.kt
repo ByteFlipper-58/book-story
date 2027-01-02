@@ -6,37 +6,33 @@
  */
 
 package com.byteflipper.everbook.presentation.core.components.dialog
-import androidx.annotation.DrawableRes
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
-import com.byteflipper.everbook.R
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
-import androidx.compose.ui.graphics.vector.ImageVector
 
 @Composable
 fun CategoryDialogWithTextField(
     title: String,
     placeholder: String,
     initialValue: String,
-    @androidx.annotation.DrawableRes icon: Int? = null,
+    @DrawableRes icon: Int? = null,
     description: String? = null,
     lengthLimit: Int = 50,
     editable: Boolean = true,
@@ -72,13 +68,14 @@ fun CategoryDialogWithTextField(
                 OutlinedTextField(
                     value = state.value,
                     onValueChange = {
-                        if (it.text.length < lengthLimit || it.text.length < state.value.text.length) {
+                        if (it.text.length <= lengthLimit || it.text.length < state.value.text.length) {
                             state.value = it
                         }
                     },
                     keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences),
+                    shape = DialogTextFieldShape,
                     modifier = Modifier
-                        .padding(horizontal = 24.dp)
+                        .padding(horizontal = 20.dp)
                         .fillMaxWidth()
                         .focusRequester(focusRequester)
                         .onGloballyPositioned {
@@ -87,17 +84,24 @@ fun CategoryDialogWithTextField(
                                 focused.value = true
                             }
                         },
-                    colors = TextFieldDefaults.colors(
-                        errorContainerColor = Color.Transparent,
-                        focusedContainerColor = Color.Transparent,
-                        disabledContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent
-                    ),
+                    colors = dialogOutlinedTextFieldColors(),
                     placeholder = {
                         StyledText(
                             text = placeholder,
                             maxLines = 1
                         )
+                    },
+                    supportingText = if (editable && lengthLimit < Int.MAX_VALUE) {
+                        {
+                            StyledText(
+                                text = "${state.value.text.length} / $lengthLimit",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            )
+                        }
+                    } else {
+                        null
                     },
                     singleLine = true,
                     enabled = editable,

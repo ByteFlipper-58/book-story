@@ -35,6 +35,7 @@ fun HistoryDeleteWholeHistoryDialog(
                 )
             )
         },
-        withContent = false
+        withContent = false,
+        destructive = true
     )
 }

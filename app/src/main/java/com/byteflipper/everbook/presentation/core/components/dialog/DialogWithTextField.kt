@@ -9,16 +9,17 @@ package com.byteflipper.everbook.presentation.core.components.dialog
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
@@ -67,13 +68,14 @@ fun DialogWithTextField(
                 OutlinedTextField(
                     value = state.value,
                     onValueChange = {
-                        if (it.text.length < lengthLimit || it.text.length < state.value.text.length) {
+                        if (it.text.length <= lengthLimit || it.text.length < state.value.text.length) {
                             state.value = it
                         }
                     },
                     keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences),
+                    shape = DialogTextFieldShape,
                     modifier = Modifier
-                        .padding(horizontal = 24.dp)
+                        .padding(horizontal = 20.dp)
                         .fillMaxWidth()
                         .focusRequester(focusRequester)
                         .onGloballyPositioned {
@@ -82,20 +84,38 @@ fun DialogWithTextField(
                                 focused.value = true
                             }
                         },
-                    colors = TextFieldDefaults.colors(
-                        errorContainerColor = Color.Transparent,
-                        focusedContainerColor = Color.Transparent,
-                        disabledContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent
-                    ),
+                    colors = dialogOutlinedTextFieldColors(),
                     placeholder = {
                         StyledText(
                             text = initialValue,
                             maxLines = 1
                         )
+                    },
+                    supportingText = if (lengthLimit < Int.MAX_VALUE) {
+                        {
+                            StyledText(
+                                text = "${state.value.text.length} / $lengthLimit",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            )
+                        }
+                    } else {
+                        null
                     }
                 )
             }
         }
     )
 }
+
+internal val DialogTextFieldShape = RoundedCornerShape(16.dp)
+
+@Composable
+internal fun dialogOutlinedTextFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.6f),
+    errorContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
+)

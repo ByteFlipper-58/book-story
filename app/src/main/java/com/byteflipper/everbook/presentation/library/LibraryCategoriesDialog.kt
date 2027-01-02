@@ -8,25 +8,15 @@
 package com.byteflipper.everbook.presentation.library
 
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Checkbox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.library.category.CategoryWithBooks
+import com.byteflipper.everbook.presentation.core.components.dialog.CheckableDialogItem
 import com.byteflipper.everbook.presentation.core.components.dialog.Dialog
-import com.byteflipper.everbook.presentation.core.components.common.StyledText
 import com.byteflipper.everbook.ui.library.LibraryEvent
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.clickable
 
 @Composable
 fun LibraryCategoriesDialog(
@@ -51,22 +41,17 @@ fun LibraryCategoriesDialog(
         },
         withContent = true,
         items = {
-            items(categories.filter { it.id != 0 }) { cat ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            if (selectedIds.contains(cat.id)) selectedIds.remove(cat.id)
-                            else selectedIds.add(cat.id)
-                        }
-                        .padding(horizontal = 24.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Checkbox(checked = selectedIds.contains(cat.id), onCheckedChange = null)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    StyledText(text = cat.title.asString())
-                }
+            items(categories.filter { it.id != 0 }, key = { it.id }) { cat ->
+                val isSelected = selectedIds.contains(cat.id)
+                CheckableDialogItem(
+                    checked = isSelected,
+                    title = cat.title.asString(),
+                    onToggle = {
+                        if (isSelected) selectedIds.remove(cat.id)
+                        else selectedIds.add(cat.id)
+                    }
+                )
             }
         }
     )
-} 
+}

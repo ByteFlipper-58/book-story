@@ -40,6 +40,7 @@ fun LibraryDeleteDialog(
                 )
             )
         },
-        withContent = false
+        withContent = false,
+        destructive = true
     )
 }

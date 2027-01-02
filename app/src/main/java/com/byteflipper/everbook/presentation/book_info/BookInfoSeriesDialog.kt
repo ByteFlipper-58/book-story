@@ -13,14 +13,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -29,6 +27,8 @@ import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.library.book.Book
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
 import com.byteflipper.everbook.presentation.core.components.dialog.Dialog
+import com.byteflipper.everbook.presentation.core.components.dialog.DialogTextFieldShape
+import com.byteflipper.everbook.presentation.core.components.dialog.dialogOutlinedTextFieldColors
 import com.byteflipper.everbook.ui.book_info.BookInfoEvent
 
 @Composable
@@ -61,10 +61,13 @@ fun BookInfoSeriesDialog(
         withContent = true,
         items = {
             item {
+                val fieldColors = dialogOutlinedTextFieldColors()
+
                 OutlinedTextField(
                     value = seriesName,
                     onValueChange = { if (it.length <= 120) seriesName = it },
                     singleLine = true,
+                    shape = DialogTextFieldShape,
                     keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences),
                     label = {
                         StyledText(text = stringResource(id = R.string.series_name_label), maxLines = 1)
@@ -73,24 +76,19 @@ fun BookInfoSeriesDialog(
                         StyledText(text = stringResource(id = R.string.series_name_hint), maxLines = 1)
                     },
                     modifier = Modifier
-                        .padding(horizontal = 24.dp)
+                        .padding(horizontal = 20.dp)
                         .fillMaxWidth(),
-                    colors = TextFieldDefaults.colors(
-                        errorContainerColor = Color.Transparent,
-                        focusedContainerColor = Color.Transparent,
-                        disabledContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent
-                    )
+                    colors = fieldColors
                 )
-            }
 
-            item {
                 Spacer(modifier = Modifier.height(12.dp))
+
                 OutlinedTextField(
                     value = seriesNumber,
                     onValueChange = { if (it.length <= 16) seriesNumber = it },
                     singleLine = true,
                     enabled = seriesName.isNotBlank(),
+                    shape = DialogTextFieldShape,
                     label = {
                         StyledText(text = stringResource(id = R.string.series_number_label), maxLines = 1)
                     },
@@ -98,14 +96,9 @@ fun BookInfoSeriesDialog(
                         StyledText(text = stringResource(id = R.string.series_number_hint), maxLines = 1)
                     },
                     modifier = Modifier
-                        .padding(horizontal = 24.dp)
+                        .padding(horizontal = 20.dp)
                         .fillMaxWidth(),
-                    colors = TextFieldDefaults.colors(
-                        errorContainerColor = Color.Transparent,
-                        focusedContainerColor = Color.Transparent,
-                        disabledContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent
-                    )
+                    colors = fieldColors
                 )
             }
         }

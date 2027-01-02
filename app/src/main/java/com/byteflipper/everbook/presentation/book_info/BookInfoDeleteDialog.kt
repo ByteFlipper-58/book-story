@@ -31,6 +31,7 @@ fun BookInfoDeleteDialog(
         onDismiss = { dismissDialog(BookInfoEvent.OnDismissDialog) },
         withContent = false,
         actionEnabled = true,
+        destructive = true,
         onAction = {
             actionDeleteDialog(
                 BookInfoEvent.OnActionDeleteDialog(

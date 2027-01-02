@@ -66,14 +66,14 @@ fun horizontalEdgeToEdgeInsets(): WindowInsets =
  * Bottom safe window insets for full-bleed scrollable screens, optionally including the IME.
  */
 @Composable
-fun bottomEdgeToEdgeInsets(includeIme: Boolean = false): WindowInsets =
-    if (includeIme) {
-        WindowInsets.navigationBars
-            .union(WindowInsets.ime)
-            .only(WindowInsetsSides.Bottom)
+fun bottomEdgeToEdgeInsets(includeIme: Boolean = false): WindowInsets {
+    val base = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
+    return if (includeIme) {
+        base.union(WindowInsets.ime).only(WindowInsetsSides.Bottom)
     } else {
-        WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)
+        base.only(WindowInsetsSides.Bottom)
     }
+}
 
 @Composable
 private fun currentWindowSizeDp(): Pair<Dp, Dp> {
@@ -145,15 +145,15 @@ fun topBarEdgeToEdgeInsets(): WindowInsets {
     val rawEnd = horizontalSafe.calculateEndPadding(layoutDirection)
     val (windowWidth, _) = currentWindowSizeDp()
     val isWide = windowWidth >= 600.dp
+    val topSafe = WindowInsets.statusBars
+        .union(WindowInsets.displayCutout)
+        .only(WindowInsetsSides.Top)
 
     return if (isWide) {
         val symmetric = maxOf(rawStart, rawEnd)
-        WindowInsets.statusBars
-            .only(WindowInsetsSides.Top)
-            .union(WindowInsets(left = symmetric, right = symmetric))
+        topSafe.union(WindowInsets(left = symmetric, right = symmetric))
     } else {
-        WindowInsets.statusBars
-            .union(horizontalEdgeToEdgeInsets())
+        topSafe.union(horizontalEdgeToEdgeInsets())
     }
 }
 
@@ -234,7 +234,7 @@ fun BoxScope.EdgeToEdgeBottomScrim(
     scrimColor: Color = MaterialTheme.colorScheme.surface,
     minHeight: Dp = 0.dp
 ) {
-    val navBarBottom = WindowInsets.navigationBars
+    val navBarBottom = bottomEdgeToEdgeInsets(includeIme = false)
         .asPaddingValues()
         .calculateBottomPadding()
     val scrimHeight = maxOf(navBarBottom + 26.dp, 40.dp, minHeight)

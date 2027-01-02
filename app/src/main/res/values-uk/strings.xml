@@ -699,6 +699,8 @@
     <string name="book_translation_ready">Переклад кешується</string>
     <string name="book_translation_show_translation">Показати переклад</string>
     <string name="book_translation_show_original">Показати оригінал</string>
+    <string name="book_translation_mode_original">Оригінал</string>
+    <string name="book_translation_mode_translated">Переклад</string>
     <string name="book_translation_applying">Початковий переклад</string>
     <string name="book_translation_indicator">Переклад увімкнено</string>
     <string name="book_translation_google_rate_limited">Google тимчасово обмежив переклад</string>

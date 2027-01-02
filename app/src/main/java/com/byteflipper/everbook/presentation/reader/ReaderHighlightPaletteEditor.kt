@@ -6,7 +6,6 @@
  */
 
 package com.byteflipper.everbook.presentation.reader
-import androidx.compose.ui.res.painterResource
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,13 +16,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,7 +39,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.reader.HighlightPalette
@@ -79,33 +83,72 @@ fun ReaderHighlightPaletteEditor(
     ModalBottomSheet(
         onDismissRequest = { dismiss(selectedColor.toArgb()) },
         sheetGesturesEnabled = true,
-        skipPartiallyExpanded = false
+        skipPartiallyExpanded = true
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(max = 620.dp)
+                .heightIn(max = 640.dp)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .navigationBarsPadding()
+                .padding(horizontal = 18.dp)
+                .padding(top = 4.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = stringResource(R.string.highlight_palette_title),
-                style = MaterialTheme.typography.titleLarge
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.secondaryContainer,
+                    modifier = Modifier.size(38.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_palette_rounded_24px),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(R.string.highlight_palette_title),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                ) {
+                    Text(
+                        text = "${workingColors.size}/${HighlightPalette.maxSize}",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            fontFeatureSettings = "tnum"
+                        ),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+            }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
-                    .padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 workingColors.forEachIndexed { index, argb ->
                     ReaderHighlightColorSwatch(
                         color = Color(argb),
                         selected = index == selectedIndex,
-                        size = 40.dp,
+                        size = 42.dp,
                         onClick = { selectedIndex = index }
                     )
                 }
@@ -113,37 +156,46 @@ fun ReaderHighlightPaletteEditor(
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
+                shape = RoundedCornerShape(24.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
                 Column(
-                    modifier = Modifier.padding(vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    modifier = Modifier.padding(vertical = 14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Box(
                             modifier = Modifier
                                 .size(40.dp)
-                                .background(selectedColor, CircleShape)
-                                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                                .background(selectedColor, RoundedCornerShape(14.dp))
+                                .border(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                                    RoundedCornerShape(14.dp)
+                                )
                         )
-                        Column(modifier = Modifier.padding(start = 12.dp).weight(1f)) {
+                        Column(modifier = Modifier.weight(1f).padding(start = 4.dp)) {
                             Text(
                                 text = stringResource(R.string.highlight_palette_preview),
-                                style = MaterialTheme.typography.titleMedium
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.SemiBold
+                                )
                             )
                             Text(
                                 text = "#%08X".format(selectedColor.toArgb()),
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontFeatureSettings = "tnum"
+                                ),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        IconButton(
+                        FilledTonalIconButton(
                             onClick = {
                                 updateSelected(
                                     Color(
@@ -152,11 +204,19 @@ fun ReaderHighlightPaletteEditor(
                                         blue = Random.nextInt(256)
                                     )
                                 )
-                            }
+                            },
+                            modifier = Modifier.size(38.dp),
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                            )
                         ) {
-                            Icon(painterResource(R.drawable.ic_shuffle_rounded_24px), stringResource(R.string.shuffle_color_preset_content_desc))
+                            Icon(
+                                painterResource(R.drawable.ic_shuffle_rounded_24px),
+                                stringResource(R.string.shuffle_color_preset_content_desc),
+                                modifier = Modifier.size(19.dp)
+                            )
                         }
-                        IconButton(
+                        FilledTonalIconButton(
                             enabled = workingColors.size < HighlightPalette.maxSize,
                             onClick = {
                                 var newColor: Int
@@ -168,18 +228,36 @@ fun ReaderHighlightPaletteEditor(
                                     ).toArgb()
                                 } while (newColor in workingColors)
                                 commit(workingColors + newColor, workingColors.size)
-                            }
+                            },
+                            modifier = Modifier.size(38.dp),
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
                         ) {
-                            Icon(painterResource(R.drawable.ic_add_rounded_24px), stringResource(R.string.highlight_palette_add))
+                            Icon(
+                                painterResource(R.drawable.ic_add_rounded_24px),
+                                stringResource(R.string.highlight_palette_add),
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
-                        IconButton(
+                        FilledTonalIconButton(
                             enabled = workingColors.size > 1,
                             onClick = {
                                 val updated = workingColors.toMutableList().also { it.removeAt(selectedIndex) }
                                 commit(updated, selectedIndex.coerceAtMost(updated.lastIndex))
-                            }
+                            },
+                            modifier = Modifier.size(38.dp),
+                            colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer
+                            )
                         ) {
-                            Icon(painterResource(R.drawable.ic_delete_rounded_24px), stringResource(R.string.delete))
+                            Icon(
+                                painterResource(R.drawable.ic_delete_rounded_24px),
+                                stringResource(R.string.delete),
+                                modifier = Modifier.size(19.dp)
+                            )
                         }
                     }
 

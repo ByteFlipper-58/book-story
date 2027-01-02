@@ -16,14 +16,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import com.byteflipper.everbook.presentation.core.components.progress_indicator.CircularProgressIndicator
 
 @Composable
-fun PdfReaderLoadingPlaceholder() {
+fun PdfReaderLoadingPlaceholder(
+    backgroundColor: Color = MaterialTheme.colorScheme.surface
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.surface),
+            .background(backgroundColor),
         contentAlignment = Alignment.Center
     ) {
         CircularProgressIndicator(

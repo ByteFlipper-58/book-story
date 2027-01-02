@@ -692,6 +692,8 @@
     <string name="book_translation_ready">الترجمة مخزنة مؤقتا</string>
     <string name="book_translation_show_translation">عرض الترجمة</string>
     <string name="book_translation_show_original">عرض الأصلي</string>
+    <string name="book_translation_mode_original">الأصلي</string>
+    <string name="book_translation_mode_translated">الترجمة</string>
     <string name="book_translation_applying">فتح الترجمة</string>
     <string name="book_translation_indicator">الترجمة قيد التشغيل</string>
     <string name="book_translation_google_rate_limited">جوجل محدودة مؤقتا الترجمة</string>

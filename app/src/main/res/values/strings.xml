@@ -274,6 +274,8 @@
     <string name="book_translation_ready">Translation cached</string>
     <string name="book_translation_show_translation">Show translation</string>
     <string name="book_translation_show_original">Show original</string>
+    <string name="book_translation_mode_original">Original</string>
+    <string name="book_translation_mode_translated">Translation</string>
     <string name="book_translation_applying">Opening translation</string>
     <string name="book_translation_indicator">Translation is on</string>
     <string name="book_translation_google_rate_limited">Google temporarily limited translation</string>

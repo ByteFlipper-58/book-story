@@ -695,6 +695,8 @@
     <string name="book_translation_ready">Çeviri önbelleğe alındı</string>
     <string name="book_translation_show_translation">Çeviriyi göster</string>
     <string name="book_translation_show_original">Orijinali göster</string>
+    <string name="book_translation_mode_original">Orijinal</string>
+    <string name="book_translation_mode_translated">Çeviri</string>
     <string name="book_translation_applying">Çeviri açılıyor</string>
     <string name="book_translation_indicator">Çeviri açık</string>
     <string name="book_translation_google_rate_limited">Google çeviriyi geçici olarak sınırladı</string>

@@ -18,18 +18,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun ReaderBottomBarSliderIndicator(
     progress: Float,
-    bookProgress: Float
+    bookProgress: Float,
+    height: Dp = 32.dp
 ) {
     val isOnActivePart = progress < bookProgress
     val markerColor = if (isOnActivePart) {
-        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
+        MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
     } else {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
     }
 
     Row(Modifier.fillMaxWidth()) {
@@ -39,7 +41,7 @@ fun ReaderBottomBarSliderIndicator(
         Box(
             Modifier
                 .width(3.dp)
-                .height(36.dp)
+                .height(height)
                 .background(
                     color = markerColor,
                     shape = RoundedCornerShape(1.5.dp)

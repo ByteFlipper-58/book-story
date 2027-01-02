@@ -694,6 +694,8 @@
     <string name="book_translation_ready">अनुवाद कैश्ड किया गया</string>
     <string name="book_translation_show_translation">अनुवाद दिखाएँ</string>
     <string name="book_translation_show_original">मूल दिखाएं</string>
+    <string name="book_translation_mode_original">मूल</string>
+    <string name="book_translation_mode_translated">अनुवाद</string>
     <string name="book_translation_applying">अनुवाद खोलना</string>
     <string name="book_translation_indicator">अनुवाद चालू है</string>
     <string name="book_translation_google_rate_limited">Google ने अनुवाद को अस्थायी रूप से सीमित कर दिया है</string>

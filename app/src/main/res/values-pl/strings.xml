@@ -697,6 +697,8 @@
     <string name="book_translation_ready">Tłumaczenie w pamięci podręcznej</string>
     <string name="book_translation_show_translation">Pokaż tłumaczenie</string>
     <string name="book_translation_show_original">Pokaż oryginał</string>
+    <string name="book_translation_mode_original">Oryginał</string>
+    <string name="book_translation_mode_translated">Tłumaczenie</string>
     <string name="book_translation_applying">Tłumaczenie otwarcia</string>
     <string name="book_translation_indicator">Tłumaczenie jest włączone</string>
     <string name="book_translation_google_rate_limited">Google tymczasowo ograniczyło tłumaczenie</string>

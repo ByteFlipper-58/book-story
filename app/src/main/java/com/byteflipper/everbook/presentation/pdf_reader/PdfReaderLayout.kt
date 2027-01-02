@@ -24,7 +24,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,7 +34,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -55,6 +55,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
@@ -129,10 +130,25 @@ fun PdfReaderLayout(
         )
     }
 
+    val layoutDirection = LocalLayoutDirection.current
+    val topInset = contentPadding.calculateTopPadding()
+    val bottomInset = contentPadding.calculateBottomPadding()
+    val startInset = contentPadding.calculateStartPadding(layoutDirection)
+    val endInset = contentPadding.calculateEndPadding(layoutDirection)
+
     val modifier = Modifier
         .fillMaxSize()
         .background(backgroundColor)
-        .padding(contentPadding)
+        .then(
+            when (pageDisplayMode) {
+                PdfPageDisplayMode.CONTINUOUS -> Modifier.padding(
+                    start = startInset,
+                    end = endInset
+                )
+
+                PdfPageDisplayMode.PAGED -> Modifier.padding(contentPadding)
+            }
+        )
         .clickable {
             menuVisibility(
                 PdfReaderEvent.OnMenuVisibility(
@@ -148,7 +164,11 @@ fun PdfReaderLayout(
         state = listState,
         flingBehavior = flingBehavior,
         contentPadding = when (pageDisplayMode) {
-            PdfPageDisplayMode.CONTINUOUS -> PaddingValues(vertical = 12.dp)
+            PdfPageDisplayMode.CONTINUOUS -> PaddingValues(
+                top = 16.dp + topInset,
+                bottom = 16.dp + bottomInset
+            )
+
             PdfPageDisplayMode.PAGED -> PaddingValues(0.dp)
         },
         verticalArrangement = when (pageDisplayMode) {
@@ -171,6 +191,7 @@ fun PdfReaderLayout(
                     pageIndex = pageIndex,
                     renderWidthPx = renderWidthPx,
                     pageDisplayMode = pageDisplayMode,
+                    backgroundColor = backgroundColor,
                     zoom = if (
                         pageIndex == activePageIndex &&
                         pageIndex == zoomPageIndex
@@ -220,6 +241,7 @@ private fun PdfReaderPage(
     pageIndex: Int,
     renderWidthPx: Int,
     pageDisplayMode: PdfPageDisplayMode,
+    backgroundColor: Color,
     zoom: Float,
     zoomSessionId: Long,
     pinchZoom: Boolean,
@@ -253,7 +275,7 @@ private fun PdfReaderPage(
                             PdfPageDisplayMode.PAGED -> Modifier.fillMaxSize()
                         }
                     )
-                    .background(MaterialTheme.colorScheme.surface),
+                    .background(backgroundColor),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator()

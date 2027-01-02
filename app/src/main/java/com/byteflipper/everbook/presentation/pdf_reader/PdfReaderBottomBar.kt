@@ -6,40 +6,46 @@
  */
 
 package com.byteflipper.everbook.presentation.pdf_reader
-import androidx.compose.ui.res.painterResource
-
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
-import com.byteflipper.everbook.presentation.core.components.common.IconButton
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
 import com.byteflipper.everbook.presentation.core.util.calculateProgress
-import com.byteflipper.everbook.presentation.core.util.noRippleClickable
+import com.byteflipper.everbook.presentation.reader.ReaderDockActionButton
+import com.byteflipper.everbook.presentation.reader.ReaderDockSurface
 import com.byteflipper.everbook.ui.pdf_reader.PdfReaderEvent
 import com.byteflipper.everbook.ui.pdf_reader.PdfReaderModel
-import com.byteflipper.everbook.ui.theme.readerBarsColor
 import kotlin.math.roundToInt
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PdfReaderBottomBar(
     pageIndex: Int,
@@ -48,7 +54,8 @@ fun PdfReaderBottomBar(
     bottomBarPadding: Dp,
     showZoomControls: Boolean,
     scrollToPage: (PdfReaderEvent.OnScrollToPage) -> Unit,
-    changeZoom: (PdfReaderEvent.OnChangeZoom) -> Unit
+    changeZoom: (PdfReaderEvent.OnChangeZoom) -> Unit,
+    showSettingsBottomSheet: (PdfReaderEvent.OnShowSettingsBottomSheet) -> Unit
 ) {
     val progress = remember(pageIndex, pageCount) {
         if (pageCount <= 0) "0%"
@@ -58,94 +65,157 @@ fun PdfReaderBottomBar(
         "$progress · ${pageIndex + 1} / $pageCount"
     }
 
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.readerBarsColor)
-            .noRippleClickable {}
-            .navigationBarsPadding()
-            .padding(horizontal = 18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Spacer(Modifier.height(16.dp))
-
-        StyledText(
-            text = pageLabel,
-            style = MaterialTheme.typography.titleLarge.copy(
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        )
-
-        Slider(
-            value = pageIndex.toFloat(),
-            onValueChange = {
-                scrollToPage(PdfReaderEvent.OnScrollToPage(it.roundToInt()))
-            },
-            valueRange = 0f..(pageCount - 1).coerceAtLeast(0).toFloat(),
-            colors = SliderDefaults.colors(
-                inactiveTrackColor = MaterialTheme.colorScheme.secondary.copy(0.15f),
-                disabledActiveTrackColor = MaterialTheme.colorScheme.primary,
-                disabledThumbColor = MaterialTheme.colorScheme.primary,
-                disabledInactiveTrackColor = MaterialTheme.colorScheme.secondary.copy(0.15f),
-            )
-        )
-
-        if (showZoomControls) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_zoom_in_rounded_24px),
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+    ReaderDockSurface(bottomBarPadding = bottomBarPadding) {
+        if (pageCount > 0) {
+            val maxPage = (pageCount - 1).coerceAtLeast(0).toFloat()
+            val sliderState = remember(maxPage) {
+                SliderState(
+                    value = pageIndex.toFloat().coerceIn(0f, maxPage),
+                    trackRange = 0f..maxPage
                 )
-
-                Spacer(Modifier.width(8.dp))
-
-                IconButton(
-                    icon = R.drawable.ic_remove_rounded_24px,
-                    contentDescription = R.string.zoom_out_content_desc,
-                    modifier = Modifier.size(32.dp),
-                    disableOnClick = false,
-                    enabled = zoom > PdfReaderModel.MIN_ZOOM
-                ) {
-                    changeZoom(
-                        PdfReaderEvent.OnChangeZoom(
-                            pageIndex = pageIndex,
-                            zoom = zoom - 0.25f
-                        )
-                    )
+            }
+            LaunchedEffect(pageIndex, maxPage) {
+                val target = pageIndex.toFloat().coerceIn(0f, maxPage)
+                if (sliderState.value != target) {
+                    sliderState.value = target
                 }
+            }
 
-                StyledText(
-                    text = "${(zoom * 100).roundToInt()}%",
-                    modifier = Modifier.width(64.dp),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurface,
-                        textAlign = TextAlign.Center
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Slider(
+                    state = sliderState,
+                    onValueChange = {
+                        sliderState.value = it
+                        scrollToPage(PdfReaderEvent.OnScrollToPage(it.roundToInt()))
+                    },
+                    modifier = Modifier.weight(1f),
+                    colors = SliderDefaults.colors(
+                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                        thumbColor = MaterialTheme.colorScheme.primary,
+                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        disabledActiveTrackColor = MaterialTheme.colorScheme.primary,
+                        disabledThumbColor = MaterialTheme.colorScheme.primary,
+                        disabledInactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                     )
                 )
 
-                IconButton(
-                    icon = R.drawable.ic_add_rounded_24px,
-                    contentDescription = R.string.zoom_in_content_desc,
-                    modifier = Modifier.size(32.dp),
-                    disableOnClick = false,
-                    enabled = zoom < PdfReaderModel.MAX_ZOOM
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.secondaryContainer
                 ) {
-                    changeZoom(
-                        PdfReaderEvent.OnChangeZoom(
-                            pageIndex = pageIndex,
-                            zoom = zoom + 0.25f
-                        )
+                    StyledText(
+                        text = pageLabel,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        ),
+                        maxLines = 1
                     )
                 }
             }
+
+            Spacer(Modifier.height(6.dp))
         }
 
-        Spacer(Modifier.height(8.dp + bottomBarPadding))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = if (showZoomControls) {
+                Arrangement.SpaceBetween
+            } else {
+                Arrangement.End
+            }
+        ) {
+            if (showZoomControls) {
+                Row(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .padding(horizontal = 4.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    ReaderDockActionButton(
+                        contentDescription = stringResource(id = R.string.zoom_out_content_desc),
+                        enabled = zoom > PdfReaderModel.MIN_ZOOM,
+                        size = 36.dp,
+                        onClick = {
+                            changeZoom(
+                                PdfReaderEvent.OnChangeZoom(
+                                    pageIndex = pageIndex,
+                                    zoom = zoom - 0.25f
+                                )
+                            )
+                        }
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_remove_rounded_24px),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+
+                    StyledText(
+                        text = "${(zoom * 100).roundToInt()}%",
+                        modifier = Modifier
+                            .widthIn(min = 52.dp)
+                            .clip(CircleShape)
+                            .clickable(enabled = zoom > PdfReaderModel.MIN_ZOOM) {
+                                changeZoom(
+                                    PdfReaderEvent.OnChangeZoom(
+                                        pageIndex = pageIndex,
+                                        zoom = PdfReaderModel.MIN_ZOOM
+                                    )
+                                )
+                            }
+                            .padding(horizontal = 6.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            textAlign = TextAlign.Center
+                        ),
+                        maxLines = 1
+                    )
+
+                    ReaderDockActionButton(
+                        contentDescription = stringResource(id = R.string.zoom_in_content_desc),
+                        enabled = zoom < PdfReaderModel.MAX_ZOOM,
+                        size = 36.dp,
+                        onClick = {
+                            changeZoom(
+                                PdfReaderEvent.OnChangeZoom(
+                                    pageIndex = pageIndex,
+                                    zoom = zoom + 0.25f
+                                )
+                            )
+                        }
+                    ) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_add_rounded_24px),
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+            }
+
+            ReaderDockActionButton(
+                contentDescription = stringResource(id = R.string.open_reader_settings_content_desc),
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                onClick = { showSettingsBottomSheet(PdfReaderEvent.OnShowSettingsBottomSheet) }
+            ) {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_settings_rounded_24px),
+                    contentDescription = null,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        }
     }
 }

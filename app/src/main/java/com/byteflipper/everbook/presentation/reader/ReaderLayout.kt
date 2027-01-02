@@ -9,20 +9,22 @@ package com.byteflipper.everbook.presentation.reader
 
 import android.os.Build
 import com.byteflipper.everbook.domain.distribution.ReaderInlineViewFactory
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,15 +35,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.first
@@ -55,7 +60,6 @@ import com.byteflipper.everbook.domain.reader.ReaderHorizontalGesture
 import com.byteflipper.everbook.domain.reader.ReaderText
 import com.byteflipper.everbook.domain.reader.ReaderTextAlignment
 import com.byteflipper.everbook.domain.util.HorizontalAlignment
-import com.byteflipper.everbook.presentation.core.components.common.AnimatedVisibility
 import com.byteflipper.everbook.presentation.core.components.common.LazyColumnWithScrollbar
 import com.byteflipper.everbook.presentation.core.components.common.ReaderInlineContent
 import com.byteflipper.everbook.presentation.core.components.common.SelectionContainer
@@ -69,6 +73,7 @@ import kotlinx.coroutines.delay
 
 private const val TRANSLATION_DISMISS_ANIMATION_MS = 260
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ReaderLayout(
     isAutoScrolling: Boolean,
@@ -83,6 +88,7 @@ fun ReaderLayout(
     listState: LazyListState,
     contentPadding: PaddingValues,
     verticalPadding: Dp,
+    extraBottomContentPadding: Dp = 0.dp,
     horizontalGesture: ReaderHorizontalGesture,
     horizontalGestureScroll: Float,
     horizontalGestureSensitivity: Dp,
@@ -90,11 +96,6 @@ fun ReaderLayout(
     horizontalGesturePullAnim: Boolean,
     highlightedReading: Boolean,
     highlightedReadingThickness: FontWeight,
-    progress: String,
-    progressBar: Boolean,
-    progressBarPadding: Dp,
-    progressBarAlignment: HorizontalAlignment,
-    progressBarFontSize: TextUnit,
     translation: ReaderTranslationState,
     paragraphHeight: Dp,
     sidePadding: Dp,
@@ -134,6 +135,8 @@ fun ReaderLayout(
     toggleTranslationOriginal: (ReaderEvent.OnToggleTranslationOriginal) -> Unit,
     openDictionary: (ReaderEvent.OnOpenDictionary) -> Unit,
     annotationActionsEnabled: Boolean,
+    isTranslatedBookVisible: Boolean = false,
+    isApplyingBookTranslation: Boolean = false,
     createBookmark: (ReaderEvent.OnCreateBookmark) -> Unit,
     createHighlight: (ReaderEvent.OnCreateHighlight) -> Unit,
     showHighlightPalette: (ReaderEvent.OnShowHighlightPalette) -> Unit,
@@ -148,6 +151,51 @@ fun ReaderLayout(
 
     var isUserTouching by remember { mutableStateOf(false) }
     val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+
+    val textTransitionAlpha = remember { Animatable(1f) }
+    val textTransitionOffsetX = remember { Animatable(0f) }
+    val textTransitionScale = remember { Animatable(1f) }
+    var lastSettledTranslated by remember { mutableStateOf<Boolean?>(null) }
+    val textSpatialSpec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
+    val textEffectsSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+
+    LaunchedEffect(isTranslatedBookVisible, isApplyingBookTranslation) {
+        val previous = lastSettledTranslated
+        if (previous == null) {
+            lastSettledTranslated = isTranslatedBookVisible
+            return@LaunchedEffect
+        }
+
+        if (isApplyingBookTranslation) {
+            coroutineScope {
+                launch { textTransitionAlpha.animateTo(0.35f, tween(120)) }
+                launch { textTransitionScale.animateTo(0.985f, tween(120)) }
+            }
+            return@LaunchedEffect
+        }
+
+        if (isTranslatedBookVisible != previous) {
+            lastSettledTranslated = isTranslatedBookVisible
+            val dirSign = if (layoutDirection == LayoutDirection.Ltr) 1f else -1f
+            val direction = (if (isTranslatedBookVisible) 1f else -1f) * dirSign
+            val travelPx = with(density) { 20.dp.toPx() }
+            textTransitionAlpha.snapTo(0f)
+            textTransitionOffsetX.snapTo(direction * travelPx)
+            textTransitionScale.snapTo(0.982f)
+            coroutineScope {
+                launch { textTransitionAlpha.animateTo(1f, textEffectsSpec) }
+                launch { textTransitionOffsetX.animateTo(0f, textSpatialSpec) }
+                launch { textTransitionScale.animateTo(1f, textSpatialSpec) }
+            }
+        } else if (textTransitionAlpha.value < 0.99f) {
+            coroutineScope {
+                launch { textTransitionAlpha.animateTo(1f, textEffectsSpec) }
+                launch { textTransitionOffsetX.animateTo(0f, textSpatialSpec) }
+                launch { textTransitionScale.animateTo(1f, textSpatialSpec) }
+            }
+        }
+    }
 
     val localMenuVisibility = remember(isAutoScrolling) {
         { event: ReaderEvent.OnMenuVisibility ->
@@ -290,6 +338,14 @@ fun ReaderLayout(
             }
         } else null
     ) { toolbarHidden ->
+        val topInset = contentPadding.calculateTopPadding()
+        val bottomInset = contentPadding.calculateBottomPadding()
+        val startInset = contentPadding.calculateStartPadding(layoutDirection)
+        val endInset = contentPadding.calculateEndPadding(layoutDirection)
+        val cutoutPadding = WindowInsets.displayCutout.asPaddingValues()
+        val cutoutTop = cutoutPadding.calculateTopPadding()
+        val cutoutBottom = cutoutPadding.calculateBottomPadding()
+
         Column(
             Modifier
                 .fillMaxSize()
@@ -310,8 +366,12 @@ fun ReaderLayout(
                         )
                     } else Modifier
                 )
-                .padding(contentPadding)
-                .padding(vertical = verticalPadding)
+                .padding(
+                    start = startInset,
+                    end = endInset,
+                    top = verticalPadding,
+                    bottom = verticalPadding
+                )
                 .readerHorizontalGesture(
                     listState = listState,
                     horizontalGesture = horizontalGesture,
@@ -325,7 +385,14 @@ fun ReaderLayout(
             LazyColumnWithScrollbar(
                 state = listState,
                 enableScrollbar = false,
-                parentModifier = Modifier.weight(1f),
+                parentModifier = Modifier
+                    .weight(1f)
+                    .graphicsLayer {
+                        alpha = textTransitionAlpha.value
+                        translationX = textTransitionOffsetX.value
+                        scaleX = textTransitionScale.value
+                        scaleY = textTransitionScale.value
+                    },
                 modifier = Modifier
                     .fillMaxSize()
                     .pointerInput(Unit) {
@@ -337,12 +404,10 @@ fun ReaderLayout(
                         }
                     },
                 contentPadding = PaddingValues(
-                    top = (WindowInsets.displayCutout.asPaddingValues()
-                        .calculateTopPadding() + paragraphHeight)
-                        .coerceAtLeast(18.dp),
-                    bottom = (WindowInsets.displayCutout.asPaddingValues()
-                        .calculateBottomPadding() + paragraphHeight)
-                        .coerceAtLeast(18.dp),
+                    top = maxOf(topInset, cutoutTop) + paragraphHeight.coerceAtLeast(18.dp),
+                    bottom = maxOf(bottomInset, cutoutBottom) +
+                        paragraphHeight.coerceAtLeast(18.dp) +
+                        extraBottomContentPadding
                 )
             ) {
                 itemsIndexed(
@@ -425,21 +490,6 @@ fun ReaderLayout(
                         }
                     }
                 }
-            }
-
-            AnimatedVisibility(
-                visible = !showMenu && progressBar,
-                enter = slideInVertically { it } + expandVertically(),
-                exit = slideOutVertically { it } + shrinkVertically()
-            ) {
-                ReaderProgressBar(
-                    progress = progress,
-                    progressBarPadding = progressBarPadding,
-                    progressBarAlignment = progressBarAlignment,
-                    progressBarFontSize = progressBarFontSize,
-                    fontColor = fontColor,
-                    sidePadding = sidePadding
-                )
             }
         }
     }

@@ -10,9 +10,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.annotation.DrawableRes
 
 import android.util.Log
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.basicMarquee
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,12 +26,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -45,10 +47,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -76,7 +78,6 @@ import com.byteflipper.everbook.ui.reader.ReaderBookTranslationState
 import com.byteflipper.everbook.ui.reader.ReaderEvent
 import com.byteflipper.everbook.ui.reader.ReaderModel
 import com.byteflipper.everbook.ui.settings.TranslatorSettingsModel
-import com.byteflipper.everbook.ui.theme.dynamicListItemColor
 import com.byteflipper.everbook.ui.translation.TranslationLanguageSelectionScreen
 import com.byteflipper.everbook.ui.translation.TranslationLanguageSelectionTarget
 
@@ -114,21 +115,29 @@ fun ReaderBookTranslationBottomSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 24.dp)
-                    .padding(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                    .padding(horizontal = 20.dp)
+                    .padding(top = 4.dp, bottom = 22.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_warning_rounded_24px),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(32.dp)
-                        .align(Alignment.CenterHorizontally),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    modifier = Modifier.size(52.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_warning_rounded_24px),
+                            contentDescription = null,
+                            modifier = Modifier.size(26.dp),
+                            tint = MaterialTheme.colorScheme.onTertiaryContainer
+                        )
+                    }
+                }
                 StyledText(
                     text = stringResource(id = R.string.book_translation_google_warning_title),
                     style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.SemiBold,
                         textAlign = TextAlign.Center
                     ),
                     modifier = Modifier.fillMaxWidth()
@@ -136,20 +145,33 @@ fun ReaderBookTranslationBottomSheet(
                 StyledText(
                     text = stringResource(id = R.string.book_translation_google_warning_desc),
                     style = MaterialTheme.typography.bodyMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
                     )
                 )
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    TextButton(onClick = dismissGoogleWarning) {
+                    FilledTonalButton(
+                        onClick = dismissGoogleWarning,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(46.dp),
+                        shape = CircleShape
+                    ) {
                         StyledText(
                             text = stringResource(id = R.string.cancel),
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
-                    TextButton(onClick = confirmGoogleWarning) {
+                    Button(
+                        onClick = confirmGoogleWarning,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(46.dp),
+                        shape = CircleShape
+                    ) {
                         StyledText(
                             text = stringResource(id = R.string.ok),
                             style = MaterialTheme.typography.labelLarge
@@ -167,8 +189,41 @@ fun ReaderBookTranslationBottomSheet(
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(bottom = 12.dp)
+            contentPadding = PaddingValues(bottom = 18.dp)
         ) {
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        modifier = Modifier.size(38.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_translate_rounded_24px),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                    StyledText(
+                        text = stringResource(id = R.string.book_translation_title),
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
+                        ),
+                        maxLines = 1
+                    )
+                }
+            }
+
             item {
                 BookTranslationProviderOption(
                     providerMode = state.providerMode,
@@ -578,6 +633,13 @@ private fun BookTranslationActionButton(
     }
 }
 
+private fun groupedSheetCardShape(index: Int, count: Int): Shape = when {
+    count <= 1 -> RoundedCornerShape(22.dp)
+    index == 0 -> RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
+    index == count - 1 -> RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 22.dp, bottomEnd = 22.dp)
+    else -> RoundedCornerShape(6.dp)
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BookTranslationsManagerBottomSheet(
@@ -598,22 +660,25 @@ private fun BookTranslationsManagerBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 12.dp)
+                .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             StyledText(
                 text = stringResource(id = R.string.book_translation_manager_title),
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
                 style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 ),
                 maxLines = 1
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
-            translations.forEach { translation ->
+            translations.forEachIndexed { index, translation ->
                 BookTranslationManagerRow(
                     translation = translation,
                     isActive = translation.id == activeTranslationId,
+                    shape = groupedSheetCardShape(index, translations.size),
                     onSelect = {
                         readerModel.onEvent(
                             ReaderEvent.OnSelectBookTranslation(translation.id)
@@ -630,7 +695,7 @@ private fun BookTranslationsManagerBottomSheet(
         BasicAlertDialog(onDismissRequest = { pendingDelete = null }) {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.extraLarge,
+                shape = RoundedCornerShape(28.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh
             ) {
                 Column(
@@ -641,7 +706,9 @@ private fun BookTranslationsManagerBottomSheet(
                         text = stringResource(
                             id = R.string.book_translation_manager_delete_confirm_title
                         ),
-                        style = MaterialTheme.typography.headlineSmall
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.SemiBold
+                        )
                     )
                     StyledText(
                         text = stringResource(
@@ -689,55 +756,77 @@ private fun BookTranslationsManagerBottomSheet(
 private fun BookTranslationManagerRow(
     translation: BookTranslation,
     isActive: Boolean,
+    shape: Shape,
     onSelect: () -> Unit,
     onDelete: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 2.dp)
-            .clip(MaterialTheme.shapes.extraLarge)
-            .clickable(onClick = onSelect)
-            .padding(start = 16.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                StyledText(
-                    text = "${(translation.sourceLanguageCode ?: AUTO_TRANSLATION_LANGUAGE)
-                        .uppercase()} → ${translation.targetLanguageCode.uppercase()}",
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                )
-                if (isActive) {
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Icon(
-                        painter = painterResource(R.drawable.ic_check_circle_rounded_24px),
-                        contentDescription = stringResource(
-                            id = R.string.book_translation_manager_active
-                        ),
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-            Spacer(modifier = Modifier.height(2.dp))
-            StyledText(
-                text = managerRowSubtitle(translation),
-                style = MaterialTheme.typography.bodySmall.copy(
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            )
+    Surface(
+        onClick = onSelect,
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        color = if (isActive) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
         }
-        IconButton(onClick = onDelete) {
-            Icon(
-                painter = painterResource(R.drawable.ic_delete_rounded_24px),
-                contentDescription = stringResource(
-                    id = R.string.book_translation_manager_delete
-                ),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    StyledText(
+                        text = "${(translation.sourceLanguageCode ?: AUTO_TRANSLATION_LANGUAGE)
+                            .uppercase()} → ${translation.targetLanguageCode.uppercase()}",
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Medium,
+                            color = if (isActive) {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            }
+                        )
+                    )
+                    if (isActive) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Icon(
+                            painter = painterResource(R.drawable.ic_check_circle_rounded_24px),
+                            contentDescription = stringResource(
+                                id = R.string.book_translation_manager_active
+                            ),
+                            modifier = Modifier.size(16.dp),
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(2.dp))
+                StyledText(
+                    text = managerRowSubtitle(translation),
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = if (isActive) {
+                            MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                )
+            }
+            IconButton(onClick = onDelete) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_delete_rounded_24px),
+                    contentDescription = stringResource(
+                        id = R.string.book_translation_manager_delete
+                    ),
+                    tint = if (isActive) {
+                        MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f)
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+            }
         }
     }
 }
@@ -775,6 +864,8 @@ private fun BookTranslationRateLimitActionsBottomSheet(
     cancelTranslation: (Long) -> Unit,
     dismissBottomSheet: () -> Unit
 ) {
+    val totalActions = if (canSwitchToInApp) 3 else 2
+
     ModalBottomSheet(
         modifier = Modifier.fillMaxWidth(),
         onDismissRequest = dismissBottomSheet,
@@ -783,31 +874,33 @@ private fun BookTranslationRateLimitActionsBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 12.dp)
+                .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             StyledText(
                 text = stringResource(id = R.string.book_translation_google_rate_limited),
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                 style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 ),
                 maxLines = 1
             )
             StyledText(
                 text = stringResource(id = R.string.book_translation_google_rate_limited_desc),
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             BookTranslationRateLimitAction(
-                index = 0,
                 icon = R.drawable.ic_refresh_rounded_24px,
                 title = stringResource(id = R.string.book_translation_retry),
                 description = stringResource(id = R.string.book_translation_retry_rate_limited_desc),
+                shape = groupedSheetCardShape(0, totalActions),
                 onClick = {
                     dismissBottomSheet()
                     retryTranslation(translation.id)
@@ -816,10 +909,10 @@ private fun BookTranslationRateLimitActionsBottomSheet(
 
             if (canSwitchToInApp) {
                 BookTranslationRateLimitAction(
-                    index = 1,
                     icon = R.drawable.ic_translate_rounded_24px,
                     title = stringResource(id = R.string.book_translation_switch_to_in_app),
                     description = stringResource(id = R.string.book_translation_switch_to_in_app_desc),
+                    shape = groupedSheetCardShape(1, totalActions),
                     onClick = {
                         dismissBottomSheet()
                         switchToInAppTranslation()
@@ -828,10 +921,10 @@ private fun BookTranslationRateLimitActionsBottomSheet(
             }
 
             BookTranslationRateLimitAction(
-                index = 2,
                 icon = R.drawable.ic_cancel_rounded_24px,
                 title = stringResource(id = R.string.cancel),
                 description = stringResource(id = R.string.book_translation_cancel_rate_limited_desc),
+                shape = groupedSheetCardShape(totalActions - 1, totalActions),
                 onClick = {
                     dismissBottomSheet()
                     cancelTranslation(translation.id)
@@ -843,54 +936,64 @@ private fun BookTranslationRateLimitActionsBottomSheet(
 
 @Composable
 private fun BookTranslationRateLimitAction(
-    index: Int,
-    @androidx.annotation.DrawableRes icon: Int,
+    @DrawableRes icon: Int,
     title: String,
     description: String,
+    shape: Shape,
     onClick: () -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp)
-            .clip(MaterialTheme.shapes.extraLarge)
-            .clickable { onClick() }
-            .padding(horizontal = 12.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh
     ) {
-        Icon(
-            painter = androidx.compose.ui.res.painterResource(id = icon),
-            contentDescription = null,
+        Row(
             modifier = Modifier
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.dynamicListItemColor(index))
-                .padding(10.dp)
-                .size(22.dp),
-            tint = MaterialTheme.colorScheme.onSurface
-        )
-        Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(2.dp)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            StyledText(
-                text = title,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    color = MaterialTheme.colorScheme.onSurface
-                ),
-                maxLines = 1
-            )
-            StyledText(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                ),
-                maxLines = 2
-            )
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                modifier = Modifier.size(40.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(id = icon),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                StyledText(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    ),
+                    maxLines = 1
+                )
+                StyledText(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    ),
+                    maxLines = 2
+                )
+            }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun BookTranslationProgressControl(
     control: BookTranslation,
@@ -902,12 +1005,18 @@ private fun BookTranslationProgressControl(
     resumeTranslation: (Long) -> Unit,
     cancelTranslation: (Long) -> Unit
 ) {
+    val animatedProgress by animateFloatAsState(
+        targetValue = control.progress.coerceIn(0f, 1f),
+        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+        label = "BookTranslationSheetProgress"
+    )
+
     Surface(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 18.dp, vertical = 12.dp)
             .height(52.dp),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = CircleShape,
         color = containerColor,
         contentColor = contentColor
     ) {
@@ -919,7 +1028,7 @@ private fun BookTranslationProgressControl(
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth(control.progress.coerceIn(0f, 1f))
+                    .fillMaxWidth(animatedProgress)
                     .fillMaxHeight()
                     .align(Alignment.CenterStart)
                     .background(progressColor)
@@ -964,6 +1073,8 @@ private fun BookTranslationProgressControl(
                     ),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        fontFeatureSettings = "tnum",
                         color = contentColor,
                         textAlign = TextAlign.Center
                     ),
@@ -991,16 +1102,17 @@ private fun RetryBookTranslation(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 18.dp, vertical = 8.dp),
-        shape = MaterialTheme.shapes.large,
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.errorContainer
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             StyledText(
                 text = stringResource(id = R.string.book_translation_failed),
                 style = MaterialTheme.typography.titleSmall.copy(
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onErrorContainer
                 )
             )
@@ -1012,13 +1124,16 @@ private fun RetryBookTranslation(
                     )
                 )
             }
-            TextButton(onClick = { retryTranslation(translation.id) }) {
+            FilledTonalButton(
+                onClick = { retryTranslation(translation.id) },
+                shape = CircleShape
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_refresh_rounded_24px),
                     contentDescription = null,
                     modifier = Modifier.size(18.dp)
                 )
-                Spacer(modifier = Modifier.width(4.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 StyledText(
                     text = stringResource(id = R.string.book_translation_retry),
                     style = MaterialTheme.typography.labelLarge
@@ -1110,31 +1225,44 @@ private fun BookTranslationError(
     message: String,
     dismissError: () -> Unit
 ) {
-    Row(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(horizontal = 18.dp, vertical = 6.dp),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.errorContainer
     ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_error_rounded_24px),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(8.dp))
-        StyledText(
-            text = message,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodySmall.copy(
-                color = MaterialTheme.colorScheme.error
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 14.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_error_rounded_24px),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onErrorContainer,
+                modifier = Modifier.size(20.dp)
             )
-        )
-        TextButton(onClick = dismissError) {
+            Spacer(modifier = Modifier.width(10.dp))
             StyledText(
-                text = stringResource(id = R.string.close),
-                style = MaterialTheme.typography.labelMedium
+                text = message,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodySmall.copy(
+                    color = MaterialTheme.colorScheme.onErrorContainer
+                )
             )
+            IconButton(
+                onClick = dismissError,
+                modifier = Modifier.size(34.dp)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_close_rounded_24px),
+                    contentDescription = stringResource(id = R.string.close),
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }

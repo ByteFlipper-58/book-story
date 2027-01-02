@@ -696,6 +696,8 @@
     <string name="book_translation_ready">Tradução em cache</string>
     <string name="book_translation_show_translation">Mostrar tradução</string>
     <string name="book_translation_show_original">Mostrar original</string>
+    <string name="book_translation_mode_original">Original</string>
+    <string name="book_translation_mode_translated">Tradução</string>
     <string name="book_translation_applying">Tradução de abertura</string>
     <string name="book_translation_indicator">A tradução está ativada</string>
     <string name="book_translation_google_rate_limited">Tradução limitada temporariamente do Google</string>

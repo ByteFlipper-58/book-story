@@ -693,6 +693,8 @@
     <string name="book_translation_ready">Übersetzung zwischengespeichert</string>
     <string name="book_translation_show_translation">Übersetzung anzeigen</string>
     <string name="book_translation_show_original">Original anzeigen</string>
+    <string name="book_translation_mode_original">Original</string>
+    <string name="book_translation_mode_translated">Übersetzung</string>
     <string name="book_translation_applying">Eröffnungsübersetzung</string>
     <string name="book_translation_indicator">Die Übersetzung ist aktiviert</string>
     <string name="book_translation_google_rate_limited">Google hat die Übersetzung vorübergehend eingeschränkt</string>

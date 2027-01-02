@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.domain.library.book.Book
 import com.byteflipper.everbook.ui.reader.ReaderEvent
@@ -38,19 +39,20 @@ fun ReaderProgressIndicator(
     listState: LazyListState,
     displayContent: ReaderDisplayContent,
     scroll: (ReaderEvent.OnScroll) -> Unit,
-    changeProgress: (ReaderEvent.OnChangeProgress) -> Unit
+    changeProgress: (ReaderEvent.OnChangeProgress) -> Unit,
+    height: Dp = 32.dp
 ) {
     val enabled = !lockMenu && !isParsing
     var dragProgress by remember(book.progress) { mutableFloatStateOf(book.progress) }
 
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+    val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
     val activeColor = MaterialTheme.colorScheme.primary
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(36.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .height(height)
+            .clip(CircleShape)
             .background(trackColor)
             .then(
                 if (enabled) {
@@ -87,7 +89,7 @@ fun ReaderProgressIndicator(
             modifier = Modifier
                 .fillMaxWidth(dragProgress.coerceIn(0.02f, 1f))
                 .fillMaxHeight()
-                .clip(RoundedCornerShape(18.dp))
+                .clip(CircleShape)
                 .background(activeColor)
         )
     }

@@ -695,6 +695,8 @@
     <string name="book_translation_ready">翻译已缓存</string>
     <string name="book_translation_show_translation">显示翻译</string>
     <string name="book_translation_show_original">显示原件</string>
+    <string name="book_translation_mode_original">原文</string>
+    <string name="book_translation_mode_translated">译文</string>
     <string name="book_translation_applying">开场翻译</string>
     <string name="book_translation_indicator">翻译已开启</string>
     <string name="book_translation_google_rate_limited">Google暂时限制翻译</string>

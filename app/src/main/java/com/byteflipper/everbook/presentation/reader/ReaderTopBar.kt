@@ -7,36 +7,31 @@
 
 package com.byteflipper.everbook.presentation.reader
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.library.book.Book
 import com.byteflipper.everbook.domain.reader.ReaderText.Chapter
-import com.byteflipper.everbook.presentation.core.components.common.IconButton
-import com.byteflipper.everbook.presentation.core.components.common.StyledText
 import com.byteflipper.everbook.presentation.core.util.LocalActivity
-import com.byteflipper.everbook.presentation.core.util.noRippleClickable
 import com.byteflipper.everbook.ui.reader.ReaderEvent
 import com.byteflipper.everbook.ui.settings.SettingsEvent
-import com.byteflipper.everbook.ui.theme.readerBarsColor
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ReaderTopBar(
     book: Book,
@@ -48,153 +43,139 @@ fun ReaderTopBar(
     leave: (ReaderEvent.OnLeave) -> Unit,
     selectPreviousPreset: (SettingsEvent.OnSelectPreviousPreset) -> Unit,
     selectNextPreset: (SettingsEvent.OnSelectNextPreset) -> Unit,
-    showPdfReadingModeBottomSheet: (ReaderEvent.OnShowPdfReadingModeBottomSheet) -> Unit,
-    showBookTranslationBottomSheet: (ReaderEvent.OnShowBookTranslationBottomSheet) -> Unit,
-    showSettingsBottomSheet: (ReaderEvent.OnShowSettingsBottomSheet) -> Unit,
-    showChaptersDrawer: (ReaderEvent.OnShowChaptersDrawer) -> Unit,
     showBookmarksDrawer: (ReaderEvent.OnShowBookmarksDrawer) -> Unit,
+    showPdfReadingModeBottomSheet: (ReaderEvent.OnShowPdfReadingModeBottomSheet) -> Unit,
     openAudio: (() -> Unit)? = null,
     navigateToBookInfo: (changePath: Boolean) -> Unit,
     navigateBack: () -> Unit
 ) {
     val activity = LocalActivity.current
-    val animatedChapterProgress = animateFloatAsState(
-        targetValue = currentChapterProgress
-    )
+    val isPdfFile = book.filePath.endsWith(".pdf", ignoreCase = true)
+    var overflowExpanded by remember { mutableStateOf(false) }
 
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.readerBarsColor)
-            .readerColorPresetChange(
+    ReaderFloatingTopBarRow {
+        ReaderFloatingCircleButton(
+            icon = R.drawable.ic_arrow_back_rounded_24px,
+            contentDescription = stringResource(id = R.string.go_back_content_desc),
+            disableOnClick = true,
+            onClick = {
+                leave(
+                    ReaderEvent.OnLeave(
+                        activity = activity,
+                        navigate = { navigateBack() }
+                    )
+                )
+            }
+        )
+
+        ReaderFloatingTitleCapsule(
+            title = book.title,
+            subtitle = currentChapter?.title ?: stringResource(id = R.string.no_chapters),
+            enabled = !lockMenu,
+            chapterProgress = if (currentChapter != null) currentChapterProgress else null,
+            modifier = Modifier.readerColorPresetChange(
                 colorPresetChangeEnabled = fastColorPresetChange,
                 isLoading = isLoading,
                 selectPreviousPreset = selectPreviousPreset,
                 selectNextPreset = selectNextPreset
-            )
-    ) {
-        TopAppBar(
-            navigationIcon = {
-                IconButton(
-                    icon = R.drawable.ic_arrow_back_rounded_24px,
-                    contentDescription = R.string.go_back_content_desc,
-                    disableOnClick = true
-                ) {
-                    leave(
-                        ReaderEvent.OnLeave(
-                            activity = activity,
-                            navigate = {
-                                navigateBack()
-                            }
-                        )
+            ),
+            onClick = {
+                leave(
+                    ReaderEvent.OnLeave(
+                        activity = activity,
+                        navigate = { navigateToBookInfo(false) }
                     )
-                }
-            },
-            title = {
-                StyledText(
-                    text = book.title,
-                    modifier = Modifier
-                        .padding(end = 8.dp)
-                        .noRippleClickable(
-                            enabled = !lockMenu,
-                            onClick = {
-                                leave(
-                                    ReaderEvent.OnLeave(
-                                        activity = activity,
-                                        navigate = {
-                                            navigateToBookInfo(false)
-                                        }
-                                    )
-                                )
-                            }
-                        ),
-                    style = LocalTextStyle.current.copy(
-                        fontSize = 20.sp,
-                        lineHeight = 20.sp,
-                        color = MaterialTheme.colorScheme.onSurface
-                    ),
-                    maxLines = 1
                 )
-            },
-            subtitle = {
-                StyledText(
-                    text = currentChapter?.title
-                        ?: activity.getString(R.string.no_chapters),
-                    modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    ),
-                    maxLines = 1
-                )
-            },
-            actions = {
-                if (openAudio != null) {
-                    IconButton(icon = R.drawable.ic_headphones, contentDescription = R.string.audio_match,
-                        disableOnClick = false, enabled = !lockMenu) { openAudio() }
-                }
-                if (currentChapter != null) {
-                    IconButton(
-                        icon = R.drawable.ic_menu_rounded_24px,
-                        contentDescription = R.string.chapters_content_desc,
-                        disableOnClick = false,
-                        enabled = !lockMenu
-                    ) {
-                        showChaptersDrawer(ReaderEvent.OnShowChaptersDrawer)
-                    }
-                }
-
-                IconButton(
-                    icon = R.drawable.ic_bookmark_rounded_24px,
-                    contentDescription = R.string.bookmarks_content_desc,
-                    disableOnClick = false,
-                    enabled = !lockMenu
-                ) {
-                    showBookmarksDrawer(ReaderEvent.OnShowBookmarksDrawer)
-                }
-
-                if (book.filePath.endsWith(".pdf", ignoreCase = true)) {
-                    IconButton(
-                        icon = R.drawable.ic_subject_rounded_24px,
-                        contentDescription = R.string.pdf_reading_mode_option,
-                        disableOnClick = false,
-                        enabled = !lockMenu
-                    ) {
-                        showPdfReadingModeBottomSheet(
-                            ReaderEvent.OnShowPdfReadingModeBottomSheet
-                        )
-                    }
-                }
-
-                IconButton(
-                    icon = R.drawable.ic_translate_rounded_24px,
-                    contentDescription = R.string.book_translation_content_desc,
-                    disableOnClick = false,
-                    enabled = !lockMenu
-                ) {
-                    showBookTranslationBottomSheet(
-                        ReaderEvent.OnShowBookTranslationBottomSheet
-                    )
-                }
-
-                IconButton(
-                    icon = R.drawable.ic_settings_rounded_24px,
-                    contentDescription = R.string.open_reader_settings_content_desc,
-                    disableOnClick = false,
-                    enabled = !lockMenu
-                ) {
-                    showSettingsBottomSheet(ReaderEvent.OnShowSettingsBottomSheet)
-                }
-            },
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent
-            )
+            }
         )
 
-        if (currentChapter != null) {
-            LinearProgressIndicator(
-                progress = { animatedChapterProgress.value },
-                modifier = Modifier.fillMaxWidth()
+        if (isPdfFile) {
+            if (openAudio != null) {
+                ReaderFloatingCircleButton(
+                    icon = R.drawable.ic_headphones,
+                    contentDescription = stringResource(id = R.string.audio_match),
+                    enabled = !lockMenu,
+                    onClick = openAudio
+                )
+            }
+
+            ReaderFloatingCircleButton(
+                icon = R.drawable.ic_picture_as_pdf_rounded_24px,
+                contentDescription = stringResource(id = R.string.pdf_reading_mode_option),
+                enabled = !lockMenu,
+                onClick = {
+                    showPdfReadingModeBottomSheet(
+                        ReaderEvent.OnShowPdfReadingModeBottomSheet
+                    )
+                }
             )
+        } else if (openAudio == null) {
+            ReaderFloatingCircleButton(
+                icon = R.drawable.ic_bookmark_rounded_24px,
+                contentDescription = stringResource(id = R.string.bookmarks_content_desc),
+                enabled = !lockMenu,
+                onClick = { showBookmarksDrawer(ReaderEvent.OnShowBookmarksDrawer) }
+            )
+        } else {
+            Box {
+                ReaderFloatingCircleButton(
+                    icon = R.drawable.ic_more_vert_rounded_24px,
+                    contentDescription = stringResource(id = R.string.more_content_desc),
+                    enabled = !lockMenu,
+                    highlighted = overflowExpanded,
+                    onClick = { overflowExpanded = true }
+                )
+
+                DropdownMenu(
+                    expanded = overflowExpanded,
+                    onDismissRequest = { overflowExpanded = false },
+                    offset = DpOffset(x = 0.dp, y = 6.dp),
+                    shape = RoundedCornerShape(22.dp),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    tonalElevation = 3.dp,
+                    shadowElevation = 8.dp
+                ) {
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = stringResource(id = R.string.annotations),
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_bookmark_rounded_24px),
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
+                        onClick = {
+                            overflowExpanded = false
+                            showBookmarksDrawer(ReaderEvent.OnShowBookmarksDrawer)
+                        }
+                    )
+
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = stringResource(id = R.string.audio_match),
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                painter = painterResource(id = R.drawable.ic_headphones),
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
+                        onClick = {
+                            overflowExpanded = false
+                            openAudio()
+                        }
+                    )
+                }
+            }
         }
     }
 }

@@ -16,11 +16,19 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -34,12 +42,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -62,6 +72,7 @@ internal fun ReaderTtsPlayerTransition(
     expanded: Boolean,
     collapsedBottom: Dp,
     floatingCollapsed: Boolean = false,
+    collapsedMaxWidth: Dp = Dp.Unspecified,
     onExpandedChange: (Boolean) -> Unit,
     miniPlayerModifier: Modifier,
     miniPlayer: @Composable (onExpand: () -> Unit) -> Unit,
@@ -71,6 +82,7 @@ internal fun ReaderTtsPlayerTransition(
     val miniVisibility = remember { Animatable(if (sessionActive) 1f else 0f) }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     val changeExpanded by rememberUpdatedState(onExpandedChange)
     var dragging by remember { mutableStateOf(false) }
     var settling by remember { mutableStateOf(false) }
@@ -152,6 +164,14 @@ internal fun ReaderTtsPlayerTransition(
         }
     }
 
+    val safeHorizontalInsets = WindowInsets.displayCutout
+        .union(WindowInsets.navigationBars)
+        .asPaddingValues()
+    val maxSideInset = maxOf(
+        safeHorizontalInsets.calculateStartPadding(layoutDirection),
+        safeHorizontalInsets.calculateEndPadding(layoutDirection)
+    )
+
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val fraction = progress.value
         val visibleAlpha = miniVisibility.value
@@ -170,6 +190,15 @@ internal fun ReaderTtsPlayerTransition(
         val sheetHeightPx = miniHeight + (fullHeightPx - miniHeight) * fraction
         val collapseWeight = (1f - fraction).coerceIn(0f, 1f)
         val horizontalMargin = if (floatingCollapsed) 16.dp * collapseWeight else 0.dp
+        val useCappedFloatingWidth = floatingCollapsed && collapsedMaxWidth != Dp.Unspecified
+        val collapsedWidth = if (useCappedFloatingWidth) {
+            (maxWidth - (16.dp + maxSideInset) * 2)
+                .coerceAtMost(collapsedMaxWidth)
+                .coerceAtLeast(0.dp)
+        } else {
+            maxWidth
+        }
+        val sheetWidth = collapsedWidth + (maxWidth - collapsedWidth) * fraction
         val shape = if (floatingCollapsed) {
             RoundedCornerShape(34.dp * collapseWeight)
         } else {
@@ -199,9 +228,17 @@ internal fun ReaderTtsPlayerTransition(
         }
         BoxWithConstraints(
             modifier = Modifier
+                .align(Alignment.TopCenter)
                 .offset { IntOffset(0, topPx.roundToInt()) }
-                .padding(horizontal = horizontalMargin)
-                .fillMaxWidth()
+                .then(
+                    if (useCappedFloatingWidth) {
+                        Modifier.width(sheetWidth)
+                    } else {
+                        Modifier
+                            .padding(horizontal = horizontalMargin)
+                            .fillMaxWidth()
+                    }
+                )
                 .height(with(density) { sheetHeightPx.toDp() })
                 .graphicsLayer {
                     alpha = if (fraction == 0f) visibleAlpha else 1f

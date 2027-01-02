@@ -272,6 +272,8 @@
     <string name="book_translation_ready">Перевод сохранен в кеше</string>
     <string name="book_translation_show_translation">Показать перевод</string>
     <string name="book_translation_show_original">Показать оригинал</string>
+    <string name="book_translation_mode_original">Оригинал</string>
+    <string name="book_translation_mode_translated">Перевод</string>
     <string name="book_translation_applying">Открываем перевод</string>
     <string name="book_translation_indicator">Перевод включен</string>
     <string name="book_translation_google_rate_limited">Google временно ограничил перевод</string>

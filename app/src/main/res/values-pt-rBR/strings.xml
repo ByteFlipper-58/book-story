@@ -432,6 +432,7 @@
     <string name="clear_selected_items_content_desc">Limpar itens selecionados</string>
     <string name="add_files_content_desc">Adicionar arquivos</string>
     <string name="select_all_files_content_desc">Selecionar todos os arquivos</string>
+    <string name="deselect_all_files_content_desc">Desmarcar todos os arquivos</string>
     <string name="exit_search_content_desc">Sair da pesquisa</string>
     <string name="delete_whole_history_content_desc">Excluir todo o histórico</string>
     <string name="move_books_content_desc">Mover livros selecionados</string>

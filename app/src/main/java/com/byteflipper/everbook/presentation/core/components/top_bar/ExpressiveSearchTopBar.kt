@@ -7,11 +7,13 @@
 
 package com.byteflipper.everbook.presentation.core.components.top_bar
 
+import android.os.SystemClock
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
@@ -24,6 +26,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,21 +59,21 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -105,8 +108,11 @@ import com.byteflipper.everbook.presentation.navigator.LocalFloatingNavStartInse
 import com.byteflipper.everbook.presentation.navigator.LocalFloatingTopBarInset
 import com.byteflipper.everbook.presentation.navigator.navigatorBottomSheetChannel
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.launch
 
 private enum class SearchTopBarMode {
     IDLE,
@@ -630,45 +636,81 @@ fun ExpressiveSearchTopBar(
                         animationSpec = defaultSpatialFloat
                     )
                 ) {
+                    val rightCapsulePressState = remember { RightCapsulePressState() }
+                    LaunchedEffect(hasSelectedItems, showRightCapsule) {
+                        rightCapsulePressState.clear()
+                    }
+                    val fullCapsuleRadius = capsuleHeight / 2
+                    val pressedCapsuleRadius = if (compactHeight) 15.dp else 16.dp
+                    val rightCapsuleStartRadius by animateDpAsState(
+                        targetValue = if (rightCapsulePressState.startPressed) {
+                            pressedCapsuleRadius
+                        } else {
+                            fullCapsuleRadius
+                        },
+                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                        label = "RightCapsuleStartRadius"
+                    )
+                    val rightCapsuleEndRadius by animateDpAsState(
+                        targetValue = if (rightCapsulePressState.endPressed) {
+                            pressedCapsuleRadius
+                        } else {
+                            fullCapsuleRadius
+                        },
+                        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                        label = "RightCapsuleEndRadius"
+                    )
+                    val rightCapsuleShape = RoundedCornerShape(
+                        topStart = rightCapsuleStartRadius,
+                        bottomStart = rightCapsuleStartRadius,
+                        topEnd = rightCapsuleEndRadius,
+                        bottomEnd = rightCapsuleEndRadius
+                    )
+
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Spacer(modifier = Modifier.width(8.dp))
 
                         Surface(
                             modifier = Modifier.height(capsuleHeight),
-                            shape = CircleShape,
+                            shape = rightCapsuleShape,
                             color = rightContainerColor,
                             contentColor = rightContentColor,
                             tonalElevation = if (mode == SearchTopBarMode.SELECTION) 0.dp else 2.dp,
                             shadowElevation = 6.dp,
                             border = BorderStroke(width = 1.dp, color = rightBorderColor)
                         ) {
-                            AnimatedContent(
-                                targetState = hasSelectedItems,
-                                transitionSpec = {
-                                    (fadeIn(fadeSpec) + scaleIn(
-                                        initialScale = 0.85f,
-                                        animationSpec = fastSpatialFloat
-                                    )).togetherWith(fadeOut(fadeSpec))
-                                },
-                                label = "RightCapsuleActions"
-                            ) { selecting ->
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxHeight()
-                                        .padding(horizontal = innerCapsuleHorizontalPadding),
-                                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    if (selecting) {
-                                        selectionActions()
-                                    } else {
-                                        idleActions()
-                                        ExpressiveCapsuleIconButton(
-                                            icon = R.drawable.ic_more_vert_rounded_24px,
-                                            contentDescription = R.string.more_content_desc,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            onClick = { navigatorBottomSheetChannel.trySend(true) }
-                                        )
+                            CompositionLocalProvider(
+                                LocalRightCapsulePressState provides rightCapsulePressState
+                            ) {
+                                AnimatedContent(
+                                    targetState = hasSelectedItems,
+                                    transitionSpec = {
+                                        (fadeIn(fadeSpec) + scaleIn(
+                                            initialScale = 0.85f,
+                                            animationSpec = fastSpatialFloat
+                                        )).togetherWith(fadeOut(fadeSpec))
+                                    },
+                                    label = "RightCapsuleActions"
+                                ) { selecting ->
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxHeight()
+                                            .padding(horizontal = innerCapsuleHorizontalPadding),
+                                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        if (selecting) {
+                                            selectionActions()
+                                        } else {
+                                            idleActions()
+                                            ExpressiveCapsuleIconButton(
+                                                icon = R.drawable.ic_more_vert_rounded_24px,
+                                                contentDescription = R.string.more_content_desc,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                edge = CapsuleEdge.End,
+                                                onClick = { navigatorBottomSheetChannel.trySend(true) }
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -682,11 +724,33 @@ fun ExpressiveSearchTopBar(
     }
 }
 
+/** Which end of the floating actions capsule a button sits on; that end of the capsule morphs on press. */
+enum class CapsuleEdge { None, Start, End }
+
+private class RightCapsulePressState {
+    var startPressed by mutableStateOf(false)
+    var endPressed by mutableStateOf(false)
+
+    fun setPressed(edge: CapsuleEdge, pressed: Boolean) {
+        when (edge) {
+            CapsuleEdge.Start -> startPressed = pressed
+            CapsuleEdge.End -> endPressed = pressed
+            CapsuleEdge.None -> Unit
+        }
+    }
+
+    fun clear() {
+        startPressed = false
+        endPressed = false
+    }
+}
+
+private val LocalRightCapsulePressState = staticCompositionLocalOf<RightCapsulePressState?> { null }
+
 /**
- * Concentric 40dp icon button tailored for floating top bar capsules, morphing from a circle
- * to a rounded squircle on press.
+ * Circular 40dp icon button tailored for floating top bar capsules. Reports press/hold state on
+ * [edge] so the outer capsule itself morphs its corresponding side from pill to rounded-square.
  */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ExpressiveCapsuleIconButton(
     @DrawableRes icon: Int,
@@ -695,77 +759,95 @@ fun ExpressiveCapsuleIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     iconSize: androidx.compose.ui.unit.Dp = 22.dp,
-    color: Color = LocalContentColor.current
+    color: Color = LocalContentColor.current,
+    edge: CapsuleEdge = CapsuleEdge.None
 ) {
     val description = stringResource(id = contentDescription)
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressState = LocalRightCapsulePressState.current
+
+    LaunchedEffect(interactionSource, edge, pressState) {
+        if (pressState == null || edge == CapsuleEdge.None) return@LaunchedEffect
+        var releaseJob: Job? = null
+        var pressStartedAt = 0L
+        interactionSource.interactions.collect { interaction ->
+            when (interaction) {
+                is PressInteraction.Press -> {
+                    releaseJob?.cancel()
+                    pressStartedAt = SystemClock.uptimeMillis()
+                    pressState.setPressed(edge, true)
+                }
+
+                is PressInteraction.Release -> {
+                    releaseJob?.cancel()
+                    val remaining = (120L - (SystemClock.uptimeMillis() - pressStartedAt))
+                        .coerceAtLeast(0L)
+                    if (remaining == 0L) {
+                        pressState.setPressed(edge, false)
+                    } else {
+                        releaseJob = launch {
+                            delay(remaining)
+                            pressState.setPressed(edge, false)
+                        }
+                    }
+                }
+
+                is PressInteraction.Cancel -> {
+                    releaseJob?.cancel()
+                    pressState.setPressed(edge, false)
+                }
+            }
+        }
+    }
+    DisposableEffect(edge, pressState) {
+        onDispose {
+            pressState?.setPressed(edge, false)
+        }
+    }
+
     Tooltip(text = description, enabled = enabled) {
-        FilledTonalIconButton(
-            onClick = onClick,
-            shapes = IconButtonDefaults.shapes(
-                shape = CircleShape,
-                pressedShape = RoundedCornerShape(12.dp)
-            ),
+        Box(
             modifier = modifier
                 .size(40.dp)
+                .clip(CircleShape)
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    enabled = enabled,
+                    role = Role.Button,
+                    onClick = onClick
+                )
                 .focusProperties { canFocus = false },
-            enabled = enabled,
-            colors = IconButtonDefaults.filledTonalIconButtonColors(
-                containerColor = Color.Transparent,
-                contentColor = color,
-                disabledContainerColor = Color.Transparent,
-                disabledContentColor = color.copy(alpha = 0.38f)
-            )
+            contentAlignment = Alignment.Center
         ) {
             Icon(
                 painter = painterResource(id = icon),
                 contentDescription = description,
-                modifier = Modifier.size(iconSize)
+                modifier = Modifier.size(iconSize),
+                tint = if (enabled) color else color.copy(alpha = 0.38f)
             )
         }
     }
 }
 
-/**
- * Material 3 Expressive shape-morphing filter toggle button for floating top bar capsules.
- * Morphs from a subtle circle when inactive to a primaryContainer squircle when active.
- */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+/** Filter button for floating top bar capsules. Never highlighted, regardless of applied filters. */
 @Composable
 fun ExpressiveFilterToggleButton(
-    checked: Boolean,
     @StringRes contentDescription: Int,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    edge: CapsuleEdge = CapsuleEdge.Start
 ) {
     val haptic = LocalHapticFeedback.current
-    val description = stringResource(id = contentDescription)
-    Tooltip(text = description) {
-        FilledTonalIconToggleButton(
-            checked = checked,
-            onCheckedChange = {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                onClick()
-            },
-            shapes = IconButtonDefaults.toggleableShapes(
-                shape = CircleShape,
-                pressedShape = RoundedCornerShape(12.dp),
-                checkedShape = RoundedCornerShape(12.dp)
-            ),
-            modifier = modifier
-                .size(40.dp)
-                .focusProperties { canFocus = false },
-            colors = IconButtonDefaults.filledTonalIconToggleButtonColors(
-                containerColor = Color.Transparent,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-        ) {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_filter_list_rounded_24px),
-                contentDescription = description,
-                modifier = Modifier.size(22.dp)
-            )
+    ExpressiveCapsuleIconButton(
+        icon = R.drawable.ic_filter_list_rounded_24px,
+        contentDescription = contentDescription,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        edge = edge,
+        modifier = modifier,
+        onClick = {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onClick()
         }
-    }
+    )
 }

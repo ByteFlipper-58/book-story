@@ -7,9 +7,13 @@
 
 package com.byteflipper.everbook.presentation.library
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import com.byteflipper.everbook.domain.library.book.SelectableBook
 import com.byteflipper.everbook.domain.library.display.LibraryLayout as LibraryLayoutEnum
+import com.byteflipper.everbook.presentation.settings.components.SettingsCardOuterRadius
+
+private val DefaultLibraryListShape = RoundedCornerShape(SettingsCardOuterRadius)
 
 @Composable
 fun LibraryLayout(
@@ -17,7 +21,7 @@ fun LibraryLayout(
     layout: LibraryLayoutEnum,
     gridSize: Int,
     autoGridSize: Boolean,
-    itemContent: @Composable (book: SelectableBook) -> Unit
+    itemContent: @Composable (book: SelectableBook, listShape: RoundedCornerShape) -> Unit
 ) {
     when (layout) {
         LibraryLayoutEnum.LIST -> {
@@ -32,7 +36,7 @@ fun LibraryLayout(
                 books = books,
                 gridSize = gridSize,
                 autoGridSize = autoGridSize,
-                itemContent = itemContent
+                itemContent = { book -> itemContent(book, DefaultLibraryListShape) }
             )
         }
     }

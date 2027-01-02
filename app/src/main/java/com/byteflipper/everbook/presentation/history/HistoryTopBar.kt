@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import com.byteflipper.everbook.R
+import com.byteflipper.everbook.presentation.core.components.top_bar.CapsuleEdge
 import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveCapsuleIconButton
 import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveSearchTopBar
 import com.byteflipper.everbook.ui.history.HistoryEvent
@@ -49,6 +50,7 @@ fun HistoryTopBar(
                 contentDescription = R.string.delete_whole_history_content_desc,
                 enabled = deleteEnabled,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                edge = CapsuleEdge.Start,
                 onClick = {
                     showDeleteWholeHistoryDialog(
                         HistoryEvent.OnShowDeleteWholeHistoryDialog

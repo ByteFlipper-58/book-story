@@ -431,6 +431,7 @@
     <string name="clear_selected_items_content_desc">清除选定的项目</string>
     <string name="add_files_content_desc">添加文件</string>
     <string name="select_all_files_content_desc">选择所有文件</string>
+    <string name="deselect_all_files_content_desc">取消选择所有文件</string>
     <string name="exit_search_content_desc">退出搜索</string>
     <string name="delete_whole_history_content_desc">删除整个历史记录</string>
     <string name="move_books_content_desc">移动选定的书籍</string>

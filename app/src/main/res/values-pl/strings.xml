@@ -433,6 +433,7 @@
     <string name="clear_selected_items_content_desc">Wyczyść zaznaczone elementy</string>
     <string name="add_files_content_desc">Dodaj pliki</string>
     <string name="select_all_files_content_desc">Zaznacz wszystkie pliki</string>
+    <string name="deselect_all_files_content_desc">Odznacz wszystkie pliki</string>
     <string name="exit_search_content_desc">Zakończ wyszukiwanie</string>
     <string name="delete_whole_history_content_desc">Usuń całą historię</string>
     <string name="move_books_content_desc">Przenieś wybrane książki</string>

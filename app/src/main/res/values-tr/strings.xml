@@ -431,6 +431,7 @@
     <string name="clear_selected_items_content_desc">Seçilen öğeleri temizle</string>
     <string name="add_files_content_desc">Dosya ekle</string>
     <string name="select_all_files_content_desc">Tüm dosyaları seç</string>
+    <string name="deselect_all_files_content_desc">Tüm dosya seçimini kaldır</string>
     <string name="exit_search_content_desc">Aramadan çık</string>
     <string name="delete_whole_history_content_desc">Tüm geçmişi sil</string>
     <string name="move_books_content_desc">Seçilen kitapları taşı</string>

@@ -20,7 +20,6 @@ fun LibraryDialog(
     books: List<SelectableBook>,
     categories: List<CategoryWithBooks>,
     selectedItemsCount: Int,
-    actionMoveDialog: (LibraryEvent.OnActionMoveDialog) -> Unit = {},
     actionSetCategoriesDialog: (LibraryEvent.OnActionSetCategoriesDialog) -> Unit,
     actionDeleteDialog: (LibraryEvent.OnActionDeleteDialog) -> Unit,
     dismissDialog: (LibraryEvent.OnDismissDialog) -> Unit

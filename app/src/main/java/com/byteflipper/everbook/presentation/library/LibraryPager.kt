@@ -9,7 +9,6 @@ package com.byteflipper.everbook.presentation.library
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.runtime.Composable
@@ -62,10 +61,11 @@ fun LibraryPager(
                     layout = layout,
                     gridSize = gridSize,
                     autoGridSize = autoGridSize
-                ) { book ->
+                ) { book, listShape ->
                     LibraryItem(
                         book = book,
                         layout = layout,
+                        listShape = listShape,
                         hasSelectedItems = hasSelectedItems,
                         titlePosition = titlePosition,
                         readButton = readButton,

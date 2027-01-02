@@ -7,6 +7,7 @@
 
 package com.byteflipper.everbook.ui.history
 
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -109,9 +110,10 @@ class HistoryModel @Inject constructor(
         /* - - - - - - - - - - - - - - - - - - - */
     }
 
+    private val deleteMutex = Mutex()
     private var refreshJob: Job? = null
     private var searchQueryChange: Job? = null
-    private var deleteHistoryEntry: Job? = null
+    private var snackbarJob: Job? = null
 
     fun onEvent(event: HistoryEvent) {
         when (event) {
@@ -215,46 +217,53 @@ class HistoryModel @Inject constructor(
             }
 
             is HistoryEvent.OnDeleteHistoryEntry -> {
-                viewModelScope.launch(Dispatchers.IO) {
-                    deleteHistory.execute(event.history)
+                val targetDayKey = historyDayKey(event.history.time)
+                val targetBookId = event.history.bookId
 
-                    onEvent(
-                        HistoryEvent.OnRefreshList(
-                            loading = false,
-                            hideSearch = false
-                        )
-                    )
-                    LibraryScreen.refreshListChannel.trySend(0)
+                viewModelScope.launch {
+                    val deletedEntries = withContext(Dispatchers.IO) {
+                        deleteMutex.withLock {
+                            val matching = getHistory.execute().filter { entry ->
+                                entry.bookId == targetBookId &&
+                                    historyDayKey(entry.time) == targetDayKey
+                            }
+                            val toDelete = matching.ifEmpty { listOf(event.history) }
+                            toDelete.forEach { entry ->
+                                deleteHistory.execute(entry)
+                            }
+                            getHistoryFromDatabase()
+                            LibraryScreen.refreshListChannel.trySend(0)
+                            toDelete
+                        }
+                    }
 
-                    deleteHistoryEntry?.cancel()
+                    snackbarJob?.cancel()
                     event.snackbarState.currentSnackbarData?.dismiss()
-
-                    deleteHistoryEntry = launch(Dispatchers.IO) {
-                        repeat(10) {
-                            yield()
-                            delay(1000)
+                    snackbarJob = viewModelScope.launch {
+                        val autoDismissJob = launch {
+                            delay(6_000)
+                            event.snackbarState.currentSnackbarData?.dismiss()
+                        }
+                        val snackbarResult = try {
+                            event.snackbarState.showSnackbar(
+                                message = event.context.getString(R.string.history_element_deleted),
+                                actionLabel = event.context.getString(R.string.undo),
+                                duration = SnackbarDuration.Indefinite
+                            )
+                        } finally {
+                            autoDismissJob.cancel()
                         }
 
-                        yield()
-                        event.snackbarState.currentSnackbarData?.dismiss()
-                    }
-                    val snackbarResult = event.snackbarState.showSnackbar(
-                        event.context.getString(R.string.history_element_deleted),
-                        event.context.getString(R.string.undo)
-                    )
-
-                    when (snackbarResult) {
-                        SnackbarResult.Dismissed -> Unit
-                        SnackbarResult.ActionPerformed -> {
-                            insertHistory.execute(event.history)
-                            LibraryScreen.refreshListChannel.trySend(0)
-
-                            onEvent(
-                                HistoryEvent.OnRefreshList(
-                                    loading = false,
-                                    hideSearch = false
-                                )
-                            )
+                        if (snackbarResult == SnackbarResult.ActionPerformed) {
+                            withContext(Dispatchers.IO) {
+                                deleteMutex.withLock {
+                                    deletedEntries.forEach { entry ->
+                                        insertHistory.execute(entry)
+                                    }
+                                    getHistoryFromDatabase()
+                                    LibraryScreen.refreshListChannel.trySend(0)
+                                }
+                            }
                         }
                     }
                 }
@@ -271,6 +280,7 @@ class HistoryModel @Inject constructor(
             }
 
             is HistoryEvent.OnActionDeleteWholeHistoryDialog -> {
+                snackbarJob?.cancel()
                 viewModelScope.launch {
                     _state.update {
                         it.copy(
@@ -308,20 +318,40 @@ class HistoryModel @Inject constructor(
         }
     }
 
+    private fun historyDayKey(time: Long): String {
+        fun isSameDay(historyTime: Calendar, nowTime: Calendar): Boolean {
+            return historyTime.get(Calendar.YEAR) == nowTime.get(Calendar.YEAR) &&
+                historyTime.get(Calendar.DAY_OF_YEAR) == nowTime.get(Calendar.DAY_OF_YEAR)
+        }
+
+        val historyTime = Calendar.getInstance().apply {
+            timeInMillis = time
+        }
+        val nowTime = Calendar.getInstance()
+
+        return when {
+            isSameDay(historyTime, nowTime) -> "today"
+            isSameDay(
+                historyTime,
+                nowTime.apply { add(Calendar.DAY_OF_YEAR, -1) }
+            ) -> "yesterday"
+
+            else -> SimpleDateFormat(
+                "dd.MM.yy",
+                Locale.getDefault()
+            ).format(time)
+        }
+    }
+
     private suspend fun getHistoryFromDatabase(
         query: String = if (_state.value.showSearch) _state.value.searchQuery else ""
     ) {
-        fun isSameDay(historyTime: Calendar, nowTime: Calendar): Boolean {
-            return historyTime.get(Calendar.YEAR) == nowTime.get(Calendar.YEAR) &&
-                    historyTime.get(Calendar.DAY_OF_YEAR) == nowTime.get(Calendar.DAY_OF_YEAR)
-        }
-
         fun filterMaxElementsById(elements: List<History>): List<History> {
-            val groupedById = elements.groupBy { it.bookId }
-            val maxElementsById = groupedById.map { (_, values) ->
-                values.maxByOrNull { it.time }
-            }
-            return maxElementsById.filterNotNull()
+            return elements
+                .groupBy { it.bookId }
+                .values
+                .mapNotNull { values -> values.maxByOrNull { it.time } }
+                .sortedByDescending { it.time }
         }
 
         val history = getHistory.execute().sortedByDescending {
@@ -348,24 +378,7 @@ class HistoryModel @Inject constructor(
             }
             return
         }.groupBy { item ->
-            val historyTime = Calendar.getInstance().apply {
-                timeInMillis = item.time
-            }
-            val nowTime = Calendar.getInstance()
-
-            return@groupBy when {
-                isSameDay(historyTime, nowTime) -> "today"
-
-                isSameDay(
-                    historyTime,
-                    nowTime.apply { add(Calendar.DAY_OF_YEAR, -1) }
-                ) -> "yesterday"
-
-                else -> SimpleDateFormat(
-                    "dd.MM.yy",
-                    Locale.getDefault()
-                ).format(item.time)
-            }
+            historyDayKey(item.time)
         }.map { (day, history) -> GroupedHistory(day, filterMaxElementsById(history)) }
 
         _state.update {

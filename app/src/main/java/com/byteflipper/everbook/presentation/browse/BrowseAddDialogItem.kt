@@ -101,7 +101,7 @@ fun BrowseAddDialogItem(result: SelectableNullableBook, onClick: (Boolean) -> Un
                 Spacer(modifier = Modifier.width(12.dp))
                 CircularCheckbox(
                     selected = result.selected,
-                    containerColor = colors.onSecondary,
+                    containerColor = colors.onPrimary,
                     size = 18.dp,
                 )
             }

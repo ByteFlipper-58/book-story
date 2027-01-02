@@ -768,6 +768,7 @@
     <string name="clear_selected_items_content_desc">Очистить выбранные элементы</string>
     <string name="add_files_content_desc">Добавить файлы</string>
     <string name="select_all_files_content_desc">Выбрать все файлы</string>
+    <string name="deselect_all_files_content_desc">Снять выбор со всех файлов</string>
     <string name="exit_search_content_desc">Выйти из поиска</string>
     <string name="delete_whole_history_content_desc">Удалить всю историю</string>
     <string name="move_books_content_desc">Переместить выбранные книги</string>

@@ -41,6 +41,7 @@ fun LazyVerticalGridWithScrollbar(
     enableScrollbar: Boolean = true,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
     content: LazyGridScope.() -> Unit
 ) {
     val enabled = remember {
@@ -59,6 +60,7 @@ fun LazyVerticalGridWithScrollbar(
             columns = columns,
             state = state,
             verticalArrangement = verticalArrangement,
+            horizontalArrangement = horizontalArrangement,
             contentPadding = contentPadding
         ) {
             content()

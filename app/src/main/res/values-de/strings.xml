@@ -474,6 +474,7 @@
     <string name="clear_selected_items_content_desc">Ausgewählte Elemente löschen</string>
     <string name="add_files_content_desc">Dateien hinzufügen</string>
     <string name="select_all_files_content_desc">Alle Dateien auswählen</string>
+    <string name="deselect_all_files_content_desc">Alle Dateien abwählen</string>
     <string name="exit_search_content_desc">Suche beenden</string>
     <string name="delete_whole_history_content_desc">Gesamten Verlauf löschen</string>
     <string name="move_books_content_desc">Ausgewählte Bücher verschieben</string>

@@ -10,8 +10,6 @@ package com.byteflipper.everbook.ui.library
 import android.content.Context
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.focus.FocusRequester
-import com.byteflipper.everbook.domain.library.category.Category
-import com.byteflipper.everbook.domain.library.category.CategoryWithBooks
 import com.byteflipper.everbook.domain.library.display.LibraryMediaFilter
 
 @Immutable
@@ -40,14 +38,6 @@ sealed class LibraryEvent {
     data class OnSelectBook(
         val id: Int,
         val select: Boolean? = null
-    ) : LibraryEvent()
-
-    data object OnShowMoveDialog : LibraryEvent()
-
-    data class OnActionMoveDialog(
-        val selectedCategory: Int,
-        val categories: List<CategoryWithBooks>,
-        val context: Context
     ) : LibraryEvent()
 
     data object OnShowDeleteDialog : LibraryEvent()

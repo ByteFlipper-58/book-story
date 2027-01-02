@@ -7,20 +7,31 @@
 
 package com.byteflipper.everbook.presentation.browse
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.ExperimentalMaterialApi
 import androidx.compose.material.pullrefresh.PullRefreshState
 import androidx.compose.material.pullrefresh.pullRefresh
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -28,6 +39,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.browse.SelectableFile
 import com.byteflipper.everbook.domain.browse.display.BrowseLayout
@@ -38,7 +51,7 @@ import com.byteflipper.everbook.ui.browse.BrowseEvent
 import com.byteflipper.everbook.ui.main.MainEvent
 import com.byteflipper.everbook.ui.theme.DefaultTransition
 
-@OptIn(ExperimentalMaterialApi::class)
+@OptIn(ExperimentalMaterialApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun BrowseScaffold(
     files: List<SelectableFile>,
@@ -86,17 +99,42 @@ fun BrowseScaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         floatingActionButton = {
-            if (!showSearch && !hasSelectedItems && dialogHidden && !isLoading) {
+            AnimatedVisibility(
+                visible = !showSearch && !hasSelectedItems && dialogHidden && !isLoading,
+                enter = fadeIn(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                    scaleIn(MaterialTheme.motionScheme.fastSpatialSpec(), initialScale = 0.88f),
+                exit = fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                    scaleOut(MaterialTheme.motionScheme.fastSpatialSpec(), targetScale = 0.88f)
+            ) {
+                val guideInteraction = remember { MutableInteractionSource() }
+                val guidePressed by guideInteraction.collectIsPressedAsState()
+                val guideCorner by animateDpAsState(
+                    targetValue = if (guidePressed) 14.dp else 28.dp,
+                    animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
+                    label = "GuideFabCorner"
+                )
                 ExtendedFloatingActionButton(
                     modifier = Modifier.padding(bottom = floatingBottomInset),
                     onClick = { showGuide = true },
+                    interactionSource = guideInteraction,
+                    shape = RoundedCornerShape(guideCorner),
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     icon = {
                         Icon(
                             painter = painterResource(R.drawable.ic_help_outline_24),
                             contentDescription = null
                         )
                     },
-                    text = { StyledText(stringResource(R.string.book_guide_label)) }
+                    text = {
+                        StyledText(
+                            text = stringResource(R.string.book_guide_label),
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        )
+                    }
                 )
             }
         }
@@ -135,10 +173,13 @@ fun BrowseScaffold(
                     autoGridSize = autoGridSize,
                     listState = listState,
                     gridState = gridState,
-                    headerContent = { header, pinned ->
+                    headerContent = { header, pinned, fileCount, isFirst ->
                         BrowseLayoutHeader(
                             header = header,
                             pinned = pinned,
+                            fileCount = fileCount,
+                            isFirst = isFirst,
+                            compactBottom = layout == BrowseLayout.GRID,
                             pin = {
                                 changePinnedPaths(
                                     MainEvent.OnChangeBrowsePinnedPaths(
@@ -148,18 +189,22 @@ fun BrowseScaffold(
                             }
                         )
                     },
-                    itemContent = { file, groupFiles ->
+                    itemContent = { file, listShape, bottomSpacing ->
                         BrowseItem(
                             file = file,
                             layout = layout,
+                            listShape = listShape,
+                            bottomSpacing = bottomSpacing,
                             hasSelectedItems = hasSelectedItems,
                             onLongClick = {
-                                selectFiles(
-                                    BrowseEvent.OnSelectFiles(
-                                        includedFileFormats = includedFilterItems,
-                                        files = groupFiles
+                                if (!file.selected) {
+                                    selectFile(
+                                        BrowseEvent.OnSelectFile(
+                                            includedFileFormats = includedFilterItems,
+                                            file = file
+                                        )
                                     )
-                                )
+                                }
                             },
                             onClick = {
                                 selectFile(

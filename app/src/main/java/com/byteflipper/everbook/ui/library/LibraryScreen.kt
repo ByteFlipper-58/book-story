@@ -45,10 +45,8 @@ import kotlinx.parcelize.Parcelize
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.library.book.SelectableBook
 import com.byteflipper.everbook.domain.library.category.CategoryWithBooks
-import com.byteflipper.everbook.domain.library.display.LibraryLayout
 import com.byteflipper.everbook.domain.library.display.LibraryMediaFilter
 import com.byteflipper.everbook.domain.library.display.LibrarySortOrder
-import com.byteflipper.everbook.domain.library.display.LibraryTitlePosition
 import com.byteflipper.everbook.domain.navigator.Screen
 import com.byteflipper.everbook.domain.ui.UIText
 import com.byteflipper.everbook.presentation.library.LibraryContent
@@ -194,21 +192,6 @@ object LibraryScreen : Screen, Parcelable {
             } else {
                 visibleNonDefaultCategories
             }
-        }
-        val filterActive = remember(settings, state.value.mediaFilter) {
-            state.value.mediaFilter != LibraryMediaFilter.ALL ||
-                settings.libraryLayout != LibraryLayout.GRID ||
-                settings.libraryAutoGridSize != true ||
-                settings.libraryGridSize != 0 ||
-                settings.libraryTitlePosition != LibraryTitlePosition.BELOW ||
-                !settings.libraryShowReadButton ||
-                !settings.libraryShowProgress ||
-                !settings.libraryShowBookCount ||
-                !settings.libraryShowCategoryTabs ||
-                !settings.libraryShowDefaultTab ||
-                settings.librarySortOrder != LibrarySortOrder.LAST_READ ||
-                !settings.librarySortOrderDescending ||
-                settings.libraryPerCategorySort
         }
         val activeMediaFilter = state.value.mediaFilter
         val filteredBooks = remember(state.value.books, activeMediaFilter) {
@@ -379,7 +362,6 @@ object LibraryScreen : Screen, Parcelable {
             refreshState = refreshState,
             dialog = state.value.dialog,
             bottomSheet = state.value.bottomSheet,
-            filterActive = filterActive,
             selectBook = screenModel::onEvent,
             searchVisibility = screenModel::onEvent,
             requestFocus = screenModel::onEvent,

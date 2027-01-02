@@ -16,6 +16,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.library.category.CategoryWithBooks
+import com.byteflipper.everbook.presentation.core.components.top_bar.CapsuleEdge
 import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveCapsuleIconButton
 import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveFilterToggleButton
 import com.byteflipper.everbook.presentation.core.components.top_bar.ExpressiveSearchTopBar
@@ -34,7 +35,6 @@ fun LibraryTopBar(
     pagerState: PagerState,
     isLoading: Boolean,
     isRefreshing: Boolean,
-    filterActive: Boolean,
     categories: List<CategoryWithBooks>,
     searchVisibility: (LibraryEvent.OnSearchVisibility) -> Unit,
     requestFocus: (LibraryEvent.OnRequestFocus) -> Unit,
@@ -86,7 +86,6 @@ fun LibraryTopBar(
         onClearSelection = { clearSelectedBooks(LibraryEvent.OnClearSelectedBooks) },
         idleActions = {
             ExpressiveFilterToggleButton(
-                checked = filterActive,
                 contentDescription = R.string.filter_content_desc,
                 onClick = { showFilterBottomSheet(LibraryEvent.OnShowFilterBottomSheet) }
             )
@@ -94,12 +93,14 @@ fun LibraryTopBar(
         selectionActions = {
             ExpressiveCapsuleIconButton(
                 icon = R.drawable.ic_move_up_rounded_24px,
+                edge = CapsuleEdge.Start,
                 contentDescription = R.string.move_books_content_desc,
                 enabled = !isLoading && !isRefreshing,
                 onClick = { showCategoriesDialog(LibraryEvent.OnShowCategoriesDialog) }
             )
             ExpressiveCapsuleIconButton(
                 icon = R.drawable.ic_delete_rounded_24px,
+                edge = CapsuleEdge.End,
                 contentDescription = R.string.delete_books_content_desc,
                 enabled = !isLoading && !isRefreshing,
                 onClick = { showDeleteDialog(LibraryEvent.OnShowDeleteDialog) }

@@ -352,9 +352,6 @@ class LibraryModel @Inject constructor(
                     }
                 }
             }
-
-            is LibraryEvent.OnShowMoveDialog -> { /* deprecated */ }
-            is LibraryEvent.OnActionMoveDialog -> { /* deprecated */ }
         }
     }
 

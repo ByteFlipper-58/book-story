@@ -10,22 +10,27 @@ package com.byteflipper.everbook.presentation.core.components.placeholder
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.presentation.core.components.common.StyledText
@@ -71,7 +76,7 @@ fun EmptyPlaceholder(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(
-                    horizontal = if (compactHeight) 32.dp else 80.dp,
+                    horizontal = if (compactHeight) 32.dp else 48.dp,
                     vertical = if (compactHeight) 12.dp else 40.dp
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -80,10 +85,10 @@ fun EmptyPlaceholder(
             Icon(
                 painter = icon,
                 contentDescription = message,
-                modifier = Modifier.size(if (compactHeight) 96.dp else 150.dp),
+                modifier = Modifier.size(if (compactHeight) 96.dp else 140.dp),
                 tint = MaterialTheme.colorScheme.secondary
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(10.dp))
             StyledText(
                 text = message,
                 style = MaterialTheme.typography.bodyLarge.copy(
@@ -92,16 +97,22 @@ fun EmptyPlaceholder(
                 )
             )
             if (actionTitle != null) {
-                Spacer(modifier = Modifier.height(4.dp))
-                TextButton(
-                    onClick = {
-                        action()
-                    }
+                Spacer(modifier = Modifier.height(16.dp))
+                FilledTonalButton(
+                    onClick = action,
+                    shape = CircleShape,
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    ),
+                    contentPadding = PaddingValues(horizontal = 22.dp, vertical = 10.dp),
+                    modifier = Modifier.heightIn(min = 44.dp)
                 ) {
                     StyledText(
                         text = actionTitle,
                         style = MaterialTheme.typography.labelLarge.copy(
-                            color = MaterialTheme.colorScheme.secondary
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     )
                 }

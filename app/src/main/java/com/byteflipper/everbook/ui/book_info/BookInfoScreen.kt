@@ -22,7 +22,6 @@ import kotlinx.coroutines.channels.getOrElse
 import kotlinx.parcelize.Parcelize
 import com.byteflipper.everbook.domain.navigator.Screen
 import com.byteflipper.everbook.ui.history.HistoryScreen
-import com.byteflipper.everbook.ui.library.LibraryScreen
 import com.byteflipper.everbook.presentation.book_info.BookInfoContent
 import com.byteflipper.everbook.presentation.navigator.LocalNavigator
 import com.byteflipper.everbook.ui.audiobook.AudiobookPlayerScreen
@@ -33,7 +32,6 @@ data class BookInfoScreen(val bookId: Int) : Screen, Parcelable {
 
     companion object {
         const val DELETE_DIALOG = "delete_dialog"
-        const val MOVE_DIALOG = "move_dialog"
         const val TITLE_DIALOG = "title_dialog"
         const val AUTHOR_DIALOG = "author_dialog"
         const val DESCRIPTION_DIALOG = "description_dialog"
@@ -110,7 +108,6 @@ data class BookInfoScreen(val bookId: Int) : Screen, Parcelable {
                 submitMetadataSearch = screenModel::onEvent,
                 changeMetadataApplyOptions = screenModel::onEvent,
                 applyMetadataCandidate = screenModel::onEvent,
-                showMoveDialog = screenModel::onEvent,
                 showCategoriesDialog = screenModel::onEvent,
                 actionSetCategoriesDialog = screenModel::onEvent,
                 categories = categoriesState.value,
@@ -125,13 +122,6 @@ data class BookInfoScreen(val bookId: Int) : Screen, Parcelable {
                             navigator.push(ReaderScreen(state.value.book.id))
                         }
                     }
-                },
-                navigateToLibrary = {
-                    navigator.push(
-                        LibraryScreen,
-                        popping = true,
-                        saveInBackStack = false
-                    )
                 },
                 navigateBack = {
                     navigator.pop()

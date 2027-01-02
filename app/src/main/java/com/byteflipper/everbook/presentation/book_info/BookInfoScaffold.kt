@@ -28,7 +28,6 @@ fun BookInfoScaffold(
     showDescriptionDialog: (BookInfoEvent.OnShowDescriptionDialog) -> Unit,
     showSeriesDialog: (BookInfoEvent.OnShowSeriesDialog) -> Unit,
     showMetadataSearchBottomSheet: (BookInfoEvent.OnShowMetadataSearchBottomSheet) -> Unit,
-    showMoveDialog: (BookInfoEvent.OnShowMoveDialog) -> Unit,
     showCategoriesDialog: (BookInfoEvent.OnShowCategoriesDialog) -> Unit = {},
     showDeleteDialog: (BookInfoEvent.OnShowDeleteDialog) -> Unit,
     navigateToReader: () -> Unit,
@@ -57,7 +56,6 @@ fun BookInfoScaffold(
             showSeriesDialog = showSeriesDialog,
             showChangeCoverBottomSheet = showChangeCoverBottomSheet,
             showMetadataSearchBottomSheet = showMetadataSearchBottomSheet,
-            showMoveDialog = showMoveDialog,
             showCategoriesDialog = showCategoriesDialog,
             showDeleteDialog = showDeleteDialog,
             navigateToReader = navigateToReader

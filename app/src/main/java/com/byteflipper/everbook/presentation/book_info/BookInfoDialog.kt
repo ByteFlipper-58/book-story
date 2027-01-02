@@ -25,10 +25,9 @@ fun BookInfoDialog(
     actionPathDialog: (BookInfoEvent.OnActionPathDialog) -> Unit,
     actionDeleteDialog: (BookInfoEvent.OnActionDeleteDialog) -> Unit,
     actionSetCategoriesDialog: (BookInfoEvent.OnActionSetCategoriesDialog) -> Unit,
-    categories: List<com.byteflipper.everbook.domain.library.custom_category.Category>,
+    categories: List<Category>,
     dismissDialog: (BookInfoEvent.OnDismissDialog) -> Unit,
-    navigateBack: () -> Unit,
-    navigateToLibrary: () -> Unit
+    navigateBack: () -> Unit
 ) {
     when (dialog) {
         BookInfoScreen.DELETE_DIALOG -> {

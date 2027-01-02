@@ -9,6 +9,8 @@ package com.byteflipper.everbook.presentation.book_info
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.library.book.Book
 import com.byteflipper.everbook.presentation.core.components.dialog.DialogWithTextField
 import com.byteflipper.everbook.ui.book_info.BookInfoEvent
@@ -22,7 +24,11 @@ fun BookInfoPathDialog(
     val context = LocalContext.current
     DialogWithTextField(
         initialValue = book.filePath.trim(),
+        title = stringResource(id = R.string.file_path),
+        icon = R.drawable.ic_folder_rounded_24px,
         lengthLimit = 10000,
+        minLines = 2,
+        maxLines = 4,
         onDismiss = {
             dismissDialog(BookInfoEvent.OnDismissDialog)
         },

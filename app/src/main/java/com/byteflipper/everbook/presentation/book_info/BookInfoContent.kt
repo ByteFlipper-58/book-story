@@ -22,7 +22,7 @@ fun BookInfoContent(
     bottomSheet: BottomSheet?,
     dialog: Dialog?,
     listState: LazyListState,
-    categories: List<com.byteflipper.everbook.domain.library.custom_category.Category>,
+    categories: List<Category>,
     canResetCover: Boolean,
     metadataSearch: BookMetadataSearchUiState,
     showChangeCoverBottomSheet: (BookInfoEvent.OnShowChangeCoverBottomSheet) -> Unit,
@@ -45,7 +45,6 @@ fun BookInfoContent(
     actionSeriesDialog: (BookInfoEvent.OnActionSeriesDialog) -> Unit,
     showPathDialog: (BookInfoEvent.OnShowPathDialog) -> Unit,
     actionPathDialog: (BookInfoEvent.OnActionPathDialog) -> Unit,
-    showMoveDialog: (BookInfoEvent.OnShowMoveDialog) -> Unit,
     showCategoriesDialog: (BookInfoEvent.OnShowCategoriesDialog) -> Unit,
     showDeleteDialog: (BookInfoEvent.OnShowDeleteDialog) -> Unit,
     actionDeleteDialog: (BookInfoEvent.OnActionDeleteDialog) -> Unit,
@@ -57,7 +56,6 @@ fun BookInfoContent(
     dismissDialog: (BookInfoEvent.OnDismissDialog) -> Unit,
     dismissBottomSheet: (BookInfoEvent.OnDismissBottomSheet) -> Unit,
     navigateToReader: () -> Unit,
-    navigateToLibrary: () -> Unit,
     navigateBack: () -> Unit
 ) {
     BookInfoDialog(
@@ -72,13 +70,14 @@ fun BookInfoContent(
         actionSetCategoriesDialog = actionSetCategoriesDialog,
         dismissDialog = dismissDialog,
         categories = categories,
-        navigateToLibrary = navigateToLibrary,
         navigateBack = navigateBack
     )
 
     BookInfoBottomSheet(
         bottomSheet = bottomSheet,
         book = book,
+        showTitleDialog = showTitleDialog,
+        showAuthorDialog = showAuthorDialog,
         showSeriesDialog = showSeriesDialog,
         showPathDialog = showPathDialog,
         canResetCover = canResetCover,
@@ -108,7 +107,6 @@ fun BookInfoContent(
         showChangeCoverBottomSheet = showChangeCoverBottomSheet,
         showDetailsBottomSheet = showDetailsBottomSheet,
         showMetadataSearchBottomSheet = showMetadataSearchBottomSheet,
-        showMoveDialog = showMoveDialog,
         showCategoriesDialog = showCategoriesDialog,
         showDeleteDialog = showDeleteDialog,
         navigateToReader = navigateToReader,

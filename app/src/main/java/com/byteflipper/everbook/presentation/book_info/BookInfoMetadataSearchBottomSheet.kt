@@ -42,7 +42,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -63,7 +62,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
@@ -92,6 +90,7 @@ import com.byteflipper.everbook.domain.library.book.Book
 import com.byteflipper.everbook.domain.metadata.BookMetadataSource
 import com.byteflipper.everbook.presentation.core.components.common.FloatingIslandOption
 import com.byteflipper.everbook.presentation.core.components.common.FloatingSegmentedIsland
+import com.byteflipper.everbook.presentation.core.components.modal_bottom_sheet.ExpressiveSheetDragHandle
 import com.byteflipper.everbook.presentation.core.components.modal_bottom_sheet.ModalBottomSheet
 import com.byteflipper.everbook.presentation.core.components.progress_indicator.CircularProgressIndicator
 import com.byteflipper.everbook.ui.book_info.BookInfoEvent
@@ -184,7 +183,7 @@ fun BookInfoMetadataSearchBottomSheet(
         // Fractional height already leaves space above the sheet. Material consumes the
         // top inset progressively on drag, which otherwise moves the entire header.
         contentWindowInsets = {
-            BottomSheetDefaults.windowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+            BottomSheetDefaults.modalWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
         },
         // Keep the grip in the header, outside Material's clickable handle and tooltip.
         dragHandle = null,
@@ -197,12 +196,9 @@ fun BookInfoMetadataSearchBottomSheet(
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             // The sheet handles vertical drags. The grip has no independent touch or animation state.
-            Box(
+            ExpressiveSheetDragHandle(
                 modifier = Modifier
                     .align(Alignment.CenterHorizontally)
-                    .padding(vertical = if (isLandscape) 8.dp else 12.dp)
-                    .size(width = 36.dp, height = 4.dp)
-                    .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f), CircleShape)
                     .semantics {
                         if (!isBusy) {
                             dismiss {
@@ -210,7 +206,9 @@ fun BookInfoMetadataSearchBottomSheet(
                                 true
                             }
                         }
-                    }
+                    },
+                topPadding = if (isLandscape) 8.dp else 12.dp,
+                bottomPadding = if (isLandscape) 8.dp else 12.dp
             )
             Row(
                 modifier = Modifier

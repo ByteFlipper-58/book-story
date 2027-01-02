@@ -11,30 +11,27 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.byteflipper.everbook.R
+import com.byteflipper.everbook.presentation.settings.components.SettingsCardGap
 import com.byteflipper.everbook.ui.book_info.BookInfoEvent
 
 @Composable
 fun BookInfoLayoutActions(
-    showMoveDialog: (BookInfoEvent.OnShowMoveDialog) -> Unit = {},
     showCategoriesDialog: (BookInfoEvent.OnShowCategoriesDialog) -> Unit,
     showMetadataSearchBottomSheet: (BookInfoEvent.OnShowMetadataSearchBottomSheet) -> Unit,
     showDeleteDialog: (BookInfoEvent.OnShowDeleteDialog) -> Unit
 ) {
     Row(
-        Modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 18.dp)
-            .clip(MaterialTheme.shapes.large),
+            .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
+        horizontalArrangement = Arrangement.spacedBy(SettingsCardGap)
     ) {
         BookInfoLayoutActionsItem(
             modifier = Modifier.weight(1f),
@@ -61,6 +58,7 @@ fun BookInfoLayoutActions(
             position = BookInfoActionPosition.END,
             title = stringResource(id = R.string.delete),
             icon = R.drawable.ic_delete_rounded_24px,
+            destructive = true,
             onClick = {
                 showDeleteDialog(BookInfoEvent.OnShowDeleteDialog)
             }

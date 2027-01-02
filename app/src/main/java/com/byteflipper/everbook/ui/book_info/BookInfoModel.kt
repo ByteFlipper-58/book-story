@@ -38,8 +38,6 @@ import com.byteflipper.everbook.ui.history.HistoryScreen
 import com.byteflipper.everbook.ui.library.LibraryScreen
 import com.byteflipper.everbook.domain.use_case.category.ObserveCategories
 import javax.inject.Inject
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.stateIn
 
 @UnstableApi
 @HiltViewModel
@@ -515,9 +513,6 @@ class BookInfoModel @Inject constructor(
                         }
                     }
                 }
-
-                is BookInfoEvent.OnShowMoveDialog -> { /* deprecated, ignore */ }
-                is BookInfoEvent.OnActionMoveDialog -> { /* deprecated */ }
             }
         }
     }

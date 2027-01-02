@@ -7,6 +7,7 @@
 
 package com.byteflipper.everbook.presentation.core.components.dialog
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,15 +33,24 @@ import com.byteflipper.everbook.presentation.core.components.common.StyledText
 @Composable
 fun DialogWithTextField(
     initialValue: String,
+    title: String = stringResource(id = R.string.edit),
+    @DrawableRes icon: Int? = null,
     lengthLimit: Int = Int.MAX_VALUE,
+    singleLine: Boolean = false,
+    minLines: Int = 1,
+    maxLines: Int = if (singleLine) 1 else 6,
     onDismiss: () -> Unit,
     onAction: (String) -> Unit
 ) {
-    val state = remember(initialValue) {
+    val state = remember(initialValue, singleLine) {
         mutableStateOf(
             TextFieldValue(
                 text = initialValue,
-                selection = TextRange(0, initialValue.length)
+                selection = if (singleLine) {
+                    TextRange(0, initialValue.length)
+                } else {
+                    TextRange(initialValue.length)
+                }
             )
         )
     }
@@ -48,7 +58,8 @@ fun DialogWithTextField(
     val focused = remember { mutableStateOf(false) }
 
     Dialog(
-        title = stringResource(id = R.string.edit),
+        title = title,
+        icon = icon,
         description = null,
         onDismiss = { onDismiss() },
         actionEnabled = true,
@@ -72,10 +83,14 @@ fun DialogWithTextField(
                             state.value = it
                         }
                     },
+                    singleLine = singleLine,
+                    minLines = minLines,
+                    maxLines = maxLines,
                     keyboardOptions = KeyboardOptions(KeyboardCapitalization.Sentences),
                     shape = DialogTextFieldShape,
                     modifier = Modifier
                         .padding(horizontal = 20.dp)
+                        .padding(bottom = 2.dp)
                         .fillMaxWidth()
                         .focusRequester(focusRequester)
                         .onGloballyPositioned {

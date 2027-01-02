@@ -10,7 +10,6 @@ package com.byteflipper.everbook.ui.book_info
 import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.Immutable
-import com.byteflipper.everbook.domain.library.category.Category
 import com.byteflipper.everbook.domain.metadata.BookMetadataApplyOptions
 import com.byteflipper.everbook.domain.metadata.BookMetadataCandidate
 import com.byteflipper.everbook.domain.metadata.BookMetadataSource
@@ -73,14 +72,6 @@ sealed class BookInfoEvent {
     data class OnActionDeleteDialog(
         val context: Context,
         val navigateBack: () -> Unit
-    ) : BookInfoEvent()
-
-    data object OnShowMoveDialog : BookInfoEvent()
-
-    data class OnActionMoveDialog(
-        val categoryId: Int,
-        val context: Context,
-        val navigateToLibrary: () -> Unit
     ) : BookInfoEvent()
 
     data object OnDismissDialog : BookInfoEvent()

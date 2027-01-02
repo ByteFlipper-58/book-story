@@ -20,6 +20,8 @@ fun BookInfoBottomSheet(
     book: Book,
     canResetCover: Boolean,
     metadataSearch: BookMetadataSearchUiState,
+    showTitleDialog: (BookInfoEvent.OnShowTitleDialog) -> Unit,
+    showAuthorDialog: (BookInfoEvent.OnShowAuthorDialog) -> Unit,
     showSeriesDialog: (BookInfoEvent.OnShowSeriesDialog) -> Unit,
     showPathDialog: (BookInfoEvent.OnShowPathDialog) -> Unit,
     showMetadataSearchBottomSheet: (BookInfoEvent.OnShowMetadataSearchBottomSheet) -> Unit,
@@ -53,6 +55,8 @@ fun BookInfoBottomSheet(
         BookInfoScreen.DETAILS_BOTTOM_SHEET -> {
             BookInfoDetailsBottomSheet(
                 book = book,
+                showTitleDialog = showTitleDialog,
+                showAuthorDialog = showAuthorDialog,
                 showSeriesDialog = showSeriesDialog,
                 showPathDialog = showPathDialog,
                 dismissBottomSheet = dismissBottomSheet

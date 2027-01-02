@@ -9,6 +9,7 @@ package com.byteflipper.everbook.presentation.book_info
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import com.byteflipper.everbook.R
 import com.byteflipper.everbook.domain.library.book.Book
 import com.byteflipper.everbook.domain.ui.UIText
@@ -24,7 +25,10 @@ fun BookInfoAuthorDialog(
     val context = LocalContext.current
     DialogWithTextField(
         initialValue = book.author.getAsString() ?: "",
+        title = stringResource(id = R.string.metadata_field_author),
+        icon = R.drawable.ic_person_rounded_24px,
         lengthLimit = 100,
+        singleLine = true,
         onDismiss = {
             dismissDialog(BookInfoEvent.OnDismissDialog)
         },
